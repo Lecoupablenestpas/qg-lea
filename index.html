@@ -2232,7 +2232,7 @@ async function triAct(a){const p=TRI.p,n=TRI.sl.length,all=TRI.seen.size>=n;
  TRI.done++;TRI.L.splice(TRI.i,1);triLoad()}
 function triEnd(){if(TRI&&TRI.one){triClose();return}const ov=document.getElementById("tri-ov");if(!ov)return;ov.innerHTML=`<div class="tri-pop"><div class="tri-end">🎉<div>TOUT EST TRIÉ</div><small style="font:14px var(--font);color:var(--ink2)">${TRI.done} proposition${TRI.done>1?"s":""} traitée${TRI.done>1?"s":""}</small><button class="cmd-go" style="max-width:240px" data-tri="x">Fermer</button></div></div>`}
 function triClose(){const ov=document.getElementById("tri-ov");if(ov)ov.remove();document.body.style.overflow="";TRI=null;triBtn()}
-document.addEventListener("click",e=>{const one=e.target.closest&&e.target.closest("[data-tri1]");if(one){triOpenOne(one.dataset.tri1);return}const t=e.target.closest&&e.target.closest("[data-tri]");if(t&&TRI)triAct(t.dataset.tri)});
+document.addEventListener("click",e=>{if(e.target&&e.target.id==="tri-ov"){triClose();return}const one=e.target.closest&&e.target.closest("[data-tri1]");if(one){triOpenOne(one.dataset.tri1);return}const t=e.target.closest&&e.target.closest("[data-tri]");if(t&&TRI)triAct(t.dataset.tri)});
 </script>
 <style>
 #v-reseaux{--tab:#b50f0f}
