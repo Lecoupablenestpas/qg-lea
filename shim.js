@@ -108,6 +108,7 @@ ready.then(()=>setTimeout(async()=>{
 const files=["/","/shim.js"];let base=null;
 const sig=async()=>(await Promise.all(files.map(f=>fetch(f,{method:"HEAD",cache:"no-store"}).then(r=>r.headers.get("etag")||r.headers.get("last-modified")||"")))).join("|");
 async function check(){try{const s=await sig();if(!s)return;if(base===null){base=s;return}if(s!==base){
+  const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)||document.querySelector(".pt-modal[style*=flex],.gs-wrap[style*=flex]"))return;
   if("serviceWorker" in navigator){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update().catch(()=>{})}
   const t=document.createElement("div");t.textContent="✨ Nouvelle version du QG…";t.style.cssText="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;background:#1b1714;color:#fff;padding:10px 16px;border-radius:12px;font:600 14px Arial,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)";document.body.appendChild(t);
   setTimeout(()=>location.reload(),900)}}catch(_){}}
