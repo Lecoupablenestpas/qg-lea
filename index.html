@@ -1323,7 +1323,7 @@ function renderIgArchives(){const cur=curM();const recs=(IGS||{}).recaps||{};
   const parts=[n[0]?n[0]+" réels":"",n[1]?n[1]+" posts":"",n[2]?n[2]+" stories":""].filter(Boolean).join(" · ");
   return`<div class="folder" data-igam="${m}"><div class="fname">${esc(T(m))}</div><div class="fcount">${parts||"—"}${F?`<br>+${F.gain.toLocaleString("fr-FR")} abonnés`:""}</div></div>`}).join("")}</div>`}
 function renderCharte(){ $("#charte-regles").innerHTML=S.charte.length?S.charte.map(r=>`<li>${esc(r)}</li>`).join(""):`<li class="note">Encore vide — elle se remplit à chaque décision accompagnée d'une raison.</li>`;
- $("#decisions").innerHTML=S.decisions.slice(0,10).map(d=>{const vv=d.action==="valide"?["ok","Validé"]:d.action==="refuse"?["crit","Refusé"]:["vio","À corriger"];
+ $("#decisions").innerHTML=S.decisions.slice(0,2).map(d=>{const vv=d.action==="valide"?["ok","Validé"]:d.action==="refuse"?["crit","Refusé"]:["vio","À corriger"];
   return`<div style="font-size:12.5px;border-left:3px solid var(--line);padding-left:9px;margin-bottom:7px"><strong style="color:var(--${vv[0]})">${vv[1]}</strong> — ${esc(d.titre||"")}${d.raison?` · <em>« ${esc(d.raison)} »</em>`:""}</div>`}).join("")||`<div class="note">Aucune décision pour l'instant.</div>`}
 function renderEmails(){const all=S.proposals.filter(p=>p.kind==="email"&&p.statut!=="pause");const f=SUB.emailing;
  const c=st=>all.filter(p=>p.statut===st).length;
