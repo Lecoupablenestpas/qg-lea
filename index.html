@@ -347,7 +347,6 @@ button{font-family:var(--font);cursor:pointer}
 <!-- ================= RÉSEAUX ================= -->
 <section class="view" id="v-reseaux">
   <div class="pt-head"><div><h2 class="sect-title" style="margin:0">Réseaux sociaux</h2><div class="note">Valide, corrige ou refuse : Claude apprend de chaque décision.</div></div><button class="memo-btn" id="memo-open">📌 Mémo</button></div>
-  <button id="tri-open" class="tri-open" hidden>🔥 <span id="tri-n">0</span> propositions à trier</button>
   <div class="pst" id="cmd-box"><div class="pt">COMMANDER UN CONTENU</div>
   <div class="cmd-types" id="cmd-types"><button data-t="story" class="on">Story</button><button data-t="reel">Réel (script)</button><button data-t="carousel">Post</button><button data-t="email">E-mail</button></div>
   <textarea id="cmd-txt" rows="3" placeholder="Ex. : une story pour présenter Meurtre en festival comme idée cadeau de Noël"></textarea>
@@ -368,7 +367,7 @@ button{font-family:var(--font);cursor:pointer}
     <button class="pill" data-f="pub">Publiés <span class="num" id="rv-pub"></span></button>
     <button class="pill" data-f="scripts" id="rv-scrb">Scripts voix off <span class="num" id="rv-scr"></span></button>
   </div>
-  <div id="rs-list"></div>
+  <button id="tri-open" class="tri-open" hidden></button><div id="rs-list"></div>
   <h2 class="sect-title" style="margin:26px 0 2px">Charte de goûts</h2><div class="note" style="margin-bottom:10px">Ce que Claude a appris de tes décisions, relue avant chaque fournée.</div>
   <div class="rs-box"><ul id="charte-regles" style="margin:0;padding-left:18px;font-size:13px"></ul></div>
   <h2 class="sect-title" style="margin:26px 0 2px">Dernières décisions</h2><div class="note" style="margin-bottom:10px">Tes derniers oui et non, avec leur raison.</div>
@@ -1215,7 +1214,7 @@ function scriptCard(p,j,n){const kept=p.statut==="valide";
   <div class="sched"><input type="datetime-local"><button class="btn sm pri" data-act="schedok">OK</button></div>
   <div class="cacts">${kept?`<button class="btn" data-act="pub">🎙 Enregistré</button>`:`<button class="btn ok" data-act="valide">✓ Je le garde</button><button class="btn" data-act="a_corriger">✏️ Corriger</button><button class="btn" data-act="refuse" style="color:var(--crit)">✕ Pas pour moi</button>`}</div>
  </div>`}
-function renderReseaux(){const soc=S.proposals.filter(p=>p.kind!=="email");
+function renderReseaux(){try{triBtn()}catch(e){}const soc=S.proposals.filter(p=>p.kind!=="email");
  if(SUB.reseaux==="archives"){document.querySelector('[data-sub="rsview"]').style.display="none";$("#rs-stats").innerHTML="";const el=$("#rs-list");el.innerHTML=renderIgArchives();
   el.querySelectorAll("[data-igam]").forEach(b=>b.onclick=()=>{IGA_M=b.dataset.igam;renderReseaux()});const bk=$("#iga-back");if(bk)bk.onclick=()=>{IGA_M=null;renderReseaux()};igBindTabs(el,renderReseaux);renderCharte();return}
  {const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);if($("#rs-kpis"))$("#rs-kpis").innerHTML=[["À valider",soc.filter(p=>p.statut==="a_valider"||p.statut==="a_corriger").length],["Validés",soc.filter(p=>p.statut==="valide").length],["Programmés",soc.filter(p=>p.statut==="programme").length],["Publiés 7 j",soc.filter(p=>p.statut==="publie"&&(p.pubLe||p.scheduledFor||"").slice(0,10)>=wk).length]].map(k=>`<div class="pt-kpi"><b class="num">${k[1]}</b><small>${k[0]}</small></div>`).join("")}
@@ -1225,21 +1224,23 @@ function renderReseaux(){const soc=S.proposals.filter(p=>p.kind!=="email");
  const nP=grp.filter(isProp).length,nG=grp.filter(isProg).length,nU=grp.filter(isPub).length;
  $("#rv-props").textContent=nP?"("+nP+")":"";$("#rv-prog").textContent=nG?"("+nG+")":"";$("#rv-pub").textContent=nU?"("+nU+")":"";
  const isReel=SUB.reseaux==="reel";["prog","pub"].forEach(k=>{const b=document.querySelector('[data-sub="rsview"] [data-f="'+k+'"]');if(b)b.style.display="none"});$("#rv-scrb").style.display=isReel?"":"none";{const pb=document.querySelector('[data-sub="rsview"] [data-f="props"]');if(pb)pb.style.display=isReel?"":"none";document.querySelector('[data-sub="rsview"]').style.display=isReel?"":"none";if(!isReel&&(SUB.rsview==="prog"||SUB.rsview==="pub")){SUB.rsview="props"}}
- const scr=S.proposals.filter(p=>p.kind==="script"&&["a_valider","a_corriger","valide"].includes(p.statut));$("#rv-scr").textContent=scr.length?"("+scr.length+")":"";
+ const scr=S.proposals.filter(p=>p.kind==="script"&&["a_corriger","valide"].includes(p.statut));$("#rv-scr").textContent=scr.length?"("+scr.length+")":"";
  let v=SUB.rsview;if(!isReel&&v==="scripts")v="props";if(isReel&&(v==="prog"||v==="pub"))v="props";
  document.querySelectorAll('[data-sub="rsview"] .pill').forEach(x=>x.classList.toggle("on",x.dataset.f===v));
  if(v==="scripts"){const ord={a_corriger:0,a_valider:1,valide:2};const L=scr.sort((a,b)=>(ord[a.statut]-ord[b.statut])||((a.ordre||0)-(b.ordre||0)));
-  $("#rs-list").innerHTML=L.length?`<div class="pctotal">${L.length} idée${L.length>1?"s":""} de voix off · enregistre-les, ton monteur s'occupe du reste</div>`+L.map((p,j)=>`<div class="pcitem">${scriptCard(p,j,L.length)}</div>`).join(""):`<div class="empty">Pas de script pour l'instant — de nouvelles idées arrivent dimanche soir.</div>`;
+  $("#rs-list").innerHTML=L.length?`<div class="pctotal">${L.length} script${L.length>1?"s":""} gardé${L.length>1?"s":""} · enregistre la voix off, ton monteur s'occupe du reste</div>`+L.map((p,j)=>`<div class="pcitem">${scriptCard(p,j,L.length)}</div>`).join(""):`<div class="empty">Pas de script pour l'instant — de nouvelles idées arrivent dimanche soir.</div>`;
   bindCards($("#rs-list"));renderCharte();renderIgStats();return}
  let list=grp.filter(v==="props"?isProp:v==="prog"?isProg:isPub);
  if(v!=="props")list=list.sort((a,b)=>(a.scheduledFor||"")<(b.scheduledFor||"")?(v==="pub"?1:-1):(v==="pub"?-1:1));
  const nom={story:"stories",reel:"réels",carousel:"posts",pin:"épingles"}[SUB.reseaux]||"contenus";
+ if(v==="props")list=list.filter(p=>p.statut!=="a_valider");
  if(v==="props"&&list.length){list=list.sort((a,b)=>(a.scheduledFor||"z")<(b.scheduledFor||"z")?-1:1);
-  $("#rs-list").innerHTML=`<div class="pctotal">${list.length} proposition${list.length>1?"s":""} à valider</div>`
+  $("#rs-list").innerHTML=`<div class="pctotal">${list.length} proposition${list.length>1?"s":""} en correction</div>`
    +list.map((p,j)=>`<div class="pcitem"><div class="pchead"><span class="pn">PROPOSITION ${j+1}<span> / ${list.length}</span></span></div>${propCard(p)}</div>`).join("");
   bindCards($("#rs-list"));
  }else{
- $("#rs-list").innerHTML=list.length?list.map(card).join(""):`<div class="empty">${v==="props"?`Pas de proposition de ${nom} en attente — la prochaine fournée arrive dimanche soir.`:v==="prog"?`Aucun ${nom.replace(/s$/,"")} programmé. Valide une proposition : elle arrive ici toute seule.`:`Rien de publié pour l'instant.`}</div>`;
+ $("#rs-list").innerHTML=list.length?list.map(card).join(""):`<div class="empty">${v==="props"?(typeof triList==="function"&&triList().length?`Touche « 🔥 à trier » en haut pour voir tes ${nom}.`:`Pas de proposition de ${nom} en attente — la prochaine fournée arrive dimanche soir.`):v==="prog"?`Aucun ${nom.replace(/s$/,"")} programmé. Valide une proposition : elle arrive ici toute seule.`:`Rien de publié pour l'instant.`}</div>`;
+ if(v==="props"&&!list.length&&typeof triList==="function"&&triList().length)$("#rs-list").innerHTML="";
  bindCards($("#rs-list"));}
  renderCharte();renderIgStats()}
 let IGS=null,IGS_OPEN=false;
@@ -2114,7 +2115,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
  const x=e.target.closest&&e.target.closest("[data-cmdx]");if(x){try{await db.doc("commandes/"+x.dataset.cmdx).delete();toast("Commande annulée")}catch(_){}}});
 </script>
 <style>
-.tri-open{display:block;width:100%;margin:4px 0 4px;background:#17120c;color:#fff;border:0;border-radius:16px;padding:15px;font:17px var(--font-d);letter-spacing:1px}
+.tri-open{display:block;width:100%;margin:10px 0 6px;background:#17120c;color:#fff;border:0;border-radius:16px;padding:15px;font:17px var(--font-d);letter-spacing:1px}
 .tri-ov{position:fixed;inset:0;z-index:10000;background:rgba(20,14,8,.6);display:flex;align-items:center;justify-content:center;padding:14px}
 .tri-pop{background:var(--card);width:100%;max-width:440px;height:min(92vh,820px);border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y;transition:transform .25s}
 .tri-h{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 8px}.tri-h b{font:16px var(--font-d);letter-spacing:.5px}.tri-h span{font-size:12px;color:var(--ink2);font-weight:600}.tri-x{width:30px;height:30px;border-radius:50%;background:var(--tint);border:0;color:var(--ink);font-size:14px}
@@ -2139,8 +2140,10 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
 </style>
 <script>
 const TRI_K=["story","reel","post","carousel","pin","ad","script"];
-function triList(){return S.proposals.filter(p=>p.statut==="a_valider"&&TRI_K.includes(p.kind)).sort((a,b)=>(a.le||"")<(b.le||"")?-1:1)}
-function triBtn(){const b=document.getElementById("tri-open");if(!b)return;const n=triList().length;b.hidden=!n;document.getElementById("tri-n").textContent=n}
+const TRI_G={story:["story"],reel:["reel","ad","script"],carousel:["carousel","post"],pin:["pin"]};const TRI_N={story:["story","stories"],reel:["réel ou script","réels et scripts"],carousel:["post","posts"],pin:["épingle","épingles"]};
+function triKinds(){return TRI_G[SUB.reseaux]||TRI_K}
+function triList(){const K=triKinds();return S.proposals.filter(p=>p.statut==="a_valider"&&K.includes(p.kind)).sort((a,b)=>(a.le||"")<(b.le||"")?-1:1)}
+function triBtn(){const b=document.getElementById("tri-open");if(!b)return;const n=triList().length;const show=n&&SUB.reseaux!=="archives";b.hidden=!show;const w=TRI_N[SUB.reseaux]||["proposition","propositions"];b.innerHTML=`🔥 ${n} ${n>1?w[1]:w[0]} à trier`}
 setInterval(triBtn,1500);
 let TRI=null;
 function triOpen(){const L=triList();if(!L.length)return;TRI={L,i:0,n:L.length,done:0};triLoad();}
