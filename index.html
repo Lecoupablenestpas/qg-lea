@@ -347,6 +347,13 @@ button{font-family:var(--font);cursor:pointer}
 <!-- ================= RÉSEAUX ================= -->
 <section class="view" id="v-reseaux">
   <div class="pt-head"><div><h2 class="sect-title" style="margin:0">Réseaux sociaux</h2><div class="note">Valide, corrige ou refuse : Claude apprend de chaque décision.</div></div><button class="memo-btn" id="memo-open">📌 Mémo</button></div>
+  <div class="pst" id="cmd-box"><div class="pt">COMMANDER UN CONTENU</div>
+  <div class="cmd-types" id="cmd-types"><button data-t="story" class="on">Story</button><button data-t="reel">Réel (script)</button><button data-t="carousel">Post</button><button data-t="email">E-mail</button></div>
+  <textarea id="cmd-txt" rows="3" placeholder="Ex. : une story pour présenter Meurtre en festival comme idée cadeau de Noël"></textarea>
+  <div class="cmd-files"><label class="cmd-add">📎 Ajouter des photos ou vidéos<input type="file" id="cmd-f" accept="image/*,video/*" multiple hidden></label><div id="cmd-prev"></div></div>
+  <button id="cmd-go" class="cmd-go">Envoyer la commande</button>
+  <div class="cmd-note">Je passe vers 10 h, 14 h, 18 h et 22 h. Elle arrive dans « À valider », avec une notification.</div>
+  <div id="cmd-list"></div></div>
   <div class="pills" data-sub="reseaux">
     <button class="pill on" data-f="story">Stories <span class="bdg2 num" id="rc-story"></span></button>
     <button class="pill" data-f="reel">Réels <span class="bdg2 num" id="rc-reel"></span></button>
@@ -1965,6 +1972,7 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
  db.collection("pubs").onSnapshot(s=>{S.pubs=docsOf(s);renderAll()});
  db.collection("ugc").onSnapshot(s=>{S.ugc=docsOf(s);renderUgc()});
  db.collection("cartons").onSnapshot(s=>{S.cartons=docsOf(s);renderCartons()});
+ db.collection("commandes").onSnapshot(s=>{S.commandes=docsOf(s);renderCmd()});
  db.doc("club/fins").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;S.clubFins=v||null;renderClub()});
  db.collection("decisions").onSnapshot(s=>{S.decisions=docsOf(s).sort((a,b)=>(b.le||"")<(a.le||"")?-1:1);renderAll()});
  db.collection("partners").onSnapshot(s=>{S.partners=docsOf(s);renderPartners();renderBilan()});
@@ -2065,5 +2073,44 @@ enhance()})();
 const D=["#1f7a45","#b50f0f","#b45f06","#7a4fb0","#0f7c8c","#17120c"];let n=0;
 function paint(){document.querySelectorAll(".pst").forEach(p=>{if(p.dataset.sc)return;const v=p.closest(".view")||document.body;const used=[...v.querySelectorAll(".pst[data-sc]")].map(x=>x.dataset.sc);const u=((p.querySelector(".pt")||{}).textContent||"").toUpperCase();const m=C.find(([r])=>r.test(u));let c=m?m[1]:null;if(!c||used.includes(c))c=D.find(x=>!used.includes(x))||D[n++%D.length];p.style.setProperty("--sc",c);p.dataset.sc=c})}
 new MutationObserver(paint).observe(document.documentElement,{childList:true,subtree:true});addEventListener("load",paint)})()</script>
+<style>
+.cmd-types{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.cmd-types button{border:1px solid var(--line);background:var(--tint);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700}.cmd-types button.on{background:var(--sc,var(--nav));border-color:var(--sc,var(--nav));color:#fff}
+#cmd-txt{box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:15px var(--font);background:var(--card);color:var(--ink);resize:vertical}
+.cmd-go{width:100%;margin-top:8px;background:var(--ink);color:var(--card);border:0;border-radius:12px;padding:12px;font-weight:700;font-size:14.5px}
+.cmd-files{margin-top:8px}.cmd-add{display:inline-block;border:1px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;background:var(--tint)}
+#cmd-prev{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#cmd-prev span{position:relative;width:56px;height:56px;border-radius:8px;overflow:hidden;background:#ddd;display:flex;align-items:center;justify-content:center;font-size:20px}#cmd-prev img{width:100%;height:100%;object-fit:cover}#cmd-prev i{position:absolute;top:1px;right:3px;font-style:normal;color:#fff;text-shadow:0 0 3px #000;cursor:pointer}
+.cmd-note{font-size:11.5px;color:var(--ink2);margin-top:8px}
+.cmd-it{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0 0;margin-top:10px;font-size:13px}.cmd-it p{margin:0;flex:1}.cmd-it small{display:block;color:var(--ink2);font-size:11px;margin-top:2px}
+.cmd-st{flex:none;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--tint);color:var(--ink2)}.cmd-st.ok{background:#e3f2e8;color:#1f7a45}.cmd-st.run{background:#fdf0dc;color:#b45f06}
+.cmd-x{background:none;border:0;color:var(--ink2);font-size:14px;padding:0 2px}
+</style>
+<script>
+let CMD_T="story",CMD_F=[];
+function cmdPrev(){const p=document.getElementById("cmd-prev");if(!p)return;p.innerHTML=CMD_F.map((f,i)=>`<span>${f.type.startsWith("image/")?`<img src="${URL.createObjectURL(f)}">`:"🎬"}<i data-cmdrm="${i}">✕</i></span>`).join("")}
+document.addEventListener("change",e=>{if(e.target.id==="cmd-f"){CMD_F=CMD_F.concat([...e.target.files]).slice(0,10);e.target.value="";cmdPrev()}});
+async function cmdReduce(f){const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(f)});
+ const k=Math.min(1,1440/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+ return await new Promise(r=>c.toBlob(r,"image/jpeg",0.85))}
+const b64of=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(",")[1]);fr.readAsDataURL(b)});
+async function cmdUpload(){const A=await claude.use("assets");const out=[];
+ for(const f of CMD_F){if(f.size>50*1024*1024){toast("« "+f.name+" » est trop lourd (50 Mo max).");continue}
+  if(f.type.startsWith("image/")){const small=await cmdReduce(f);const r=await A.upload(new File([small],"photo.jpg",{type:"image/jpeg"}));const b=await b64of(small);const parts=b.match(/.{1,250000}/g)||[];
+   for(let i=0;i<parts.length;i++){const {error}=await window.__sb.from("commande_medias").insert({id:r.id,part:i,total:parts.length,content_type:"image/jpeg",b64:parts[i]});if(error)throw error}
+   out.push({url:r.url,id:r.id,type:"image"})}
+  else{const r=await A.upload(f);out.push({url:r.url,id:r.id,type:"video",nom:f.name})}}
+ return out}
+const CMD_L={story:"Story",reel:"Réel (script)",carousel:"Post",email:"E-mail"};
+function renderCmd(){const el=document.getElementById("cmd-list");if(!el)return;const now=Date.now();
+ const L=(S.commandes||[]).filter(c=>c.statut!=="prete"||now-new Date(c.faiteLe||c.le).getTime()<3*864e5).sort((a,b)=>(b.le||"")<(a.le||"")?-1:1).slice(0,6);
+ el.innerHTML=L.map(c=>{const st=c.statut==="prete"?["✓ Prête","ok"]:c.statut==="en_cours"?["En cours","run"]:c.statut==="impossible"?["Pas faite",""]:["En attente",""];
+  return `<div class="cmd-it"><p>${esc(c.texte||"")}<small>${esc(CMD_L[c.type]||c.type||"")} · ${esc(new Date(c.le).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}${(c.medias||[]).length?" · 📎 "+c.medias.length:""}${c.reponse?" · "+esc(c.reponse):""}</small></p><span class="cmd-st ${st[1]}">${st[0]}</span>${c.statut==="en_attente"?`<button class="cmd-x" data-cmdx="${esc(c.__id)}" title="Annuler">✕</button>`:""}</div>`}).join("")}
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("#cmd-types button");if(t){CMD_T=t.dataset.t;document.querySelectorAll("#cmd-types button").forEach(b=>b.classList.toggle("on",b===t));return}
+ if(e.target.closest&&e.target.closest("#cmd-go")){const ta=document.getElementById("cmd-txt");const v=(ta.value||"").trim();if(!v){toast("Écris ta commande d'abord.");return}
+  const go=document.getElementById("cmd-go");go.disabled=true;go.textContent=CMD_F.length?"Envoi des fichiers…":"Envoi…";
+  try{const medias=CMD_F.length?await cmdUpload():[];await addDoc("commandes",{texte:v,type:CMD_T,statut:"en_attente",le:new Date().toISOString(),medias});ta.value="";CMD_F=[];cmdPrev();toast("Commande envoyée ✓")}catch(err){toast("Oups : "+(err.message||err))}
+  go.disabled=false;go.textContent="Envoyer la commande"}
+ const rm=e.target.closest&&e.target.closest("[data-cmdrm]");if(rm){CMD_F.splice(+rm.dataset.cmdrm,1);cmdPrev();return}
+ const x=e.target.closest&&e.target.closest("[data-cmdx]");if(x){try{await db.doc("commandes/"+x.dataset.cmdx).delete();toast("Commande annulée")}catch(_){}}});
+</script>
 </body>
 </html>
