@@ -1078,7 +1078,7 @@ function renderMoneyToday(){try{renderTodayIg()}catch(e){}const el=$("#td-money"
  const L=liveCalc();let out=`<div class="pst" style="margin-top:4px"><div class="pt">L'ARGENT DU JOUR</div>`;
  if(L){const ht=L.ttc*rHT,po=L.ttc*rPo,dl=pctTxt(L.ttc,L.ydSame),up=L.ttc>=L.ydSame,dc=pctTxt(L.cmd,L.ydCmd),upc=L.cmd>=L.ydCmd;
   const hr=new Date(LIVE.at||Date.now()).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
-  out+=`<div style="font-size:11px;color:var(--ink2);margin:-6px 0 8px">${mcp?"🟢 en direct · mis à jour à "+esc(hr)+" · toutes les 5 min":"🟢 mis à jour à "+esc(hr)+" · toutes les 30 min"}</div>
+  out+=`<div style="font-size:11px;color:var(--ink2);margin:-6px 0 8px">${mcp?"🟢 en direct · mis à jour à "+esc(hr)+" · toutes les 5 min":"🟢 mis à jour à "+esc(hr)+" · toutes les heures"}</div>
   <div class="tdm3"><div><div class="l">Ventes TTC</div><div class="v num">${eur(L.ttc)}</div>${dl?`<span class="dpill ${up?"up":"down"}">${up?"▲":"▼"} ${esc(dl)}</span>`:""}<div class="p num">hier même heure ${eur(L.ydSame)}</div></div>
    <div><div class="l">Ventes HT</div><div class="v num">≈ ${eur(ht)}</div>${dl?`<span class="dpill ${up?"up":"down"}">${up?"▲":"▼"} ${esc(dl)}</span>`:""}<div class="p">estimé</div></div>
    <div><div class="l">Commandes</div><div class="v num">${L.cmd}</div>${dc?`<span class="dpill ${upc?"up":"down"}">${upc?"▲":"▼"} ${esc(dc)}</span>`:""}<div class="p num">hier même heure ${Math.round(L.ydCmd)}</div></div></div>
