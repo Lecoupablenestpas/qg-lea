@@ -3,7 +3,7 @@
 const SB_URL="https://xeldnphplqwotisfccky.supabase.co", SB_KEY="sb_publishable_VbF-8W-uE0Dnch_q4g_b0g_Gtcm95f3";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 window.__sb=sb;
-let ready,readyRes;ready=new Promise(r=>readyRes=r);
+let ready,readyRes;ready=new Promise(r=>readyRes=r);window.__ready=ready;
 /* ---------- connexion ---------- */
 function loginUI(){const o=document.createElement("div");o.id="qg-login";o.innerHTML=`<div class="ql-card"><div class="ql-logo">LE QG.</div><p>Connecte-toi pour ouvrir le QG.</p>
 <input id="ql-e" type="email" placeholder="E-mail" autocomplete="username"><input id="ql-p" type="password" placeholder="Mot de passe" autocomplete="current-password">
@@ -63,6 +63,8 @@ window.claude={async use(n){await ready;return n==="db"?db:n==="assets"?assets:n
 })();
 
 /* ===== Notifications ===== */
+const sb=window.__sb, ready=window.__ready, SB_URL="https://xeldnphplqwotisfccky.supabase.co";
+
 (function(){
 const FN=SB_URL+"/functions/v1/envoyer-notifs";
 const b64=s=>{const p="=".repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
