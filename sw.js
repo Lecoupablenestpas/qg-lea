@@ -1,0 +1,3 @@
+self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',()=>{});
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(_){d={titre:'QG Léa',texte:e.data&&e.data.text()}}e.waitUntil(self.registration.showNotification(d.titre||'QG Léa',{body:d.texte||'',icon:'/icon-192.png',badge:'/icon-192.png',data:{url:d.url||'/'}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.openWindow(e.notification.data&&e.notification.data.url||'/'))});
