@@ -105,7 +105,7 @@ ready.then(()=>setTimeout(async()=>{
 
 /* ===== Mise à jour automatique ===== */
 (function(){
-const files=["/","/shim.js"];let base=null;
+const files=["/"];let base=null;
 const sig=async()=>(await Promise.all(files.map(f=>fetch(f,{method:"HEAD",cache:"no-store"}).then(r=>r.headers.get("etag")||r.headers.get("last-modified")||"")))).join("|");
 async function check(){try{const s=await sig();if(!s)return;if(base===null){base=s;return}if(s!==base){
   const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)||document.querySelector(".pt-modal[style*=flex],.gs-wrap[style*=flex]"))return;
@@ -142,7 +142,8 @@ function ouvrir(){
   const on=ov.querySelector("#nt-on");if(on)on.onclick=async()=>{on.textContent="…";try{await window.qgNotifs();on.parentNode.textContent="✅ Notifications activées sur ce téléphone.";const b=document.getElementById("qg-notif");if(b)b.remove()}catch(err){on.parentNode.textContent=err.message==="refus"?"Tu as refusé : autorise les notifications dans les réglages du téléphone.":"Oups : "+(err.message||err)}};
   if(liste.length)localStorage.setItem("qgNotifVu",liste[0].id);badge();
 }
-ready.then(()=>{const b=document.getElementById("nt-open");if(b)b.onclick=ouvrir;charger();
+document.addEventListener("click",ev=>{if(ev.target.closest&&ev.target.closest("#nt-open")){ev.preventDefault();ouvrir()}});
+ready.then(()=>{charger();
   sb.channel("qg-notifs").on("postgres_changes",{event:"INSERT",schema:"public",table:"notifs"},()=>charger()).subscribe();
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")charger()});
 });
