@@ -184,6 +184,7 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 </style>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1b1714"><link rel="apple-touch-icon" href="/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="QG Léa">
 <style>#qg-login{position:fixed;inset:0;z-index:999;background:#1b1714;display:flex;align-items:center;justify-content:center;padding:24px}#qg-login .ql-card{width:100%;max-width:340px;color:#fff;text-align:center;font-family:Inter,system-ui,sans-serif}#qg-login .ql-logo{font:800 34px Anton,Impact,sans-serif;letter-spacing:2px;margin-bottom:6px}#qg-login p{color:#cfc6bc;font-size:14px;margin:0 0 18px}#qg-login input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:13px 14px;border-radius:12px;border:1px solid #4a423b;background:#2a2420;color:#fff;font-size:16px}#qg-login button{width:100%;padding:13px;border:0;border-radius:12px;background:#c0392b;color:#fff;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;margin-top:4px}#ql-m{min-height:20px;margin-top:10px;font-size:13px;color:#f3b0a8}</style>
+<script>/* Heure de Paris partout */(function(){const Z="Europe/Paris";["toLocaleString","toLocaleDateString","toLocaleTimeString"].forEach(k=>{const o=Date.prototype[k];Date.prototype[k]=function(l,opt){return o.call(this,l||"fr-FR",Object.assign({timeZone:Z},opt||{}))}})})()</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="/shim.js?v=20261205c"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js")</script>
@@ -1994,7 +1995,7 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
  db.doc("settings/igstories").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;IGST=v||null;renderIgStats()});
  db.doc("settings/live").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;if(!mcp&&v&&Array.isArray(v.rows)){let R=v.rows.map(r=>Array.isArray(r)?r:[r.hour,r.sales_channel||"",r.total_sales,r.orders]).filter(r=>r[0]);
   if(R.length){const t0=Math.min(...R.map(r=>Date.parse(r[0]))),have=new Set(R.map(r=>Date.parse(r[0])));const d0=new Date(t0);d0.setHours(0,0,0,0);const start=d0.getTime();for(let t=start;t<start+48*3600e3;t+=3600e3)if(!have.has(t))R.push([new Date(t).toISOString().replace(".000Z","Z"),"",0,0]);R=R.filter(r=>Date.parse(r[0])>=start&&Date.parse(r[0])<start+48*3600e3).map(r=>[new Date(Date.parse(r[0])).toISOString(),r[1],r[2],r[3]])}
-  LIVE.rows=R;LIVE.err=null;LIVE.at=Date.parse(v.at)||Date.now();renderMoneyToday()}});
+  LIVE.rows=R;LIVE.err=null;LIVE.at=Date.parse(String(v.at||"").replace(" ","T").replace(/\+00(:00)?$/,"Z"))||Date.now();renderMoneyToday()}});
  db.doc("settings/igday").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;IGD=v||null;renderTodayIg()});
  db.doc("settings/igstats").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;IGS=v||null;renderIgStats()});
  db.doc("settings/memo").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;MEMO=v||null;if(!$("#memo-modal").hidden&&$("#memo-ed").hidden)memoShow()});
