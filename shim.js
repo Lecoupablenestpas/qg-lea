@@ -61,3 +61,44 @@ async function rangerImports(){try{const{data:ids,error}=await sb.from("import_m
 ready.then(()=>setTimeout(rangerImports,1500));
 window.claude={async use(n){await ready;return n==="db"?db:n==="assets"?assets:n==="downloads"?downloads:n==="user"?user:null}};
 })();
+
+/* ===== Notifications ===== */
+(function(){
+const FN=SB_URL+"/functions/v1/envoyer-notifs";
+const b64=s=>{const p="=".repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const installe=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+async function abonner(){
+  const reg=await navigator.serviceWorker.register("/sw.js");await navigator.serviceWorker.ready;
+  const perm=await Notification.requestPermission();if(perm!=="granted")throw new Error("refus");
+  const {publicKey}=await (await fetch(FN)).json();
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(publicKey)});
+  const {data:{user}}=await sb.auth.getUser();
+  const {error}=await sb.from("notif_abonnements").upsert({endpoint:sub.endpoint,abonnement:sub.toJSON(),user_id:user&&user.id});
+  if(error)throw error;
+  localStorage.setItem("qgNotifOk","1");
+}
+function bandeau(){
+  if(document.getElementById("qg-notif"))return;
+  const ok=!("Notification" in window)||!("PushManager" in window)?null:Notification.permission;
+  if(ok==="granted"&&localStorage.getItem("qgNotifOk"))return;
+  if(localStorage.getItem("qgNotifPlusTard")>Date.now())return;
+  const d=document.createElement("div");d.id="qg-notif";
+  d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:9999;max-width:460px;margin:0 auto;background:#1b1714;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);font:14px/1.4 Arial,sans-serif";
+  let txt,btn=true;
+  if(ios&&!installe){txt="🔔 Pour recevoir les notifications sur iPhone : touche <b>Partager</b> ⬆️ puis <b>Sur l'écran d'accueil</b>, et ouvre le QG depuis l'icône.";btn=false}
+  else if(ok===null){txt="🔔 Ce navigateur ne reçoit pas les notifications. Ouvre le QG depuis l'icône sur l'écran d'accueil.";btn=false}
+  else if(ok==="denied"){txt="🔔 Les notifications sont bloquées : autorise-les dans les réglages du téléphone pour ce site.";btn=false}
+  else txt="🔔 Reçois les notifications du QG sur ce téléphone (bilan du jour, ruptures, fournée, relances, pics Instagram).";
+  d.innerHTML=`<div>${txt}</div><div style="display:flex;gap:8px;margin-top:10px">${btn?'<button id="qgn-ok" style="flex:1;background:#fff;color:#1b1714;border:0;border-radius:10px;padding:10px;font-weight:700;font-size:14px">Activer</button>':""}<button id="qgn-no" style="background:none;color:#ccc;border:1px solid #555;border-radius:10px;padding:10px 12px;font-size:14px">Plus tard</button></div>`;
+  document.body.appendChild(d);
+  d.querySelector("#qgn-no").onclick=()=>{localStorage.setItem("qgNotifPlusTard",Date.now()+3*864e5);d.remove()};
+  const o=d.querySelector("#qgn-ok");if(o)o.onclick=async()=>{o.textContent="…";try{await abonner();d.innerHTML="✅ Notifications activées sur ce téléphone.";setTimeout(()=>d.remove(),2500)}catch(e){d.querySelector("div").innerHTML=e.message==="refus"?"Tu as refusé : autorise les notifications dans les réglages du téléphone.":"Oups : "+(e.message||e);o.remove()}};
+}
+window.qgNotifs=abonner;
+ready.then(()=>setTimeout(async()=>{
+  try{if("Notification" in window&&Notification.permission==="granted"&&"serviceWorker" in navigator){const r=await navigator.serviceWorker.ready;const s=await r.pushManager.getSubscription();if(s)await sb.from("notif_abonnements").upsert({endpoint:s.endpoint,abonnement:s.toJSON()});else localStorage.removeItem("qgNotifOk")}}catch(_){}
+  bandeau();
+},2500));
+})();

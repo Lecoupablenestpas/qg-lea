@@ -2029,5 +2029,9 @@ document.addEventListener("change",e=>{if(e.target.matches&&e.target.matches("se
 setInterval(()=>{if(!menu)refresh()},800);
 enhance()})();
 </script>
+<style>
+#v-reseaux .pills[data-sub="reseaux"]{position:sticky;top:calc(var(--hdh,64px) + 8px);z-index:30;background-color:var(--card);box-shadow:0 -8px 0 8px var(--bg),0 6px 12px -6px rgba(0,0,0,.25)}
+</style>
+<script>(function(){const f=()=>{const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--hdh",h.offsetHeight+"px")};addEventListener("resize",f);addEventListener("load",f);setInterval(f,1500)})()</script>
 </body>
 </html>
