@@ -1323,8 +1323,15 @@ function renderEmails(){const all=S.proposals.filter(p=>p.kind==="email"&&p.stat
  $("#em-av").textContent=c("a_valider")+c("a_corriger");$("#em-va").textContent=c("valide")+c("programme");$("#em-pu").textContent=c("publie");
  const list=all.filter(p=>f==="tout"?true:f==="atraiter"?(p.statut==="a_valider"||p.statut==="a_corriger"):f==="programmees"?(p.statut==="valide"||p.statut==="programme"):p.statut==="publie");
  {const now=new Date(),mo=now.toISOString().slice(0,7);const sent=all.filter(p=>p.statut==="publie"&&String(p.pubLe||p.scheduledFor||"").slice(0,7)===mo).length;const used=sent*2500;$("#em-q").textContent=Math.max(0,Math.floor((9000-used)/2500));$("#em-quota").innerHTML=`Quota Brevo : <strong>${used.toLocaleString("fr-FR")} / 9 000</strong> e-mails ce mois-ci · ≈ 2 500 abonnés → <strong>${Math.max(0,Math.floor((9000-used)/2500))}</strong> envoi(s) à toute la liste possible(s) d'ici la fin du mois.`}
- $("#em-list").innerHTML=list.length?list.map(emailCard).join(""):`<div class="empty">Rien ici pour l'instant.</div>`;
- bindCards($("#em-list"))}
+ const tri=all.filter(p=>p.statut==="a_valider");const rest=list.filter(p=>p.statut!=="a_valider");
+ const g=(f==="tout"||f==="atraiter")&&tri.length?`<div class="tri-lb" style="--tab:#0f7c8c">${tri.length} e-mail${tri.length>1?"s":""} à trier</div><div class="em-grid">${tri.map(p=>{const im=EM_IMG[p.__id];const ty=p.type==="saisonnier"?"🎄 Saisonnier":p.type==="produit"?"📦 Produit":"";
+  return `<button class="em-th" data-tri1="${esc(p.__id)}"><div class="em-im">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:`<span>✉️</span>`}${ty?`<i>${esc(ty)}</i>`:""}</div><b>${esc(p.hook||p.titre||"")}</b>${p.hook&&p.titre&&p.titre!==p.hook?`<small>${esc(p.titre)}</small>`:""}</button>`}).join("")}</div>`:"";
+ $("#em-list").innerHTML=g+(rest.length?rest.map(emailCard).join(""):(g?"":`<div class="empty">Rien ici pour l'instant.</div>`));
+ bindCards($("#em-list"));emImgs(tri)}
+const EM_IMG={};let EM_BUSY=false;
+async function emImgs(L){if(EM_BUSY)return;const todo=L.filter(p=>!(p.__id in EM_IMG)&&(p.html||p.htmlUrl));if(!todo.length)return;EM_BUSY=true;
+ for(const p of todo){try{const h=p.html||await getHtml(p);const all=[...String(h).matchAll(/<img[^>]+src=["']([^"']+)["']/gi)].map(m=>m[1]);EM_IMG[p.__id]=all.find(u=>/cdn\.shopify|shopify\.com\/s\/files/.test(u))||all[0]||""}catch(_){EM_IMG[p.__id]=""}}
+ EM_BUSY=false;renderEmails()}
 
 function renderProds(){const f=SUB.boutique;
  let act=[...S.products].sort((a,b)=>(b.rev30||0)-(a.rev30||0));
@@ -2125,6 +2132,13 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
 .tri-nb{position:absolute;top:5px;right:5px;min-width:18px;height:18px;border-radius:9px;background:rgba(0,0,0,.65);color:#fff;font:700 10.5px/18px var(--font);font-style:normal;text-align:center;padding:0 4px}
 .tri-pl{position:absolute;top:5px;left:5px;font-style:normal;color:#fff;font-size:11px;text-shadow:0 0 4px #000}
 .tri-thx{position:absolute;inset:0;background:var(--tab,#17120c);color:#fff;font-size:10.5px;font-weight:700;padding:8px 6px 30px;text-align:left;line-height:1.3;overflow:hidden}
+.em-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.em-th{border:1px solid var(--line);background:var(--card);border-radius:16px;overflow:hidden;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;box-shadow:0 3px 12px rgba(40,25,10,.06)}
+.em-im{position:relative;aspect-ratio:1/1;background:var(--tint);display:flex;align-items:center;justify-content:center;font-size:30px}
+.em-im img{width:100%;height:100%;object-fit:cover;display:block}
+.em-im i{position:absolute;top:6px;left:6px;font-style:normal;font-size:10.5px;font-weight:700;background:rgba(255,255,255,.92);color:#121212;border-radius:999px;padding:3px 8px}
+.em-th b{display:block;font-size:13.5px;line-height:1.3;padding:9px 10px 2px;color:var(--ink)}
+.em-th small{display:block;font-size:11px;color:var(--ink2);padding:0 10px 10px}.em-th b:last-child{padding-bottom:10px}
 .tri-ov{position:fixed;inset:0;z-index:10000;background:rgba(20,14,8,.6);display:flex;align-items:center;justify-content:center;padding:14px}
 .tri-pop{position:relative;background:var(--card);width:100%;max-width:440px;height:min(92vh,820px);border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y;transition:transform .25s}
 .tri-h{display:flex;gap:8px;align-items:center;padding:10px 12px 8px}.tri-ct{flex:1;text-align:center}.tri-ct b{font:15px var(--font-d);letter-spacing:.8px}.tri-dots{display:flex;justify-content:center;gap:4px;margin-top:4px}.tri-dots i{width:6px;height:6px;border-radius:3px;background:var(--line)}.tri-dots i.on{width:16px;background:var(--tab,var(--ink))}.tri-nav{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1}.tri-nav:disabled{opacity:.3}.tri-h b{font:16px var(--font-d);letter-spacing:.5px}.tri-h span{font-size:12px;color:var(--ink2);font-weight:600}.tri-x{width:30px;height:30px;border-radius:50%;background:var(--tint);border:0;color:var(--ink);font-size:14px}
@@ -2172,7 +2186,7 @@ function triRender(){let ov=document.getElementById("tri-ov");if(!ov){ov=documen
  <div class="tri-why" id="tri-why" style="display:${TRI.st[TRI.k]==="ko"?"block":"none"}"><textarea id="tri-wi" rows="3" placeholder="Pourquoi pas cette slide ? Explique-moi ce qui ne va pas, je la refais.">${esc(TRI.why[TRI.k]||"")}</textarea></div>
  ${TRI.ask?`<div class="tri-ask"><b>${TRI.ask==="no"?"Pourquoi tu n'en veux pas ? Je t'en refais une autre.":"Qu'est-ce que je change ?"}</b><textarea id="tri-aw" rows="5" placeholder="Explique autant que tu veux : ce qui ne va pas, ce que tu aurais préféré… Je m'en sers pour les prochaines.">${esc(TRI.askTxt||"")}</textarea><div class="tri-ask-b"><button data-tri="askno">Annuler</button><button class="yes" data-tri="askok">${TRI.ask==="no"?"✕ Refuser":"✏️ Envoyer"}</button></div></div>`:""}
  <div class="tri-txt"><h3>${esc(p.titre||"")}</h3><p>${esc(p.hook||p.legende||"")}</p></div>
- <div class="tri-hint">${!all?`👆 Touche l'image pour voir la suite (${TRI.seen.size}/${n})`:ko?`${ko} slide${ko>1?"s":""} à refaire · les autres sont gardées`:"‹ › ou glisse pour changer de proposition · décide avec les boutons"}</div>
+ <div class="tri-hint">${!all?`👆 Touche l'image pour voir la suite (${TRI.seen.size}/${n})`:ko?`${ko} slide${ko>1?"s":""} à refaire · les autres sont gardées`:(TRI.one?"Décide avec les boutons":"‹ › ou glisse pour changer de proposition · décide avec les boutons")}</div>
  <div class="tri-btns"><button class="no" data-tri="no" ${all?"":"disabled"}>✕ Non</button><button data-tri="fix" ${all?"":"disabled"}>✏️ Corriger</button><button class="yes" data-tri="yes" ${all?"":"disabled"}>${ko?"↻ Refaire "+ko:"✓ Je prends"}</button></div></div>`;
  const f=document.getElementById("tri-if");if(f){(async()=>{try{f.srcdoc=p.html||await getHtml(p)}catch(_){}})()}
  const wi=document.getElementById("tri-wi");if(wi)wi.oninput=()=>{TRI.why[TRI.k]=wi.value};const aw=document.getElementById("tri-aw");if(aw){aw.oninput=()=>{TRI.askTxt=aw.value};setTimeout(()=>aw.focus(),30)}
