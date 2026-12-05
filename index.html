@@ -1135,7 +1135,7 @@ function cardToday(p){const tf=p.legende?"legende":(p.corps?"corps":"");
  </div></div>`}
 function renderContentToday(){const el=$("#td-content");if(!el)return;const t=todayStr();
  const items=S.proposals.filter(p=>p.scheduledFor&&p.scheduledFor.slice(0,10)===t&&p.statut!=="refuse").sort((a,b)=>a.scheduledFor<b.scheduledFor?-1:1);
- if(items.length){el.innerHTML=items.map(cardToday).join("");bindCards(el);return}
+ if(items.length){const nf=items.flatMap(calMedia).length;el.innerHTML=(nf?`<button class="td-dl" id="td-dl">⬇︎ Tout télécharger (${nf} fichier${nf>1?"s":""})</button>`:"")+items.map(cardToday).join("");bindCards(el);return}
  const now=new Date().toISOString().slice(0,16);
  const next=S.proposals.filter(p=>p.scheduledFor&&p.scheduledFor>now&&p.statut!=="refuse"&&p.statut!=="publie").sort((a,b)=>a.scheduledFor<b.scheduledFor?-1:1)[0];
  el.innerHTML=`<div class="empty">Rien à publier aujourd'hui.${next?`<br><span style="color:var(--ink)">Prochain : <b>${esc(fmtDay(next.scheduledFor.slice(0,10)))}${fmtHr(next.scheduledFor)?" · "+esc(fmtHr(next.scheduledFor)):""}</b> — ${esc(next.titre||"")}</span>`:""}</div>`}
@@ -2277,5 +2277,17 @@ document.addEventListener("click",e=>{const one=e.target.closest&&e.target.close
 }
 @media (min-width:1300px){.tri-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 </style>
+<style>.td-dl{display:block;width:100%;margin:0 0 12px;background:var(--ink);color:var(--card);border:0;border-radius:12px;padding:12px;font-weight:700;font-size:14.5px;cursor:pointer}</style>
+<script>
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("#td-dl");if(!b)return;const t=todayStr();
+ const items=S.proposals.filter(p=>p.scheduledFor&&p.scheduledFor.slice(0,10)===t&&p.statut!=="refuse").sort((a,c)=>a.scheduledFor<c.scheduledFor?-1:1);
+ const all=items.flatMap(calMedia);if(!all.length)return;const old=b.textContent;b.disabled=true;b.textContent="Préparation…";
+ try{const files=[];for(const m of all){try{const r=await fetch(m.u);const bl=await r.blob();files.push(new File([bl],m.fn,{type:bl.type||"application/octet-stream"}))}catch(_){}}
+  if(!files.length){toast("Rien à télécharger.");return}
+  if(navigator.canShare&&navigator.canShare({files})&&/iphone|ipad|android/i.test(navigator.userAgent)){try{await navigator.share({files});toast("✓ Choisis « Enregistrer » pour tout mettre dans tes photos");return}catch(err){if(err&&err.name==="AbortError")return}}
+  const D=await claude.use("downloads");let n=0;for(const f of files){try{await D.save({filename:f.name,data:f});n++;await new Promise(r=>setTimeout(r,250))}catch(_){}}
+  toast(n+" fichier"+(n>1?"s":"")+" téléchargé"+(n>1?"s":"")+" ✓")}
+ finally{b.disabled=false;b.textContent=old}});
+</script>
 </body>
 </html>
