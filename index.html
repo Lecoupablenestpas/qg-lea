@@ -1086,7 +1086,7 @@ function renderMoneyToday(){try{renderTodayIg()}catch(e){}const el=$("#td-money"
   <div class="panel" style="border:1.5px solid rgba(31,122,69,.35);background:rgba(31,122,69,.07)">
    <div style="font-size:10.5px;letter-spacing:1.2px;font-weight:700;color:var(--ok)">DANS TA POCHE AUJOURD'HUI</div>
    <div class="num" style="font-family:var(--font-d);font-size:40px;color:var(--ok);line-height:1.1">≈ ${eur(po)}</div>
-   <div style="font-size:11px;color:var(--ink2);margin-top:2px">estimé avec les taux de ton dernier bilan · chiffre exact demain matin</div>
+   <div style="font-size:11px;color:var(--ink2);margin-top:2px">estimé avec les taux de ton dernier bilan · chiffre exact cette nuit vers 00 h 10, dans le bilan</div>
   </div>`}
  else if(LIVE.err==="approval_required"){out+=`<div class="empty">Pour voir tes ventes du jour en direct, autorise la page à lire Shopify.<br><button class="btn pri" id="live-allow" style="margin-top:10px">Autoriser Shopify</button></div>`}
  else if(LIVE.err==="needs_reauth"){out+=`<div class="empty">Reconnecte Shopify dans claude.ai → Réglages → Connecteurs pour voir les ventes en direct.</div>`}
@@ -1551,7 +1551,7 @@ function renderArchive(){const el=$("#bl-report");if(!el)return;const bs=[...S.b
    +(jours.length?`<div class="fgroup"><div class="fgh ocre">JOUR PAR JOUR</div>${jours.map(b=>item(b,"📙","ocre")).join("")}</div>`:"");
   bindArch(el);return}
  if(SUB.bilan!=="archives"){const latest=bs.filter(b=>b.type==="jour"&&b.sections&&b.sections.length).sort((a,b)=>a.periode<b.periode?1:-1)[0];
-  el.innerHTML=latest?buildReport(latest):`<div class="empty" style="margin:10px 0">Le premier bilan du jour arrive au prochain passage de Claude (demain matin).</div>`;bindArch(el);return}
+  el.innerHTML=latest?buildReport(latest):`<div class="empty" style="margin:10px 0">Le premier bilan du jour arrive cette nuit vers 00 h 10.</div>`;bindArch(el);return}
  const byM={};bs.forEach(b=>{const k=(b.periode||"").slice(0,7);if(k.length===7)(byM[k]=byM[k]||[]).push(b)});
  const keys=Object.keys(byM).sort().reverse();const cur=todayStr().slice(0,7);
  el.innerHTML=`<div class="folder annee" data-year="1" style="margin-top:14px"><div class="fname">🗓 Année ${esc(todayStr().slice(0,4))}</div><div class="fcount">L'argent complet — TTC, HT et net, mois par mois</div></div>`
