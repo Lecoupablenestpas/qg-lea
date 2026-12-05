@@ -361,7 +361,7 @@ button{font-family:var(--font);cursor:pointer}
     <button class="pill" data-f="scripts" id="rv-scrb">Scripts voix off <span class="num" id="rv-scr"></span></button>
   </div>
   <button id="tri-open" class="tri-open" hidden></button><div id="rs-list"></div>
-  <div class="pst" id="cmd-box"><div class="pt">COMMANDER UN CONTENU</div>
+  <div class="pst closed" id="cmd-box"><div class="pt" id="cmd-tg">＋ Commander un contenu<span class="cmd-ch">▾</span></div>
   <div class="cmd-types" id="cmd-types"><button data-t="story" class="on">Story</button><button data-t="reel">Réel (script)</button><button data-t="carousel">Post</button><button data-t="email">E-mail</button></div>
   <textarea id="cmd-txt" rows="3" placeholder="Ex. : une story pour présenter Meurtre en festival comme idée cadeau de Noël"></textarea>
   <div class="cmd-files"><label class="cmd-add">📎 Ajouter des photos ou vidéos<input type="file" id="cmd-f" accept="image/*,video/*" multiple hidden></label><div id="cmd-prev"></div></div>
@@ -2206,5 +2206,13 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#tr
 #v-reseaux #cmd-box{--sc:var(--tab)!important;margin-top:22px!important}
 #v-reseaux .seg2 .pill.on{background:var(--tab)!important;border-color:var(--tab)!important;color:#fff!important}
 </style>
+<style>
+#cmd-box .pt{cursor:pointer;justify-content:space-between}
+#cmd-box.closed{padding-bottom:0!important;box-shadow:none;background:transparent;border:1.5px dashed var(--tab)}
+#cmd-box.closed>*:not(.pt){display:none!important}
+#cmd-box.closed .pt{background:transparent!important;color:var(--tab)!important;margin:0 -14px!important;font-family:var(--font)!important;font-size:13.5px!important;font-weight:700;letter-spacing:0!important;padding:11px 14px}
+#cmd-box .cmd-ch{font-size:12px;transition:transform .2s}#cmd-box:not(.closed) .cmd-ch{transform:rotate(180deg)}
+</style>
+<script>document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#cmd-tg")){document.getElementById("cmd-box").classList.toggle("closed")}});</script>
 </body>
 </html>
