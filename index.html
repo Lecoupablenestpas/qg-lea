@@ -347,13 +347,6 @@ button{font-family:var(--font);cursor:pointer}
 <!-- ================= RÉSEAUX ================= -->
 <section class="view" id="v-reseaux">
   <div class="pt-head"><div><h2 class="sect-title" style="margin:0">Réseaux sociaux</h2><div class="note">Valide, corrige ou refuse : Claude apprend de chaque décision.</div></div><button class="memo-btn" id="memo-open">📌 Mémo</button></div>
-  <div class="pst" id="cmd-box"><div class="pt">COMMANDER UN CONTENU</div>
-  <div class="cmd-types" id="cmd-types"><button data-t="story" class="on">Story</button><button data-t="reel">Réel (script)</button><button data-t="carousel">Post</button><button data-t="email">E-mail</button></div>
-  <textarea id="cmd-txt" rows="3" placeholder="Ex. : une story pour présenter Meurtre en festival comme idée cadeau de Noël"></textarea>
-  <div class="cmd-files"><label class="cmd-add">📎 Ajouter des photos ou vidéos<input type="file" id="cmd-f" accept="image/*,video/*" multiple hidden></label><div id="cmd-prev"></div></div>
-  <button id="cmd-go" class="cmd-go">Envoyer la commande</button>
-  <div class="cmd-note">Je passe vers 10 h, 14 h, 18 h et 22 h. Elle arrive dans « À valider », avec une notification.</div>
-  <div id="cmd-list"></div></div>
   <div class="pills" data-sub="reseaux">
     <button class="pill on" data-f="story">Stories <span class="bdg2 num" id="rc-story"></span></button>
     <button class="pill" data-f="reel">Réels <span class="bdg2 num" id="rc-reel"></span></button>
@@ -368,6 +361,13 @@ button{font-family:var(--font);cursor:pointer}
     <button class="pill" data-f="scripts" id="rv-scrb">Scripts voix off <span class="num" id="rv-scr"></span></button>
   </div>
   <button id="tri-open" class="tri-open" hidden></button><div id="rs-list"></div>
+  <div class="pst" id="cmd-box"><div class="pt">COMMANDER UN CONTENU</div>
+  <div class="cmd-types" id="cmd-types"><button data-t="story" class="on">Story</button><button data-t="reel">Réel (script)</button><button data-t="carousel">Post</button><button data-t="email">E-mail</button></div>
+  <textarea id="cmd-txt" rows="3" placeholder="Ex. : une story pour présenter Meurtre en festival comme idée cadeau de Noël"></textarea>
+  <div class="cmd-files"><label class="cmd-add">📎 Ajouter des photos ou vidéos<input type="file" id="cmd-f" accept="image/*,video/*" multiple hidden></label><div id="cmd-prev"></div></div>
+  <button id="cmd-go" class="cmd-go">Envoyer la commande</button>
+  <div class="cmd-note">Je passe vers 10 h, 14 h, 18 h et 22 h. Elle arrive dans « À valider », avec une notification.</div>
+  <div id="cmd-list"></div></div>
   <h2 class="sect-title" style="margin:26px 0 2px">Charte de goûts</h2><div class="note" style="margin-bottom:10px">Ce que Claude a appris de tes décisions, relue avant chaque fournée.</div>
   <div class="rs-box"><ul id="charte-regles" style="margin:0;padding-left:18px;font-size:13px"></ul></div>
   <h2 class="sect-title" style="margin:26px 0 2px">Dernières décisions</h2><div class="note" style="margin-bottom:10px">Tes derniers oui et non, avec leur raison.</div>
@@ -1214,7 +1214,7 @@ function scriptCard(p,j,n){const kept=p.statut==="valide";
   <div class="sched"><input type="datetime-local"><button class="btn sm pri" data-act="schedok">OK</button></div>
   <div class="cacts">${kept?`<button class="btn" data-act="pub">🎙 Enregistré</button>`:`<button class="btn ok" data-act="valide">✓ Je le garde</button><button class="btn" data-act="a_corriger">✏️ Corriger</button><button class="btn" data-act="refuse" style="color:var(--crit)">✕ Pas pour moi</button>`}</div>
  </div>`}
-function renderReseaux(){try{triBtn()}catch(e){}const soc=S.proposals.filter(p=>p.kind!=="email");
+function renderReseaux(){try{triBtn()}catch(e){}try{const T={story:"#b50f0f",reel:"#7a4fb0",carousel:"#0f7c8c",pin:"#0f7c8c",archives:"#8a8075"};document.getElementById("v-reseaux").style.setProperty("--tab",T[SUB.reseaux]||"#b50f0f");const ct={story:"story",reel:"reel",carousel:"carousel"}[SUB.reseaux];if(ct&&typeof CMD_T!=="undefined"&&!window.__cmdTouched){CMD_T=ct;document.querySelectorAll("#cmd-types button").forEach(b=>b.classList.toggle("on",b.dataset.t===ct))}document.getElementById("cmd-box").style.display=SUB.reseaux==="archives"?"none":""}catch(e){}const soc=S.proposals.filter(p=>p.kind!=="email");
  if(SUB.reseaux==="archives"){document.querySelector('[data-sub="rsview"]').style.display="none";$("#rs-stats").innerHTML="";const el=$("#rs-list");el.innerHTML=renderIgArchives();
   el.querySelectorAll("[data-igam]").forEach(b=>b.onclick=()=>{IGA_M=b.dataset.igam;renderReseaux()});const bk=$("#iga-back");if(bk)bk.onclick=()=>{IGA_M=null;renderReseaux()};igBindTabs(el,renderReseaux);renderCharte();return}
  {const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);if($("#rs-kpis"))$("#rs-kpis").innerHTML=[["À valider",soc.filter(p=>p.statut==="a_valider"||p.statut==="a_corriger").length],["Validés",soc.filter(p=>p.statut==="valide").length],["Programmés",soc.filter(p=>p.statut==="programme").length],["Publiés 7 j",soc.filter(p=>p.statut==="publie"&&(p.pubLe||p.scheduledFor||"").slice(0,10)>=wk).length]].map(k=>`<div class="pt-kpi"><b class="num">${k[1]}</b><small>${k[0]}</small></div>`).join("")}
@@ -2106,7 +2106,7 @@ function renderCmd(){const el=document.getElementById("cmd-list");if(!el)return;
  const L=(S.commandes||[]).filter(c=>c.statut!=="prete"||now-new Date(c.faiteLe||c.le).getTime()<3*864e5).sort((a,b)=>(b.le||"")<(a.le||"")?-1:1).slice(0,6);
  el.innerHTML=L.map(c=>{const st=c.statut==="prete"?["✓ Prête","ok"]:c.statut==="en_cours"?["En cours","run"]:c.statut==="impossible"?["Pas faite",""]:["En attente",""];
   return `<div class="cmd-it"><p>${esc(c.texte||"")}<small>${esc(CMD_L[c.type]||c.type||"")} · ${esc(new Date(c.le).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}${(c.medias||[]).length?" · 📎 "+c.medias.length:""}${c.reponse?" · "+esc(c.reponse):""}</small></p><span class="cmd-st ${st[1]}">${st[0]}</span>${c.statut==="en_attente"?`<button class="cmd-x" data-cmdx="${esc(c.__id)}" title="Annuler">✕</button>`:""}</div>`}).join("")}
-document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("#cmd-types button");if(t){CMD_T=t.dataset.t;document.querySelectorAll("#cmd-types button").forEach(b=>b.classList.toggle("on",b===t));return}
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("#cmd-types button");if(t){window.__cmdTouched=true;CMD_T=t.dataset.t;document.querySelectorAll("#cmd-types button").forEach(b=>b.classList.toggle("on",b===t));return}
  if(e.target.closest&&e.target.closest("#cmd-go")){const ta=document.getElementById("cmd-txt");const v=(ta.value||"").trim();if(!v){toast("Écris ta commande d'abord.");return}
   const go=document.getElementById("cmd-go");go.disabled=true;go.textContent=CMD_F.length?"Envoi des fichiers…":"Envoi…";
   try{const medias=CMD_F.length?await cmdUpload():[];await addDoc("commandes",{texte:v,type:CMD_T,statut:"en_attente",le:new Date().toISOString(),medias});ta.value="";CMD_F=[];cmdPrev();toast("Commande envoyée ✓")}catch(err){toast("Oups : "+(err.message||err))}
@@ -2195,5 +2195,16 @@ function triEnd(){const ov=document.getElementById("tri-ov");if(!ov)return;ov.in
 function triClose(){const ov=document.getElementById("tri-ov");if(ov)ov.remove();document.body.style.overflow="";TRI=null;triBtn()}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#tri-open")){triOpen();return}const t=e.target.closest&&e.target.closest("[data-tri]");if(t&&TRI)triAct(t.dataset.tri)});
 </script>
+<style>
+#v-reseaux{--tab:#b50f0f}
+#v-reseaux .pills .pill[data-f="story"]{--c:#b50f0f}#v-reseaux .pills .pill[data-f="reel"]{--c:#7a4fb0}#v-reseaux .pills .pill[data-f="carousel"]{--c:#0f7c8c}#v-reseaux .pills .pill[data-f="archives"]{--c:#8a8075}
+#v-reseaux .pills .pill{color:var(--c)!important}
+#v-reseaux .pills .pill.on{background:var(--c)!important;color:#fff!important}
+#v-reseaux .pills .pill .bdg2{background:var(--c)!important;color:#fff}
+#v-reseaux .pills .pill.on .bdg2{background:#fff!important;color:var(--c)!important}
+#v-reseaux .tri-open{background:var(--tab)}
+#v-reseaux #cmd-box{--sc:var(--tab)!important;margin-top:22px!important}
+#v-reseaux .seg2 .pill.on{background:var(--tab)!important;border-color:var(--tab)!important;color:#fff!important}
+</style>
 </body>
 </html>
