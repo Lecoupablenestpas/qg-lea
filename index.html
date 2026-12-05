@@ -1240,8 +1240,10 @@ function renderReseaux(){try{triBtn()}catch(e){}try{const T={story:"#b50f0f",ree
   bindCards($("#rs-list"));
  }else{
  $("#rs-list").innerHTML=list.length?list.map(card).join(""):`<div class="empty">${v==="props"?(typeof triList==="function"&&triList().length?`Touche « 🔥 à trier » en haut pour voir tes ${nom}.`:`Pas de proposition de ${nom} en attente — la prochaine fournée arrive dimanche soir.`):v==="prog"?`Aucun ${nom.replace(/s$/,"")} programmé. Valide une proposition : elle arrive ici toute seule.`:`Rien de publié pour l'instant.`}</div>`;
- if(v==="props"&&typeof triList==="function"&&triList().length){const T=triList();const w=(TRI_N[SUB.reseaux]||["proposition","propositions"]);$("#rs-list").innerHTML=`<div class="tri-lb">${T.length} ${T.length>1?w[1]:w[0]} à trier</div><div class="tri-grid">${T.map(p=>{const sl=(p.slides||[]).filter(x=>x&&x.url);const f=sl[0];const vid=f&&(f.video||/\.(mp4|mov|webm)$/i.test(f.url));
-   return `<button class="tri-th" data-tri1="${esc(p.__id)}">${f?(vid?(f.poster?`<img src="${esc(f.poster)}" alt="" loading="lazy">`:`<video src="${esc(f.url)}" muted playsinline preload="metadata"></video>`):`<img src="${esc(f.url)}" alt="" loading="lazy">`):`<span class="tri-thx">${esc(p.hook||p.titre||"")}</span>`}${sl.length>1?`<i class="tri-nb">${sl.length}</i>`:""}${vid?`<i class="tri-pl">▶</i>`:""}<small>${esc(p.titre||"")}</small></button>`}).join("")}</div>`+(list.length?$("#rs-list").innerHTML:"")}
+ if(v==="props"&&typeof triList==="function"&&triList().length){const T=triList();const thumb=p=>{const sl=(p.slides||[]).filter(x=>x&&x.url);const f=sl[0];const vid=f&&(f.video||/\.(mp4|mov|webm)$/i.test(f.url));
+   return `<button class="tri-th" data-tri1="${esc(p.__id)}">${f?(vid?(f.poster?`<img src="${esc(f.poster)}" alt="" loading="lazy">`:`<video src="${esc(f.url)}" muted playsinline preload="metadata"></video>`):`<img src="${esc(f.url)}" alt="" loading="lazy">`):`<span class="tri-thx">${esc(p.hook||p.titre||"")}</span>`}${sl.length>1?`<i class="tri-nb">${sl.length}</i>`:""}${vid?`<i class="tri-pl">▶</i>`:""}<small>${esc(p.titre||"")}</small></button>`};
+   const grids=SUB.reseaux==="reel"?[["🎬 réel","🎬 réels",T.filter(p=>p.kind!=="script")],["🎙 script voix off","🎙 scripts voix off",T.filter(p=>p.kind==="script")]]:[[...(TRI_N[SUB.reseaux]||["proposition","propositions"]),T]];
+   $("#rs-list").innerHTML=grids.filter(g=>g[2].length).map(([a1,a2,L])=>`<div class="tri-lb">${L.length} ${L.length>1?a2:a1} à trier</div><div class="tri-grid">${L.map(thumb).join("")}</div>`).join("")+(list.length?$("#rs-list").innerHTML:"")}
  bindCards($("#rs-list"));}
  renderCharte();renderIgStats()}
 let IGS=null,IGS_OPEN=false;
@@ -1325,13 +1327,16 @@ function renderEmails(){const all=S.proposals.filter(p=>p.kind==="email"&&p.stat
  {const now=new Date(),mo=now.toISOString().slice(0,7);const sent=all.filter(p=>p.statut==="publie"&&String(p.pubLe||p.scheduledFor||"").slice(0,7)===mo).length;const used=sent*2500;$("#em-q").textContent=Math.max(0,Math.floor((9000-used)/2500));$("#em-quota").innerHTML=`Quota Brevo : <strong>${used.toLocaleString("fr-FR")} / 9 000</strong> e-mails ce mois-ci · ≈ 2 500 abonnés → <strong>${Math.max(0,Math.floor((9000-used)/2500))}</strong> envoi(s) à toute la liste possible(s) d'ici la fin du mois.`}
  const tri=all.filter(p=>p.statut==="a_valider");const rest=list.filter(p=>p.statut!=="a_valider");
  const g=(f==="tout"||f==="atraiter")&&tri.length?`<div class="tri-lb" style="--tab:#0f7c8c">${tri.length} e-mail${tri.length>1?"s":""} à trier</div><div class="em-grid">${tri.map(p=>{const im=EM_IMG[p.__id];const ty=p.type==="saisonnier"?"🎄 Saisonnier":p.type==="produit"?"📦 Produit":"";
-  return `<button class="em-th" data-tri1="${esc(p.__id)}"><div class="em-im">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:`<span>✉️</span>`}${ty?`<i>${esc(ty)}</i>`:""}</div><b>${esc(p.hook||p.titre||"")}</b>${p.hook&&p.titre&&p.titre!==p.hook?`<small>${esc(p.titre)}</small>`:""}</button>`}).join("")}</div>`:"";
+  return `<button class="em-th" data-tri1="${esc(p.__id)}"><div class="em-im" data-emh="${esc(p.__id)}">${EM_H[p.__id]?"":`<span>✉️</span>`}${ty?`<i>${esc(ty)}</i>`:""}</div><b>${esc(p.hook||p.titre||"")}</b>${p.hook&&p.titre&&p.titre!==p.hook?`<small>${esc(p.titre)}</small>`:""}</button>`}).join("")}</div>`:"";
  $("#em-list").innerHTML=g+(rest.length?rest.map(emailCard).join(""):(g?"":`<div class="empty">Rien ici pour l'instant.</div>`));
  bindCards($("#em-list"));emImgs(tri)}
-const EM_IMG={};let EM_BUSY=false;
-async function emImgs(L){if(EM_BUSY)return;const todo=L.filter(p=>!(p.__id in EM_IMG)&&(p.html||p.htmlUrl));if(!todo.length)return;EM_BUSY=true;
- for(const p of todo){try{const h=p.html||await getHtml(p);const all=[...String(h).matchAll(/<img[^>]+src=["']([^"']+)["']/gi)].map(m=>m[1]);EM_IMG[p.__id]=all.find(u=>/cdn\.shopify|shopify\.com\/s\/files/.test(u))||all[0]||""}catch(_){EM_IMG[p.__id]=""}}
- EM_BUSY=false;renderEmails()}
+const EM_IMG={},EM_H={};let EM_BUSY=false;
+function emMinis(){document.querySelectorAll("[data-emh]").forEach(box=>{const h=EM_H[box.dataset.emh];if(!h||box.querySelector("iframe"))return;const sp=box.querySelector("span");if(sp)sp.remove();
+ const f=document.createElement("iframe");f.setAttribute("sandbox","");f.setAttribute("scrolling","no");f.tabIndex=-1;f.srcdoc=h;box.insertBefore(f,box.firstChild);box.style.setProperty("--k",box.clientWidth/600)})}
+addEventListener("resize",()=>document.querySelectorAll("[data-emh]").forEach(b=>b.style.setProperty("--k",b.clientWidth/600)));
+async function emImgs(L){emMinis();if(EM_BUSY)return;const todo=L.filter(p=>!(p.__id in EM_H)&&(p.html||p.htmlUrl));if(!todo.length)return;EM_BUSY=true;
+ for(const p of todo){try{EM_H[p.__id]=p.html||await getHtml(p)}catch(_){EM_H[p.__id]=""}}
+ EM_BUSY=false;emMinis()}
 
 function renderProds(){const f=SUB.boutique;
  let act=[...S.products].sort((a,b)=>(b.rev30||0)-(a.rev30||0));
@@ -2134,9 +2139,9 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
 .tri-thx{position:absolute;inset:0;background:var(--tab,#17120c);color:#fff;font-size:10.5px;font-weight:700;padding:8px 6px 30px;text-align:left;line-height:1.3;overflow:hidden}
 .em-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
 .em-th{border:1px solid var(--line);background:var(--card);border-radius:16px;overflow:hidden;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;box-shadow:0 3px 12px rgba(40,25,10,.06)}
-.em-im{position:relative;aspect-ratio:1/1;background:var(--tint);display:flex;align-items:center;justify-content:center;font-size:30px}
-.em-im img{width:100%;height:100%;object-fit:cover;display:block}
-.em-im i{position:absolute;top:6px;left:6px;font-style:normal;font-size:10.5px;font-weight:700;background:rgba(255,255,255,.92);color:#121212;border-radius:999px;padding:3px 8px}
+.em-im{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--tint);display:flex;align-items:center;justify-content:center;font-size:30px}
+.em-im iframe{position:absolute;top:0;left:0;width:600px;height:2000px;border:0;transform-origin:0 0;transform:scale(var(--k,.29));pointer-events:none;background:#fff}
+.em-im i{z-index:2;position:absolute;bottom:6px;left:6px;font-style:normal;font-size:10.5px;font-weight:700;background:rgba(255,255,255,.92);color:#121212;border-radius:999px;padding:3px 8px}
 .em-th b{display:block;font-size:13.5px;line-height:1.3;padding:9px 10px 2px;color:var(--ink)}
 .em-th small{display:block;font-size:11px;color:var(--ink2);padding:0 10px 10px}.em-th b:last-child{padding-bottom:10px}
 .tri-ov{position:fixed;inset:0;z-index:10000;background:rgba(20,14,8,.6);display:flex;align-items:center;justify-content:center;padding:14px}
