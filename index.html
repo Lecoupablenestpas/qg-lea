@@ -1240,7 +1240,7 @@ function renderReseaux(){try{triBtn()}catch(e){}try{const T={story:"#b50f0f",ree
   bindCards($("#rs-list"));
  }else{
  $("#rs-list").innerHTML=list.length?list.map(card).join(""):`<div class="empty">${v==="props"?(typeof triList==="function"&&triList().length?`Touche « 🔥 à trier » en haut pour voir tes ${nom}.`:`Pas de proposition de ${nom} en attente — la prochaine fournée arrive dimanche soir.`):v==="prog"?`Aucun ${nom.replace(/s$/,"")} programmé. Valide une proposition : elle arrive ici toute seule.`:`Rien de publié pour l'instant.`}</div>`;
- if(v==="props"&&typeof triList==="function"&&triList().length){const T=triList();$("#rs-list").innerHTML=`<div class="tri-grid">${T.map(p=>{const sl=(p.slides||[]).filter(x=>x&&x.url);const f=sl[0];const vid=f&&(f.video||/\.(mp4|mov|webm)$/i.test(f.url));
+ if(v==="props"&&typeof triList==="function"&&triList().length){const T=triList();const w=(TRI_N[SUB.reseaux]||["proposition","propositions"]);$("#rs-list").innerHTML=`<div class="tri-lb">${T.length} ${T.length>1?w[1]:w[0]} à trier · touche pour voir</div><div class="tri-grid">${T.map(p=>{const sl=(p.slides||[]).filter(x=>x&&x.url);const f=sl[0];const vid=f&&(f.video||/\.(mp4|mov|webm)$/i.test(f.url));
    return `<button class="tri-th" data-tri1="${esc(p.__id)}">${f?(vid?(f.poster?`<img src="${esc(f.poster)}" alt="" loading="lazy">`:`<video src="${esc(f.url)}" muted playsinline preload="metadata"></video>`):`<img src="${esc(f.url)}" alt="" loading="lazy">`):`<span class="tri-thx">${esc(p.hook||p.titre||"")}</span>`}${sl.length>1?`<i class="tri-nb">${sl.length}</i>`:""}${vid?`<i class="tri-pl">▶</i>`:""}<small>${esc(p.titre||"")}</small></button>`}).join("")}</div>`+(list.length?$("#rs-list").innerHTML:"")}
  bindCards($("#rs-list"));}
  renderCharte();renderIgStats()}
@@ -2117,6 +2117,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
 </script>
 <style>
 .tri-open{display:block;width:100%;margin:10px 0 6px;background:#17120c;color:#fff;border:0;border-radius:16px;padding:15px;font:17px var(--font-d);letter-spacing:1px}
+.tri-lb{font-size:12px;font-weight:700;color:var(--tab);margin:14px 2px 8px;letter-spacing:.2px}
 .tri-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 10px}
 .tri-th{position:relative;border:0;padding:0;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:9/16;cursor:pointer;display:block}
 .tri-th img,.tri-th video{width:100%;height:100%;object-fit:cover;display:block}
@@ -2152,7 +2153,7 @@ const TRI_K=["story","reel","post","carousel","pin","ad","script"];
 const TRI_G={story:["story"],reel:["reel","ad","script"],carousel:["carousel","post"],pin:["pin"]};const TRI_N={story:["story","stories"],reel:["réel ou script","réels et scripts"],carousel:["post","posts"],pin:["épingle","épingles"]};
 function triKinds(){return TRI_G[SUB.reseaux]||TRI_K}
 function triList(){const K=triKinds();return S.proposals.filter(p=>p.statut==="a_valider"&&K.includes(p.kind)).sort((a,b)=>(a.le||"")<(b.le||"")?-1:1)}
-function triBtn(){const b=document.getElementById("tri-open");if(!b)return;const n=triList().length;const show=n&&SUB.reseaux!=="archives";b.hidden=!show;const w=TRI_N[SUB.reseaux]||["proposition","propositions"];b.innerHTML=`🔥 ${n} ${n>1?w[1]:w[0]} à trier`}
+function triBtn(){const b=document.getElementById("tri-open");if(!b)return;const n=triList().length;b.hidden=true;const w=TRI_N[SUB.reseaux]||["proposition","propositions"];b.innerHTML=`🔥 ${n} ${n>1?w[1]:w[0]} à trier`}
 setInterval(triBtn,1500);
 let TRI=null;
 function triOpen(){const L=triList();if(!L.length)return;TRI={L,i:0,n:L.length,done:0};triLoad();}
