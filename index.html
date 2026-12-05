@@ -2274,6 +2274,19 @@ document.addEventListener("click",e=>{const one=e.target.closest&&e.target.close
  #v-aujourdhui>#td-money .pst{margin-top:16px!important}
  .tri-pop{max-width:480px}
  #cmd-box{max-width:720px}
+ /* Stock : livres et cartons côte à côte */
+ #v-stock.on{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
+ #v-stock.on>.pt-head,#v-stock.on>.pt-modal{grid-column:1/-1}
+ /* Bilan : sections sur 2 colonnes */
+ #bl-report{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;align-items:start}
+ #bl-report>*{margin-top:0!important;margin-bottom:0!important}
+ #bl-report>*{grid-column:1/-1}
+ #bl-report>.fsec,#bl-report>.pst{grid-column:auto;margin-top:0}
+ /* Partenariats : cartes sur 2 colonnes */
+ #pt-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+ #pt-list>*{margin:0!important}
+ #pt-list>.empty{grid-column:1/-1}
+ /* Réseaux : charte et décisions côte à côte */
 }
 @media (min-width:1300px){.tri-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 </style>
