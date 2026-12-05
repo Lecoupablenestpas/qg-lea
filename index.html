@@ -347,6 +347,7 @@ button{font-family:var(--font);cursor:pointer}
 <!-- ================= RÉSEAUX ================= -->
 <section class="view" id="v-reseaux">
   <div class="pt-head"><div><h2 class="sect-title" style="margin:0">Réseaux sociaux</h2><div class="note">Valide, corrige ou refuse : Claude apprend de chaque décision.</div></div><button class="memo-btn" id="memo-open">📌 Mémo</button></div>
+  <button id="tri-open" class="tri-open" hidden>🔥 <span id="tri-n">0</span> propositions à trier</button>
   <div class="pst" id="cmd-box"><div class="pt">COMMANDER UN CONTENU</div>
   <div class="cmd-types" id="cmd-types"><button data-t="story" class="on">Story</button><button data-t="reel">Réel (script)</button><button data-t="carousel">Post</button><button data-t="email">E-mail</button></div>
   <textarea id="cmd-txt" rows="3" placeholder="Ex. : une story pour présenter Meurtre en festival comme idée cadeau de Noël"></textarea>
@@ -2111,6 +2112,82 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
   go.disabled=false;go.textContent="Envoyer la commande"}
  const rm=e.target.closest&&e.target.closest("[data-cmdrm]");if(rm){CMD_F.splice(+rm.dataset.cmdrm,1);cmdPrev();return}
  const x=e.target.closest&&e.target.closest("[data-cmdx]");if(x){try{await db.doc("commandes/"+x.dataset.cmdx).delete();toast("Commande annulée")}catch(_){}}});
+</script>
+<style>
+.tri-open{display:block;width:100%;margin:4px 0 4px;background:#17120c;color:#fff;border:0;border-radius:16px;padding:15px;font:17px var(--font-d);letter-spacing:1px}
+.tri-ov{position:fixed;inset:0;z-index:10000;background:rgba(20,14,8,.6);display:flex;align-items:center;justify-content:center;padding:14px}
+.tri-pop{background:var(--card);width:100%;max-width:440px;height:min(92vh,820px);border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y;transition:transform .25s}
+.tri-h{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 8px}.tri-h b{font:16px var(--font-d);letter-spacing:.5px}.tri-h span{font-size:12px;color:var(--ink2);font-weight:600}.tri-x{width:30px;height:30px;border-radius:50%;background:var(--tint);border:0;color:var(--ink);font-size:14px}
+.tri-vis{position:relative;margin:0 14px;border-radius:16px;overflow:hidden;flex:1;min-height:0;background:#000}
+.tri-vis img,.tri-vis video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.tri-vis .tri-doc{position:absolute;inset:0;background:var(--tint);color:var(--ink);overflow:auto;padding:16px;font-size:14px;white-space:pre-wrap;line-height:1.5}
+.tri-vis iframe{width:100%;height:100%;border:0;background:#fff}
+.tri-bars{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:4px;z-index:2}.tri-bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.45)}.tri-bars i.d{background:#fff}.tri-bars i.ok{background:#4cc38d}.tri-bars i.ko{background:#ff6a5e}
+.tri-tap{position:absolute;top:0;bottom:70px;width:35%;z-index:1}.tri-tap.l{left:0}.tri-tap.r{right:0}
+.tri-chip{position:absolute;top:18px;left:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;z-index:2}
+.tri-one{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:12px;z-index:3}
+.tri-one button{width:48px;height:48px;border-radius:50%;border:0;font-size:20px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35);background:#fff}
+.tri-one button.ok{color:#1f7a45}.tri-one button.ko{color:#c0261e}.tri-one button.on.ok{background:#1f7a45;color:#fff}.tri-one button.on.ko{background:#c0261e;color:#fff}
+.tri-why{margin:8px 14px 0;display:none}.tri-why input{width:100%;box-sizing:border-box;border:1.5px solid #c0261e;border-radius:12px;padding:10px 12px;font:14px var(--font);background:var(--card);color:var(--ink)}
+.tri-txt{padding:10px 16px 0}.tri-txt h3{margin:0 0 3px;font-size:16px}.tri-txt p{margin:0;font-size:12.5px;color:var(--ink2);max-height:3.2em;overflow:hidden}
+.tri-hint{text-align:center;font-size:11.5px;color:var(--ink2);padding:8px 10px 0}
+.tri-btns{display:flex;gap:8px;padding:8px 14px 14px}.tri-btns button{flex:1;border-radius:14px;padding:12px 0;font-weight:700;font-size:13.5px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.tri-btns .no{color:#c0261e}.tri-btns .yes{background:var(--ink);color:var(--card);border-color:var(--ink)}.tri-btns button:disabled{opacity:.35}
+.tri-end{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:22px var(--font-d);text-align:center;padding:20px}
+.tri-stamp{position:absolute;top:40px;z-index:4;font:30px var(--font-d);padding:2px 12px;border-radius:10px;border:4px solid;background:rgba(255,255,255,.85);opacity:0;transition:opacity .1s}
+.tri-stamp.y{left:16px;color:#1f9a55;border-color:#1f9a55;transform:rotate(-12deg)}.tri-stamp.n{right:16px;color:#c0261e;border-color:#c0261e;transform:rotate(12deg)}
+</style>
+<script>
+const TRI_K=["story","reel","post","carousel","pin","ad","script"];
+function triList(){return S.proposals.filter(p=>p.statut==="a_valider"&&TRI_K.includes(p.kind)).sort((a,b)=>(a.le||"")<(b.le||"")?-1:1)}
+function triBtn(){const b=document.getElementById("tri-open");if(!b)return;const n=triList().length;b.hidden=!n;document.getElementById("tri-n").textContent=n}
+setInterval(triBtn,1500);
+let TRI=null;
+function triOpen(){const L=triList();if(!L.length)return;TRI={L,i:0,n:L.length,done:0};triLoad();}
+function triLoad(){const p=TRI.L[TRI.i];if(!p){triEnd();return}const sl=(p.slides||[]).filter(x=>x&&x.url);TRI.p=p;TRI.sl=sl;TRI.k=0;TRI.seen=new Set([0]);TRI.st=sl.map(()=>null);TRI.why=sl.map(()=>"");triRender()}
+function triMedia(){const p=TRI.p,sl=TRI.sl;if(!sl.length){if(p.htmlUrl||p.html)return `<iframe id="tri-if"></iframe>`;return `<div class="tri-doc">${esc([p.hook?"« "+p.hook+" »":"",p.corps||p.legende||""].filter(Boolean).join("\n\n"))}</div>`}
+ const s=sl[TRI.k];const u=esc(s.url);return s.video||/\.(mp4|mov|webm)$/i.test(s.url)?`<video src="${u}" ${s.poster?`poster="${esc(s.poster)}"`:""} autoplay muted loop playsinline></video>`:`<img src="${u}" alt="">`}
+function triRender(){let ov=document.getElementById("tri-ov");if(!ov){ov=document.createElement("div");ov.id="tri-ov";ov.className="tri-ov";document.body.appendChild(ov);document.body.style.overflow="hidden"}
+ const p=TRI.p,sl=TRI.sl,n=sl.length,all=TRI.seen.size>=n,ko=TRI.st.filter(x=>x==="ko").length;const k=(KINDS[p.kind]||{l:p.kind}).l;
+ const lbl=n?`${p.kind==="carousel"||p.kind==="post"?"🖼":"📱"} ${esc(k)} · ${n} ${p.kind==="carousel"||p.kind==="post"?"image":"slide"}${n>1?"s":""}`:esc(k);
+ ov.innerHTML=`<div class="tri-pop" id="tri-pop"><div class="tri-h"><b>À TRIER</b><span>${TRI.i+1} sur ${TRI.n}</span><button class="tri-x" data-tri="x">✕</button></div>
+ <div class="tri-vis">${n>1?`<div class="tri-bars">${sl.map((_,j)=>`<i class="${TRI.st[j]||(TRI.seen.has(j)?"d":"")}"></i>`).join("")}</div>`:""}<span class="tri-chip">${lbl}</span>${triMedia()}
+  ${n>1?`<div class="tri-tap l" data-tri="prev"></div><div class="tri-tap r" data-tri="next"></div>`:""}
+  ${n>1?`<div class="tri-one"><button class="ko ${TRI.st[TRI.k]==="ko"?"on":""}" data-tri="sko" title="Pas cette slide">✕</button><button class="ok ${TRI.st[TRI.k]==="ok"?"on":""}" data-tri="sok" title="Je garde cette slide">✓</button></div>`:""}
+  <div class="tri-stamp y" id="tri-sy">JE PRENDS</div><div class="tri-stamp n" id="tri-sn">NON</div></div>
+ <div class="tri-why" id="tri-why" style="display:${TRI.st[TRI.k]==="ko"?"block":"none"}"><input id="tri-wi" placeholder="Pourquoi pas cette slide ? (je la refais)" value="${esc(TRI.why[TRI.k]||"")}"></div>
+ <div class="tri-txt"><h3>${esc(p.titre||"")}</h3><p>${esc(p.hook||p.legende||"")}</p></div>
+ <div class="tri-hint">${!all?`👆 Touche l'image pour voir la suite (${TRI.seen.size}/${n})`:ko?`${ko} slide${ko>1?"s":""} à refaire · les autres sont gardées`:"Glisse ← non · → je prends, ou touche un bouton"}</div>
+ <div class="tri-btns"><button class="no" data-tri="no" ${all?"":"disabled"}>✕ Non</button><button data-tri="fix" ${all?"":"disabled"}>✏️ Corriger</button><button class="yes" data-tri="yes" ${all?"":"disabled"}>${ko?"↻ Refaire "+ko:"✓ Je prends"}</button></div></div>`;
+ const f=document.getElementById("tri-if");if(f){(async()=>{try{f.srcdoc=p.html||await getHtml(p)}catch(_){}})()}
+ const wi=document.getElementById("tri-wi");if(wi)wi.oninput=()=>{TRI.why[TRI.k]=wi.value};
+ triSwipe()}
+function triSwipe(){const el=document.getElementById("tri-pop");let x0=null,dx=0;
+ el.onpointerdown=e=>{if(e.target.closest("button,input,iframe"))return;x0=e.clientX;dx=0};
+ el.onpointermove=e=>{if(x0==null)return;dx=e.clientX-x0;if(Math.abs(dx)<8)return;el.style.transform=`translateX(${dx}px) rotate(${dx/25}deg)`;document.getElementById("tri-sy").style.opacity=dx>40?1:0;document.getElementById("tri-sn").style.opacity=dx<-40?1:0};
+ el.onpointerup=el.onpointercancel=e=>{if(x0==null)return;const d=dx;x0=null;el.style.transform="";if(Math.abs(d)>110){TRI.noTap=true;setTimeout(()=>TRI.noTap=false,50);triAct(d>0?"yes":"no")}else{document.getElementById("tri-sy").style.opacity=0;document.getElementById("tri-sn").style.opacity=0}}}
+async function triAct(a){const p=TRI.p,n=TRI.sl.length,all=TRI.seen.size>=n;
+ if(a==="x"){triClose();return}
+ if(a==="next"||a==="prev"){if(TRI.noTap)return;TRI.k=Math.max(0,Math.min(n-1,TRI.k+(a==="next"?1:-1)));TRI.seen.add(TRI.k);triRender();return}
+ if(a==="sok"||a==="sko"){TRI.st[TRI.k]=a==="sok"?"ok":"ko";if(a==="sok"&&TRI.k<n-1){TRI.k++;TRI.seen.add(TRI.k)}triRender();if(a==="sko")setTimeout(()=>{const w=document.getElementById("tri-wi");w&&w.focus()},50);return}
+ if(!all){toast("Regarde d'abord toutes les slides 👆");return}
+ const ko=TRI.st.map((v,j)=>v==="ko"?j:-1).filter(j=>j>=0);
+ try{
+ if(a==="yes"&&!ko.length){const slot=smartSlot(p);await write("proposals/"+p.__id,{statut:slot?"programme":"valide",scheduledFor:slot||p.scheduledFor||null,autoPlanifie:!!slot,decideLe:new Date().toISOString(),decidePar:me||""});
+   try{await addDoc("decisions",{proposalId:p.__id,titre:p.titre||"",kind:p.kind||"",action:"valide",raison:"",par:me||"",le:new Date().toISOString()})}catch(_){}
+   toast(slot?`✓ Programmé ${fmtDay(slot.slice(0,10))} à ${fmtHr(slot)}`:"✓ Gardé — à programmer dans le Planning")}
+ else if(a==="yes"&&ko.length){const miss=ko.filter(j=>!(TRI.why[j]||"").trim());if(miss.length){TRI.k=miss[0];TRI.seen.add(TRI.k);triRender();toast("Dis-moi pourquoi pour la slide "+(miss[0]+1));return}
+   const fb=ko.map(j=>`Slide ${j+1} : ${TRI.why[j].trim()}`).join(" · ")+` · Garder telles quelles les slides ${TRI.st.map((v,j)=>v!=="ko"?j+1:null).filter(Boolean).join(", ")||"—"}.`;
+   await write("proposals/"+p.__id,{statut:"a_corriger",feedback:fb,slidesARefaire:ko.map(j=>j+1),decideLe:new Date().toISOString(),decidePar:me||""});
+   try{await addDoc("decisions",{proposalId:p.__id,titre:p.titre||"",kind:p.kind||"",action:"a_corriger",raison:fb,par:me||"",le:new Date().toISOString()})}catch(_){}
+   toast("↻ Noté — je refais "+(ko.length>1?"ces slides":"cette slide")+" (demain matin)")}
+ else{const r=prompt(a==="no"?"Pourquoi pas ? (une phrase, ça m'aide à progresser)":"Qu'est-ce que je change ?")||"";if(a==="fix"&&!r.trim())return;
+   await decide(p.__id,a==="no"?"refuse":"a_corriger",r.trim())}
+ }catch(e){return}
+ TRI.done++;TRI.i++;triLoad()}
+function triEnd(){const ov=document.getElementById("tri-ov");if(!ov)return;ov.innerHTML=`<div class="tri-pop"><div class="tri-end">🎉<div>TOUT EST TRIÉ</div><small style="font:14px var(--font);color:var(--ink2)">${TRI.done} proposition${TRI.done>1?"s":""} traitée${TRI.done>1?"s":""}</small><button class="cmd-go" style="max-width:240px" data-tri="x">Fermer</button></div></div>`}
+function triClose(){const ov=document.getElementById("tri-ov");if(ov)ov.remove();document.body.style.overflow="";TRI=null;triBtn()}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#tri-open")){triOpen();return}const t=e.target.closest&&e.target.closest("[data-tri]");if(t&&TRI)triAct(t.dataset.tri)});
 </script>
 </body>
 </html>
