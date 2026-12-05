@@ -115,3 +115,35 @@ async function check(){try{const s=await sig();if(!s)return;if(base===null){base
 check();setInterval(()=>{if(document.visibilityState==="visible")check()},3*60*1000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")check()});
 })();
+
+/* ===== Cloche des notifications ===== */
+(function(){
+const fmt=d=>{const x=new Date(d);return x.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" · "+x.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})};
+const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let liste=[];
+async function charger(){const {data}=await sb.from("notifs").select("id,titre,texte,url,cree_le").order("id",{ascending:false}).limit(40);liste=data||[];badge()}
+function badge(){const vu=+localStorage.getItem("qgNotifVu")||0;const n=liste.filter(x=>x.id>vu).length;const b=document.getElementById("nt-bdg");if(b){b.hidden=!n;b.textContent=n>9?"9+":n}}
+function etat(){
+  if(!("Notification" in window)||!("PushManager" in window))return /iphone|ipad/i.test(navigator.userAgent)?"Pour les recevoir sur iPhone : Partager ⬆️ → « Sur l'écran d'accueil », puis ouvre le QG depuis l'icône.":"Ce navigateur ne reçoit pas les notifications.";
+  if(Notification.permission==="denied")return "Les notifications sont bloquées : autorise-les dans les réglages du téléphone.";
+  if(Notification.permission==="granted"&&localStorage.getItem("qgNotifOk"))return "";
+  return "btn";
+}
+function ouvrir(){
+  const vu=+localStorage.getItem("qgNotifVu")||0;
+  const e=etat();
+  const ov=document.createElement("div");ov.className="nt-ov";
+  ov.innerHTML=`<div class="nt-box"><div class="nt-top"><b>Notifications</b><button class="pdel" id="nt-x">✕</button></div>
+  ${e==="btn"?`<div class="nt-act">🔔 Les notifications ne sont pas encore activées sur ce téléphone.<button id="nt-on">Activer</button></div>`:e?`<div class="nt-act">${e}</div>`:""}
+  ${liste.length?liste.map(n=>`<div class="nt-it${n.id>vu?" new":""}"><b>${esc(n.titre)}</b>${n.texte?`<span>${esc(n.texte)}</span>`:""}<small>${fmt(n.cree_le)}</small></div>`).join(""):`<div class="nt-it"><span>Aucune notification pour l'instant.</span></div>`}</div>`;
+  document.body.appendChild(ov);
+  const fermer=()=>ov.remove();
+  ov.onclick=ev=>{if(ev.target===ov)fermer()};ov.querySelector("#nt-x").onclick=fermer;
+  const on=ov.querySelector("#nt-on");if(on)on.onclick=async()=>{on.textContent="…";try{await window.qgNotifs();on.parentNode.textContent="✅ Notifications activées sur ce téléphone.";const b=document.getElementById("qg-notif");if(b)b.remove()}catch(err){on.parentNode.textContent=err.message==="refus"?"Tu as refusé : autorise les notifications dans les réglages du téléphone.":"Oups : "+(err.message||err)}};
+  if(liste.length)localStorage.setItem("qgNotifVu",liste[0].id);badge();
+}
+ready.then(()=>{const b=document.getElementById("nt-open");if(b)b.onclick=ouvrir;charger();
+  sb.channel("qg-notifs").on("postgres_changes",{event:"INSERT",schema:"public",table:"notifs"},()=>charger()).subscribe();
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")charger()});
+});
+})();
