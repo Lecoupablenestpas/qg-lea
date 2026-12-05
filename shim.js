@@ -47,5 +47,17 @@ const assets={async upload(file){const id=rid();const{error}=await sb.storage.fr
  async delete(id){await sb.storage.from("medias").remove([id])}};
 const downloads={async save({filename,data}){const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename||"fichier";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}};
 const user={async me(){const{data}=await sb.auth.getUser();return{id:data&&data.user?data.user.id:null}},async profiles(ids){const o={};(ids||[]).forEach(i=>o[i]={name:"QG"});return o}};
+
+/* ---------- rangement des fichiers transférés depuis l'ancien QG ---------- */
+async function rangerImports(){try{const{data:ids,error}=await sb.from("import_medias").select("id,total,content_type").eq("part",0).limit(500);if(error||!ids||!ids.length)return;
+ const bar=document.createElement("div");bar.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:998;background:#1b1714;color:#fff;border-radius:12px;padding:10px 14px;font:600 13px Inter,system-ui,sans-serif;text-align:center";document.body.appendChild(bar);
+ let n=0;for(const r of ids){bar.textContent=`Rangement des fichiers transférés… ${n}/${ids.length}`;
+  const{data:parts}=await sb.from("import_medias").select("part,b64").eq("id",r.id).order("part");if(!parts||parts.length<r.total)continue;
+  const bins=parts.map(p=>{const s=atob(p.b64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u});
+  const blob=new Blob(bins,{type:r.content_type||"application/octet-stream"});
+  const{error:e2}=await sb.storage.from("medias").upload(r.id,blob,{contentType:r.content_type||undefined,upsert:true});
+  if(!e2){await sb.from("import_medias").delete().eq("id",r.id);n++}}
+ bar.textContent=`✓ ${n} fichiers rangés`;setTimeout(()=>bar.remove(),4000);if(ids.length===500)setTimeout(rangerImports,1000)}catch(e){console.error(e)}}
+ready.then(()=>setTimeout(rangerImports,1500));
 window.claude={async use(n){await ready;return n==="db"?db:n==="assets"?assets:n==="downloads"?downloads:n==="user"?user:null}};
 })();
