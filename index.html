@@ -1963,7 +1963,9 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
  db.collection("decisions").onSnapshot(s=>{S.decisions=docsOf(s).sort((a,b)=>(b.le||"")<(a.le||"")?-1:1);renderAll()});
  db.collection("partners").onSnapshot(s=>{S.partners=docsOf(s);renderPartners();renderBilan()});
  db.doc("settings/igstories").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;IGST=v||null;renderIgStats()});
- db.doc("settings/live").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;if(!mcp&&v&&Array.isArray(v.rows)){LIVE.rows=v.rows;LIVE.err=null;LIVE.at=Date.parse(v.at)||Date.now();renderMoneyToday()}});
+ db.doc("settings/live").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;if(!mcp&&v&&Array.isArray(v.rows)){let R=v.rows.map(r=>Array.isArray(r)?r:[r.hour,r.sales_channel||"",r.total_sales,r.orders]).filter(r=>r[0]);
+  if(R.length){const t0=Math.min(...R.map(r=>Date.parse(r[0]))),have=new Set(R.map(r=>Date.parse(r[0])));const d0=new Date(t0);d0.setHours(0,0,0,0);const start=d0.getTime();for(let t=start;t<start+48*3600e3;t+=3600e3)if(!have.has(t))R.push([new Date(t).toISOString().replace(".000Z","Z"),"",0,0]);R=R.filter(r=>Date.parse(r[0])>=start&&Date.parse(r[0])<start+48*3600e3).map(r=>[new Date(Date.parse(r[0])).toISOString(),r[1],r[2],r[3]])}
+  LIVE.rows=R;LIVE.err=null;LIVE.at=Date.parse(v.at)||Date.now();renderMoneyToday()}});
  db.doc("settings/igday").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;IGD=v||null;renderTodayIg()});
  db.doc("settings/igstats").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;IGS=v||null;renderIgStats()});
  db.doc("settings/memo").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;MEMO=v||null;if(!$("#memo-modal").hidden&&$("#memo-ed").hidden)memoShow()});
