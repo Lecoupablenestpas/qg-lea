@@ -71,7 +71,7 @@ const b64=s=>{const p="=".repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
 const installe=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 async function abonner(){
-  const reg=await navigator.serviceWorker.register("/sw.js");await navigator.serviceWorker.ready;
+  const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;
   const perm=await Notification.requestPermission();if(perm!=="granted")throw new Error("refus");
   const {publicKey}=await (await fetch(FN)).json();
   let sub=await reg.pushManager.getSubscription();
@@ -107,7 +107,7 @@ ready.then(()=>setTimeout(async()=>{
 
 /* ===== Mise à jour automatique ===== */
 (function(){
-const files=["/"];let base=null;
+const files=["./"];let base=null;
 const sig=async()=>(await Promise.all(files.map(f=>fetch(f,{method:"HEAD",cache:"no-store"}).then(r=>r.headers.get("etag")||r.headers.get("last-modified")||"")))).join("|");
 async function check(){try{const s=await sig();if(!s)return;if(base===null){base=s;return}if(s!==base){
   const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)||document.querySelector(".pt-modal[style*=flex],.gs-wrap[style*=flex]"))return;
