@@ -368,7 +368,7 @@ button{font-family:var(--font);cursor:pointer}
   <textarea id="cmd-txt" rows="3" placeholder="Ex. : une story pour présenter Meurtre en festival comme idée cadeau de Noël"></textarea>
   <div class="cmd-files"><label class="cmd-add">📎 Ajouter des photos ou vidéos<input type="file" id="cmd-f" accept="image/*,video/*" multiple hidden></label><div id="cmd-prev"></div></div>
   <button id="cmd-go" class="cmd-go">Envoyer la commande</button>
-  <div class="cmd-note">Je passe vers 10 h, 14 h, 18 h et 22 h. Elle arrive dans « À valider », avec une notification.</div>
+  <div class="cmd-note">Je passe vers 14 h, 17 h, 20 h et minuit. Elle arrive dans « À valider », avec une notification.</div>
   <div id="cmd-list"></div></div>
   <h2 class="sect-title" style="margin:26px 0 2px">Charte de goûts</h2><div class="note" style="margin-bottom:10px">Ce que Claude a appris de tes décisions, relue avant chaque fournée.</div>
   <div class="rs-box"><ul id="charte-regles" style="margin:0;padding-left:18px;font-size:13px"></ul></div>
@@ -940,7 +940,7 @@ async function decide(id,action,raison){const p=S.proposals.find(x=>x.__id===id)
   toast(slot?`Validé ✓ — programmé ${fmtDay(slot.slice(0,10))} à ${fmtHr(slot)} (modifiable dans le Planning)`:"Validé ✓ — à programmer dans le Planning.");return}
  await write("proposals/"+id,Object.assign({statut,feedback:raison||"",decideLe:new Date().toISOString(),decidePar:me||""},statut==="refuse"&&p.statut==="a_valider"?{remplacer:true}:{}));
  try{await addDoc("decisions",{proposalId:id,titre:p.titre||"",kind:p.kind||"",action,raison:raison||"",par:me||"",le:new Date().toISOString()})}catch(e){}
- toast(action==="valide"?"Validé ✓ — noté dans la charte.":action==="refuse"?"✕ Refusé — je t'en refais une autre au prochain passage (10 h, 14 h, 18 h ou 22 h).":"✏️ Noté — je la refais au prochain passage (10 h, 14 h, 18 h ou 22 h).")}
+ toast(action==="valide"?"Validé ✓ — noté dans la charte.":action==="refuse"?"✕ Refusé — je t'en refais une autre au prochain passage (14 h, 17 h, 20 h ou minuit).":"✏️ Noté — je la refais au prochain passage (14 h, 17 h, 20 h ou minuit).")}
 
 /* ---------- carte contenu ---------- */
 function mediaBlock(p){if(!p.media||!p.media.length)return"";
@@ -2224,7 +2224,7 @@ async function triAct(a){const p=TRI.p,n=TRI.sl.length,all=TRI.seen.size>=n;
    const fb=ko.map(j=>`Slide ${j+1} : ${TRI.why[j].trim()}`).join(" · ")+` · Garder telles quelles les slides ${TRI.st.map((v,j)=>v!=="ko"?j+1:null).filter(Boolean).join(", ")||"—"}.`;
    await write("proposals/"+p.__id,{statut:"a_corriger",feedback:fb,slidesARefaire:ko.map(j=>j+1),decideLe:new Date().toISOString(),decidePar:me||""});
    try{await addDoc("decisions",{proposalId:p.__id,titre:p.titre||"",kind:p.kind||"",action:"a_corriger",raison:fb,par:me||"",le:new Date().toISOString()})}catch(_){}
-   toast("↻ Noté — je refais "+(ko.length>1?"ces slides":"cette slide")+" au prochain passage (10 h, 14 h, 18 h ou 22 h)")}
+   toast("↻ Noté — je refais "+(ko.length>1?"ces slides":"cette slide")+" au prochain passage (14 h, 17 h, 20 h ou minuit)")}
  else if(a==="no"||a==="fix"){TRI.ask=a;TRI.askTxt="";triRender();return}
  else if(a==="askno"){TRI.ask=null;triRender();return}
  else if(a==="askok"){const r=(TRI.askTxt||"").trim();if(!r){toast("Explique-moi pourquoi, même en quelques mots.");return}await decide(p.__id,TRI.ask==="no"?"refuse":"a_corriger",r)}
