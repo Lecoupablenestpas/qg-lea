@@ -1240,7 +1240,8 @@ function renderReseaux(){try{triBtn()}catch(e){}try{const T={story:"#b50f0f",ree
   bindCards($("#rs-list"));
  }else{
  $("#rs-list").innerHTML=list.length?list.map(card).join(""):`<div class="empty">${v==="props"?(typeof triList==="function"&&triList().length?`Touche « 🔥 à trier » en haut pour voir tes ${nom}.`:`Pas de proposition de ${nom} en attente — la prochaine fournée arrive dimanche soir.`):v==="prog"?`Aucun ${nom.replace(/s$/,"")} programmé. Valide une proposition : elle arrive ici toute seule.`:`Rien de publié pour l'instant.`}</div>`;
- if(v==="props"&&!list.length&&typeof triList==="function"&&triList().length)$("#rs-list").innerHTML="";
+ if(v==="props"&&typeof triList==="function"&&triList().length){const T=triList();$("#rs-list").innerHTML=`<div class="tri-grid">${T.map(p=>{const sl=(p.slides||[]).filter(x=>x&&x.url);const f=sl[0];const vid=f&&(f.video||/\.(mp4|mov|webm)$/i.test(f.url));
+   return `<button class="tri-th" data-tri1="${esc(p.__id)}">${f?(vid?(f.poster?`<img src="${esc(f.poster)}" alt="" loading="lazy">`:`<video src="${esc(f.url)}" muted playsinline preload="metadata"></video>`):`<img src="${esc(f.url)}" alt="" loading="lazy">`):`<span class="tri-thx">${esc(p.hook||p.titre||"")}</span>`}${sl.length>1?`<i class="tri-nb">${sl.length}</i>`:""}${vid?`<i class="tri-pl">▶</i>`:""}<small>${esc(p.titre||"")}</small></button>`}).join("")}</div>`+(list.length?$("#rs-list").innerHTML:"")}
  bindCards($("#rs-list"));}
  renderCharte();renderIgStats()}
 let IGS=null,IGS_OPEN=false;
@@ -2116,6 +2117,13 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
 </script>
 <style>
 .tri-open{display:block;width:100%;margin:10px 0 6px;background:#17120c;color:#fff;border:0;border-radius:16px;padding:15px;font:17px var(--font-d);letter-spacing:1px}
+.tri-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 10px}
+.tri-th{position:relative;border:0;padding:0;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:9/16;cursor:pointer;display:block}
+.tri-th img,.tri-th video{width:100%;height:100%;object-fit:cover;display:block}
+.tri-th small{position:absolute;left:0;right:0;bottom:0;padding:14px 5px 4px;font-size:9.5px;font-weight:700;color:#fff;text-align:left;line-height:1.2;background:linear-gradient(transparent,rgba(0,0,0,.75));max-height:44px;overflow:hidden}
+.tri-nb{position:absolute;top:5px;right:5px;min-width:18px;height:18px;border-radius:9px;background:rgba(0,0,0,.65);color:#fff;font:700 10.5px/18px var(--font);font-style:normal;text-align:center;padding:0 4px}
+.tri-pl{position:absolute;top:5px;left:5px;font-style:normal;color:#fff;font-size:11px;text-shadow:0 0 4px #000}
+.tri-thx{position:absolute;inset:0;background:var(--tab,#17120c);color:#fff;font-size:10.5px;font-weight:700;padding:8px 6px 30px;text-align:left;line-height:1.3;overflow:hidden}
 .tri-ov{position:fixed;inset:0;z-index:10000;background:rgba(20,14,8,.6);display:flex;align-items:center;justify-content:center;padding:14px}
 .tri-pop{position:relative;background:var(--card);width:100%;max-width:440px;height:min(92vh,820px);border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y;transition:transform .25s}
 .tri-h{display:flex;gap:8px;align-items:center;padding:10px 12px 8px}.tri-ct{flex:1;text-align:center}.tri-ct b{font:15px var(--font-d);letter-spacing:.8px}.tri-dots{display:flex;justify-content:center;gap:4px;margin-top:4px}.tri-dots i{width:6px;height:6px;border-radius:3px;background:var(--line)}.tri-dots i.on{width:16px;background:var(--tab,var(--ink))}.tri-nav{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1}.tri-nav:disabled{opacity:.3}.tri-h b{font:16px var(--font-d);letter-spacing:.5px}.tri-h span{font-size:12px;color:var(--ink2);font-weight:600}.tri-x{width:30px;height:30px;border-radius:50%;background:var(--tint);border:0;color:var(--ink);font-size:14px}
@@ -2148,13 +2156,14 @@ function triBtn(){const b=document.getElementById("tri-open");if(!b)return;const
 setInterval(triBtn,1500);
 let TRI=null;
 function triOpen(){const L=triList();if(!L.length)return;TRI={L,i:0,n:L.length,done:0};triLoad();}
+function triOpenOne(id){const p=S.proposals.find(x=>x.__id===id);if(!p)return;TRI={L:[p],i:0,n:1,done:0,one:true};triLoad()}
 function triLoad(){TRI.ask=null;TRI.askTxt="";if(!TRI.L.length){triEnd();return}if(TRI.i>=TRI.L.length)TRI.i=0;const p=TRI.L[TRI.i];const sl=(p.slides||[]).filter(x=>x&&x.url);TRI.p=p;TRI.sl=sl;TRI.k=0;TRI.seen=new Set([0]);TRI.st=sl.map(()=>null);TRI.why=sl.map(()=>"");triRender()}
 function triMedia(){const p=TRI.p,sl=TRI.sl;if(!sl.length){if(p.htmlUrl||p.html)return `<iframe id="tri-if"></iframe>`;return `<div class="tri-doc">${esc([p.hook?"« "+p.hook+" »":"",p.corps||p.legende||""].filter(Boolean).join("\n\n"))}</div>`}
  const s=sl[TRI.k];const u=esc(s.url);return s.video||/\.(mp4|mov|webm)$/i.test(s.url)?`<video src="${u}" ${s.poster?`poster="${esc(s.poster)}"`:""} autoplay muted loop playsinline></video>`:`<img src="${u}" alt="" draggable="false">`}
 function triRender(){let ov=document.getElementById("tri-ov");if(!ov){ov=document.createElement("div");ov.id="tri-ov";ov.className="tri-ov";document.body.appendChild(ov);document.body.style.overflow="hidden"}
  const p=TRI.p,sl=TRI.sl,n=sl.length,all=TRI.seen.size>=n,ko=TRI.st.filter(x=>x==="ko").length;const k=(KINDS[p.kind]||{l:p.kind}).l;
  const lbl=n?`${p.kind==="carousel"||p.kind==="post"?"🖼":"📱"} ${esc(k)} · ${n} ${p.kind==="carousel"||p.kind==="post"?"image":"slide"}${n>1?"s":""}`:esc(k);
- ov.innerHTML=`<div class="tri-pop" id="tri-pop"><div class="tri-h"><button class="tri-nav" data-tri="pprev" ${TRI.L.length>1?"":"disabled"}>‹</button><div class="tri-ct"><b>PROPOSITION ${TRI.i+1} / ${TRI.L.length}</b><div class="tri-dots">${TRI.L.length<=20?TRI.L.map((_,j)=>`<i class="${j===TRI.i?"on":""}"></i>`).join(""):""}</div></div><button class="tri-nav" data-tri="pnext" ${TRI.L.length>1?"":"disabled"}>›</button><button class="tri-x" data-tri="x">✕</button></div>
+ ov.innerHTML=`<div class="tri-pop" id="tri-pop"><div class="tri-h"><button class="tri-nav" data-tri="pprev" ${TRI.L.length>1?"":"disabled"}>‹</button><div class="tri-ct"><b>${TRI.one?"À TRIER":`PROPOSITION ${TRI.i+1} / ${TRI.L.length}`}</b><div class="tri-dots">${TRI.L.length<=20&&!TRI.one?TRI.L.map((_,j)=>`<i class="${j===TRI.i?"on":""}"></i>`).join(""):""}</div></div><button class="tri-nav" data-tri="pnext" ${TRI.L.length>1?"":"disabled"}>›</button><button class="tri-x" data-tri="x">✕</button></div>
  <div class="tri-vis">${n>1?`<div class="tri-bars">${sl.map((_,j)=>`<i class="${TRI.st[j]||(TRI.seen.has(j)?"d":"")}"></i>`).join("")}</div>`:""}<span class="tri-chip">${lbl}</span>${triMedia()}
   ${n>1?`<div class="tri-tap l" data-tri="prev"></div><div class="tri-tap r" data-tri="next"></div>`:""}
   ${n>1?`<div class="tri-one"><button class="ko ${TRI.st[TRI.k]==="ko"?"on":""}" data-tri="sko" title="Pas cette slide">✕</button><button class="ok ${TRI.st[TRI.k]==="ok"?"on":""}" data-tri="sok" title="Je garde cette slide">✓</button></div>`:""}
@@ -2195,9 +2204,9 @@ async function triAct(a){const p=TRI.p,n=TRI.sl.length,all=TRI.seen.size>=n;
  else if(a==="askok"){const r=(TRI.askTxt||"").trim();if(!r){toast("Explique-moi pourquoi, même en quelques mots.");return}await decide(p.__id,TRI.ask==="no"?"refuse":"a_corriger",r)}
  }catch(e){return}
  TRI.done++;TRI.L.splice(TRI.i,1);triLoad()}
-function triEnd(){const ov=document.getElementById("tri-ov");if(!ov)return;ov.innerHTML=`<div class="tri-pop"><div class="tri-end">🎉<div>TOUT EST TRIÉ</div><small style="font:14px var(--font);color:var(--ink2)">${TRI.done} proposition${TRI.done>1?"s":""} traitée${TRI.done>1?"s":""}</small><button class="cmd-go" style="max-width:240px" data-tri="x">Fermer</button></div></div>`}
+function triEnd(){if(TRI&&TRI.one){triClose();return}const ov=document.getElementById("tri-ov");if(!ov)return;ov.innerHTML=`<div class="tri-pop"><div class="tri-end">🎉<div>TOUT EST TRIÉ</div><small style="font:14px var(--font);color:var(--ink2)">${TRI.done} proposition${TRI.done>1?"s":""} traitée${TRI.done>1?"s":""}</small><button class="cmd-go" style="max-width:240px" data-tri="x">Fermer</button></div></div>`}
 function triClose(){const ov=document.getElementById("tri-ov");if(ov)ov.remove();document.body.style.overflow="";TRI=null;triBtn()}
-document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#tri-open")){triOpen();return}const t=e.target.closest&&e.target.closest("[data-tri]");if(t&&TRI)triAct(t.dataset.tri)});
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#tri-open")){triOpen();return}const one=e.target.closest&&e.target.closest("[data-tri1]");if(one){triOpenOne(one.dataset.tri1);return}const t=e.target.closest&&e.target.closest("[data-tri]");if(t&&TRI)triAct(t.dataset.tri)});
 </script>
 <style>
 #v-reseaux{--tab:#b50f0f}
