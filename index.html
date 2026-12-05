@@ -2030,7 +2030,7 @@ setInterval(()=>{if(!menu)refresh()},800);
 enhance()})();
 </script>
 <style>
-#v-reseaux .pills[data-sub="reseaux"]{position:sticky;top:calc(var(--hdh,64px) + 8px);z-index:30;background-color:var(--card);box-shadow:0 -8px 0 8px var(--bg),0 6px 12px -6px rgba(0,0,0,.25)}
+#v-reseaux .pills[data-sub="reseaux"]{position:sticky;top:calc(var(--hdh,64px) + 8px);z-index:30;background-color:var(--tint);box-shadow:0 -8px 0 8px var(--bg),0 6px 12px -6px rgba(0,0,0,.25)}
 </style>
 <script>(function(){const f=()=>{const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--hdh",h.offsetHeight+"px")};addEventListener("resize",f);addEventListener("load",f);setInterval(f,1500)})()</script>
 <style>
@@ -2045,6 +2045,8 @@ enhance()})();
 .nt-it.new{background:var(--tint)}
 .nt-act{margin:12px 16px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px}
 .nt-act button{margin-top:8px;width:100%;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:10px;font-weight:700;font-size:14px}
+#v-reseaux .pills .pill.on{background:var(--nav)!important;color:#fff!important;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+#v-reseaux .pills .pill.on .bdg2{background:#fff;color:var(--nav)}
 </style>
 </body>
 </html>
