@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Plan : pilotage façon MyStudio — bandeau indigo, fond lavande, sous-onglets pilules partout, cartes blanches ; mobile d'abord */
-:root{--bg:#ffffff;--card:#ffffff;--tint:#faf7f1;--nav:#17120c;--nav2:#352a1e;--ink:#121212;--ink2:#8a8075;--line:#ececec;--vio:#b50f0f;--pink:#b50f0f;--ok:#1f7a45;--warn:#b45f06;--crit:#c0261e;--green:#b50f0f;--font:"Inter",system-ui,sans-serif;--font-d:"Anton","Arial Narrow",sans-serif}
+:root{--bg:#f4efe7;--card:#ffffff;--tint:#faf7f1;--nav:#17120c;--nav2:#352a1e;--ink:#121212;--ink2:#8a8075;--line:#ececec;--vio:#b50f0f;--pink:#b50f0f;--ok:#1f7a45;--warn:#b45f06;--crit:#c0261e;--green:#b50f0f;--font:"Inter",system-ui,sans-serif;--font-d:"Anton","Arial Narrow",sans-serif}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15120d;--card:#1f1a13;--tint:#282217;--nav:#0e0b07;--nav2:#352a1e;--ink:#f2ecdf;--ink2:#a1937c;--line:#332c21;--vio:#ff6a5e;--pink:#ff6a5e;--ok:#4cc38d;--warn:#e3a83c;--crit:#ff6a5e;--green:#ff6a5e;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#15120d;--card:#1f1a13;--tint:#282217;--nav:#0e0b07;--nav2:#352a1e;--ink:#f2ecdf;--ink2:#a1937c;--line:#332c21;--vio:#ff6a5e;--pink:#ff6a5e;--ok:#4cc38d;--warn:#e3a83c;--crit:#ff6a5e;--green:#ff6a5e;color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14.5px;line-height:1.55}
@@ -2054,5 +2054,16 @@ enhance()})();
 #v-reseaux .pills .pill.on{background:var(--nav)!important;color:#fff!important;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 #v-reseaux .pills .pill.on .bdg2{background:#fff;color:var(--nav)}
 </style>
+<style>
+/* === Sections en cartes colorées (style validé 5 déc.) === */
+.pst{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:0 14px 14px;margin:16px 0!important;box-shadow:0 3px 14px rgba(40,25,10,.06);overflow:hidden}
+.pst .pt{background:var(--sc,var(--nav));color:#fff;margin:0 -14px 14px!important;padding:11px 14px;font-family:var(--font-d);font-size:16px;letter-spacing:1.2px}
+.pst .pt::after{display:none!important}
+.pst .pt *{color:inherit}
+</style>
+<script>(function(){const C=[[/ARGENT|VENTE|BILAN/,"#1f7a45"],[/R[ÉE]SEAU|INSTAGRAM|STAT/,"#b50f0f"],[/STOCK|CARTON|R[ÉE]IMPRESSION|LIVRE/,"#b45f06"],[/PUBLIER|PLANNING|PROGRAMM/,"#17120c"],[/CLUB|ABONN/,"#7a4fb0"],[/PARTENA|INFLUEN|E-?MAIL|NEWSLETTER/,"#0f7c8c"]];
+const D=["#1f7a45","#b50f0f","#b45f06","#7a4fb0","#0f7c8c","#17120c"];let n=0;
+function paint(){document.querySelectorAll(".pst").forEach(p=>{if(p.dataset.sc)return;const v=p.closest(".view")||document.body;const used=[...v.querySelectorAll(".pst[data-sc]")].map(x=>x.dataset.sc);const u=((p.querySelector(".pt")||{}).textContent||"").toUpperCase();const m=C.find(([r])=>r.test(u));let c=m?m[1]:null;if(!c||used.includes(c))c=D.find(x=>!used.includes(x))||D[n++%D.length];p.style.setProperty("--sc",c);p.dataset.sc=c})}
+new MutationObserver(paint).observe(document.documentElement,{childList:true,subtree:true});addEventListener("load",paint)})()</script>
 </body>
 </html>
