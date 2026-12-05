@@ -1078,7 +1078,7 @@ function renderMoneyToday(){try{renderTodayIg()}catch(e){}const el=$("#td-money"
  const L=liveCalc();let out=`<div class="pst" style="margin-top:4px"><div class="pt">L'ARGENT DU JOUR</div>`;
  if(L){const ht=L.ttc*rHT,po=L.ttc*rPo,dl=pctTxt(L.ttc,L.ydSame),up=L.ttc>=L.ydSame,dc=pctTxt(L.cmd,L.ydCmd),upc=L.cmd>=L.ydCmd;
   const hr=new Date(LIVE.at||Date.now()).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
-  out+=`<div style="font-size:11px;color:var(--ink2);margin:-6px 0 8px">🟢 en direct · mis à jour à ${esc(hr)} · toutes les 5 min</div>
+  out+=`<div style="font-size:11px;color:var(--ink2);margin:-6px 0 8px">${mcp?"🟢 en direct · mis à jour à "+esc(hr)+" · toutes les 5 min":"🟢 mis à jour à "+esc(hr)+" · toutes les 30 min"}</div>
   <div class="tdm3"><div><div class="l">Ventes TTC</div><div class="v num">${eur(L.ttc)}</div>${dl?`<span class="dpill ${up?"up":"down"}">${up?"▲":"▼"} ${esc(dl)}</span>`:""}<div class="p num">hier même heure ${eur(L.ydSame)}</div></div>
    <div><div class="l">Ventes HT</div><div class="v num">≈ ${eur(ht)}</div>${dl?`<span class="dpill ${up?"up":"down"}">${up?"▲":"▼"} ${esc(dl)}</span>`:""}<div class="p">estimé</div></div>
    <div><div class="l">Commandes</div><div class="v num">${L.cmd}</div>${dc?`<span class="dpill ${upc?"up":"down"}">${upc?"▲":"▼"} ${esc(dc)}</span>`:""}<div class="p num">hier même heure ${Math.round(L.ydCmd)}</div></div></div>
@@ -1963,6 +1963,7 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
  db.collection("decisions").onSnapshot(s=>{S.decisions=docsOf(s).sort((a,b)=>(b.le||"")<(a.le||"")?-1:1);renderAll()});
  db.collection("partners").onSnapshot(s=>{S.partners=docsOf(s);renderPartners();renderBilan()});
  db.doc("settings/igstories").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;IGST=v||null;renderIgStats()});
+ db.doc("settings/live").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;if(!mcp&&v&&Array.isArray(v.rows)){LIVE.rows=v.rows;LIVE.err=null;LIVE.at=Date.parse(v.at)||Date.now();renderMoneyToday()}});
  db.doc("settings/igday").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;IGD=v||null;renderTodayIg()});
  db.doc("settings/igstats").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;IGS=v||null;renderIgStats()});
  db.doc("settings/memo").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;MEMO=v||null;if(!$("#memo-modal").hidden&&$("#memo-ed").hidden)memoShow()});
