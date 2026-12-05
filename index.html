@@ -188,6 +188,7 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="shim.js?v=20261205d"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -2182,7 +2183,7 @@ function triLoad(){TRI.ask=null;TRI.askTxt="";if(!TRI.L.length){triEnd();return}
 function triMedia(){const p=TRI.p,sl=TRI.sl;if(!sl.length){if(p.htmlUrl||p.html)return `<iframe id="tri-if"></iframe>`;return `<div class="tri-doc">${esc([p.hook?"« "+p.hook+" »":"",p.corps||p.legende||""].filter(Boolean).join("\n\n"))}</div>`}
  const s=sl[TRI.k];const u=esc(s.url);return s.video||/\.(mp4|mov|webm)$/i.test(s.url)?`<video src="${u}" ${s.poster?`poster="${esc(s.poster)}"`:""} autoplay muted loop playsinline></video>`:`<img src="${u}" alt="" draggable="false">`}
 function triRender(){let ov=document.getElementById("tri-ov");if(!ov){ov=document.createElement("div");ov.id="tri-ov";ov.className="tri-ov";document.body.appendChild(ov);document.body.style.overflow="hidden"}
- const p=TRI.p,sl=TRI.sl,n=sl.length,all=TRI.seen.size>=n,ko=TRI.st.filter(x=>x==="ko").length;const k=(KINDS[p.kind]||{l:p.kind}).l;
+ const p=TRI.p,sl=TRI.sl,n=sl.length,all=TRI.seen.size>=n,ko=TRI.st.filter(x=>x==="ko").length;const k=p.kind==="script"?"🎙 Script voix off":(KINDS[p.kind]||{l:p.kind}).l;
  const lbl=n?`${p.kind==="carousel"||p.kind==="post"?"🖼":"📱"} ${esc(k)} · ${n} ${p.kind==="carousel"||p.kind==="post"?"image":"slide"}${n>1?"s":""}`:esc(k);
  ov.innerHTML=`<div class="tri-pop" id="tri-pop"><div class="tri-h"><button class="tri-nav" data-tri="pprev" ${TRI.L.length>1?"":"disabled"}>‹</button><div class="tri-ct"><b>${TRI.one?"À TRIER":`PROPOSITION ${TRI.i+1} / ${TRI.L.length}`}</b><div class="tri-dots">${TRI.L.length<=20&&!TRI.one?TRI.L.map((_,j)=>`<i class="${j===TRI.i?"on":""}"></i>`).join(""):""}</div></div><button class="tri-nav" data-tri="pnext" ${TRI.L.length>1?"":"disabled"}>›</button><button class="tri-x" data-tri="x">✕</button></div>
  <div class="tri-vis">${n>1?`<div class="tri-bars">${sl.map((_,j)=>`<i class="${TRI.st[j]||(TRI.seen.has(j)?"d":"")}"></i>`).join("")}</div>`:""}<span class="tri-chip">${lbl}</span>${triMedia()}
@@ -2248,5 +2249,14 @@ document.addEventListener("click",e=>{const one=e.target.closest&&e.target.close
 #cmd-box .cmd-ch{font-size:12px;transition:transform .2s}#cmd-box:not(.closed) .cmd-ch{transform:rotate(180deg)}
 </style>
 <script>document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#cmd-tg")){document.getElementById("cmd-box").classList.toggle("closed")}});</script>
+<style>
+/* Scripts : papier ligné */
+.tri-thx,.tri-vis .tri-doc{background-color:#fdfaf2!important;color:#2a2118!important;
+ background-image:linear-gradient(90deg,transparent 0,transparent 13px,rgba(192,38,30,.45) 13px,rgba(192,38,30,.45) 14px,transparent 14px),repeating-linear-gradient(180deg,transparent 0,transparent 15px,rgba(70,110,170,.28) 15px,rgba(70,110,170,.28) 16px)!important;
+ font-family:"Kalam","Segoe Print","Bradley Hand",var(--font)}
+.tri-thx{padding:6px 6px 30px 18px!important;line-height:16px!important;font-size:10.5px!important;font-weight:700}
+.tri-vis .tri-doc{padding:40px 16px 12px 30px!important;line-height:28px!important;font-size:16px!important;background-image:linear-gradient(90deg,transparent 0,transparent 20px,rgba(192,38,30,.45) 20px,rgba(192,38,30,.45) 21px,transparent 21px),repeating-linear-gradient(180deg,transparent 0,transparent 27px,rgba(70,110,170,.28) 27px,rgba(70,110,170,.28) 28px)!important;background-attachment:local}
+.tri-th:has(.tri-thx) small{color:#2a2118;background:linear-gradient(transparent,rgba(253,250,242,.95) 40%)}
+</style>
 </body>
 </html>
