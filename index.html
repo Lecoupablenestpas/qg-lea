@@ -909,7 +909,7 @@ function smartSlot(p){const kind=p.kind||"post";const times=SLOTS[kind]||["12:30
  const wk=day=>{const d=new Date(day+"T12:00");d.setDate(d.getDate()-((d.getDay()+6)%7));return localStamp(d).slice(0,10)};
  /* règles : 1 série de stories / jour · 2 réels / jour max (on remplit d'abord les jours sans réel) · posts : 2 par semaine, jamais 2 le même jour */
  const fam=x=>{const t=String(x.titre||"").toLowerCase();return /^pr[ée]sentation/.test(t)?"presentation":/^coulisses/.test(t)?"coulisses":(t.split(":")[0].trim()||"")};const myFam=fam(p);
- const myLiv=LIVRE(p);const voisin=day=>{if(!myFam&&!myLiv)return false;const d0=new Date(day+"T12:00");return taken.some(x=>{if(!((myFam&&fam(x)===myFam)||(myLiv&&LIVRE(x)===myLiv)))return false;const dd=Math.abs(new Date(x.scheduledFor.slice(0,10)+"T12:00")-d0)/864e5;return dd>0.5&&dd<1.5})};
+ const myLiv=LIVRE(p);const voisin=day=>{if(!myFam&&!myLiv)return false;const d0=new Date(day+"T12:00");return taken.some(x=>{if(grp(x.kind)!==g)return false;if(!((myFam&&fam(x)===myFam)||(myLiv&&LIVRE(x)===myLiv)))return false;const dd=Math.abs(new Date(x.scheduledFor.slice(0,10)+"T12:00")-d0)/864e5;return dd>0.5&&dd<1.5})};
  const free=(stamp,soft)=>{const day=stamp.slice(0,10);if(voisin(day))return false;const sameDay=taken.filter(x=>x.scheduledFor.slice(0,10)===day);
   if(sameDay.some(x=>x.scheduledFor===stamp))return false;
   const nDay=sameDay.filter(x=>grp(x.kind)===g).length;
@@ -1192,7 +1192,7 @@ async function calMove(id,ds){const p=S.proposals.find(x=>x.__id===id);if(!p||!p
  if(ds<todayStr()){toast("Choisis un jour à venir.");return}
  const other=calItems().find(x=>x.__id!==id&&x.statut!=="publie"&&x.scheduledFor.slice(0,10)===ds&&calType(x.kind)===calType(p.kind));
  const famC=x=>{const t=String(x.titre||"").toLowerCase();return /^pr[ée]sentation/.test(t)?"presentation":/^coulisses/.test(t)?"coulisses":""};const fm=famC(p);
- const lv=LIVRE(p);if(fm||lv){const d0=new Date(ds+"T12:00");const near=calItems().some(x=>x.__id!==id&&(!other||x.__id!==other.__id)&&((fm&&famC(x)===fm)||(lv&&LIVRE(x)===lv))&&Math.abs(new Date(x.scheduledFor.slice(0,10)+"T12:00")-d0)/864e5<1.5&&Math.abs(new Date(x.scheduledFor.slice(0,10)+"T12:00")-d0)/864e5>0.5);if(near&&!confirm("Une publication du même genre ou sur le même livre est la veille ou le lendemain. Déplacer quand même ?"))return}
+ const lv=LIVRE(p);if(fm||lv){const d0=new Date(ds+"T12:00");const near=calItems().some(x=>x.__id!==id&&(!other||x.__id!==other.__id)&&calType(x.kind)===calType(p.kind)&&((fm&&famC(x)===fm)||(lv&&LIVRE(x)===lv))&&Math.abs(new Date(x.scheduledFor.slice(0,10)+"T12:00")-d0)/864e5<1.5&&Math.abs(new Date(x.scheduledFor.slice(0,10)+"T12:00")-d0)/864e5>0.5);if(near&&!confirm("Une publication du même format, du même genre ou sur le même livre est la veille ou le lendemain. Déplacer quand même ?"))return}
  const now=new Date().toISOString();
  try{await write("proposals/"+id,{scheduledFor:ds+p.scheduledFor.slice(10),statut:p.statut==="valide"?"programme":p.statut,suggestionDate:null,deplaceLe:now});
   if(other)await write("proposals/"+other.__id,{scheduledFor:from+other.scheduledFor.slice(10),suggestionDate:null,deplaceLe:now});
