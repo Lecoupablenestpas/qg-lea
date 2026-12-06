@@ -187,6 +187,7 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 .ml-card{background:var(--card);border-radius:16px;padding:12px 13px;margin-bottom:10px;border:1px solid var(--line);border-left:5px solid var(--mc);cursor:pointer}.ml-card.done{opacity:.6}
 .ml-r1{display:flex;justify-content:space-between;align-items:center;gap:8px}.ml-ty{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;color:var(--mc);background:color-mix(in srgb,var(--mc) 12%,transparent)}
 .ml-d{font-size:11.5px;color:var(--ink2)}.ml-nm{font-size:15px;font-weight:700;margin:7px 0 2px}.ml-nm span{color:var(--ink2);font-weight:600;font-size:13px}.ml-cmd{display:inline-block;font-size:13px;background:#f4efe7;border-radius:8px;padding:4px 9px;margin:2px 0 6px}.ml-cmd b{font-size:14px}.ml-cmd span{color:var(--ink2)}
+.ml-sort{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px;font-size:12px;color:var(--ink2)}.ml-sort button{font:600 12px var(--font);background:none;border:0;color:var(--ink2);padding:4px 6px;border-radius:7px;cursor:pointer}.ml-sort button.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 .ml-src{font-size:10.5px;font-weight:700;color:#5c6ac4;background:rgba(92,106,196,.12);border-radius:999px;padding:3px 7px}
 .ml-rs{font-size:13px;line-height:1.45}
 .ml-al{margin-top:8px;font-size:12.5px;border-radius:10px;padding:8px 10px;line-height:1.4}.ml-al.red{background:rgba(217,32,32,.08);color:#a3141a}.ml-al.green{background:rgba(31,122,69,.09);color:#1f6b3e}.ml-al.or{background:rgba(214,152,36,.13);color:#8a5a00}
@@ -357,7 +358,7 @@ button{font-family:var(--font);cursor:pointer}
 </style>
 <section class="view" id="v-mails">
   <h2 class="ml-h">MAILS URGENTS</h2><div class="note" style="margin-bottom:12px">Annulations, remboursements, colis abîmés, erreurs… relevés toutes les heures dans ta boîte mail. Rien n'est répondu à ta place.</div>
-  <div class="ml-chips" id="ml-chips"></div>
+  <div class="ml-chips" id="ml-chips"></div><div class="ml-sort" id="ml-sort"></div>
   <div id="ml-list"></div>
   <div class="pt-modal" id="ml-modal" hidden><div class="pt-sheet" id="ml-sheet"></div></div>
 </section>
@@ -2172,7 +2173,8 @@ $("#vs-modal").addEventListener("click",e=>{if(e.target.id==="vs-modal"||e.targe
  document.addEventListener("contextmenu",e=>{if(e.target.closest(".ccard .seq .sl[data-si]"))e.preventDefault()})})();
 /* ---------- MAILS URGENTS ---------- */
 const ML_T={annulation:["Annulation","#d92020"],remboursement:["Remboursement","#EC4899"],retour:["Retour demandé","#0EA5E9"],abime:["Colis abîmé","#F97316"],erreur:["Erreur de commande","#8B5CF6"],nonrecu:["Pas reçu","#3B82F6"],adresse:["Adresse","#10B981"],autre:["Autre","#6B7280"]};
-let ML_F="tout",ML_OPEN=null;
+let ML_F="tout",ML_OPEN=null,ML_S="recent";try{ML_S=localStorage.getItem("mlSort")||"recent"}catch(e){}
+const ML_SORTS=[["recent","Plus récent"],["ancien","Plus ancien"],["urgent","Urgent d'abord"],["type","Par type"]];
 const mlT=m=>ML_T[m.type]||ML_T.autre;
 function mlWhen(iso){if(!iso)return"";const d=new Date(iso);if(isNaN(d))return"";const t=todayStr(),k=d.toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"});const h=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"});
  if(k===t)return"aujourd'hui "+h;if(k===addDays(t,-1))return"hier "+h;return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short",timeZone:"Europe/Paris"})+" "+h}
@@ -2189,8 +2191,11 @@ function renderMails(){const el=$("#ml-list");const L=S.mails||[];const todo=L.f
  const b=$("#bdg-mails");if(b){b.textContent=todo.length;b.hidden=!todo.length}
  if(!el)return;
  const cnt=k=>todo.filter(m=>(ML_T[m.type]?m.type:"autre")===k).length;
+ $("#ml-sort").innerHTML=`<span>Trier :</span>`+ML_SORTS.map(([k,l])=>`<button class="${ML_S===k?"on":""}" data-mls="${k}">${esc(l)}</button>`).join("");
  $("#ml-chips").innerHTML=[["tout","Tout",todo.length],...Object.keys(ML_T).map(k=>[k,ML_T[k][0],cnt(k)]).filter(x=>x[2]>0),["traites",IC.ok+" Traités",null]].map(([k,l,n])=>`<button class="ml-chip${ML_F===k?" on":""}" data-mlf="${k}">${k==="traites"?l:esc(l)}${n?` <i>${n}</i>`:""}</button>`).join("");
- let V=ML_F==="traites"?L.filter(m=>m.traite).sort((a,c)=>String(c.traiteLe||c.recu||"").localeCompare(String(a.traiteLe||a.recu||""))):todo.filter(m=>ML_F==="tout"||(ML_T[m.type]?m.type:"autre")===ML_F).sort((a,c)=>{const ra=(a.alerte||{}).ton==="rouge",rc=(c.alerte||{}).ton==="rouge";if(ra!==rc)return ra?-1:1;return String(c.recu||"").localeCompare(String(a.recu||""))});
+ let V=ML_F==="traites"?L.filter(m=>m.traite).sort((a,c)=>String(c.traiteLe||c.recu||"").localeCompare(String(a.traiteLe||a.recu||""))):todo.filter(m=>ML_F==="tout"||(ML_T[m.type]?m.type:"autre")===ML_F);
+ const rec=(a,c)=>String(c.recu||"").localeCompare(String(a.recu||""));const TK=Object.keys(ML_T);const rk=m=>({rouge:0,orange:1,vert:2}[(m.alerte||{}).ton]??1);
+ V.sort(ML_S==="ancien"?(a,c)=>-rec(a,c):ML_S==="urgent"?(a,c)=>rk(a)-rk(c)||rec(a,c):ML_S==="type"?(a,c)=>TK.indexOf(ML_T[a.type]?a.type:"autre")-TK.indexOf(ML_T[c.type]?c.type:"autre")||rec(a,c):rec);
  el.innerHTML=V.length?V.map(mlCard).join(""):`<div class="empty">${ML_F==="traites"?"Rien de traité pour l'instant.":L.length?"Rien d'urgent dans cette catégorie 🎉":"Les mails urgents arrivent au prochain relevé (toutes les heures)."}</div>`;
  if(ML_OPEN)mlOpen(ML_OPEN)}
 function mlOpen(id){const m=(S.mails||[]).find(x=>x.__id===id);const md=$("#ml-modal");if(!m){md.hidden=true;ML_OPEN=null;return}ML_OPEN=id;const t=mlT(m),e=m.expedition||{};
@@ -2204,6 +2209,7 @@ function mlOpen(id){const m=(S.mails||[]).find(x=>x.__id===id);const md=$("#ml-m
  <div style="margin-top:14px">${mlBtns(m,true)}</div>`;md.hidden=false}
 document.addEventListener("click",async e=>{if(!e.target.closest)return;
  const f=e.target.closest("[data-mlf]");if(f){ML_F=f.dataset.mlf;renderMails();return}
+ const so=e.target.closest("[data-mls]");if(so){ML_S=so.dataset.mls;try{localStorage.setItem("mlSort",ML_S)}catch(err){}renderMails();return}
  const tr=e.target.closest("[data-mltr]");if(tr){e.stopPropagation();const id=tr.dataset.mltr;const m=(S.mails||[]).find(x=>x.__id===id);if(!m)return;
   try{await db.doc("mailsUrgents/"+id).update({traite:!m.traite,traiteLe:m.traite?null:new Date().toISOString()});toast(m.traite?"Remis à traiter":"Marqué traité");if(!m.traite){ML_OPEN=null;$("#ml-modal").hidden=true}}catch(err){toast("Impossible pour l'instant.")}return}
  const z=e.target.closest("[data-mlz]");if(z){e.stopPropagation();const m=(S.mails||[]).find(x=>x.__id===z.dataset.mlz);if(m){const P=(m.photos||[]).filter(x=>x&&safeUrl(x.url)).map(x=>({u:x.url}));zoom(P[+z.dataset.i].u,P,+z.dataset.i)}return}
