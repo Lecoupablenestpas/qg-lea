@@ -310,7 +310,7 @@ button{font-family:var(--font);cursor:pointer}
 <section class="view on" id="v-aujourdhui">
   <div class="pt-head"><div><h2 class="sect-title" style="margin:0">Bonjour 👋</h2><div class="note" id="hello-d"></div></div></div>
   <div id="td-money"></div>
-  <div class="pst" id="td-igw" hidden><div class="pt">LES RÉSEAUX</div><div id="td-ig"></div></div>
+  <div class="pst" id="td-igw" hidden><div class="pt">LES RÉSEAUX : CE MOIS</div><div id="td-ig"></div></div>
   <div class="pst"><div class="pt">LE STOCK</div><div id="td-stock"></div></div>
   <div class="pst"><div class="pt">À PUBLIER AUJOURD'HUI</div><div id="td-content"></div></div>
 </section>
@@ -1071,13 +1071,15 @@ function liveCalc(){const rows=LIVE.rows;if(!rows||!rows.length)return null;
  return {ttc:sum(td,"ttc"),cmd:sum(td,"cmd"),ydSame:part("ttc"),ydCmd:part("cmd")}}
 function pctTxt(a,b){if(!b)return null;const p=Math.round((a-b)/b*100);return (p>=0?"+":"−")+Math.abs(p)+" %"}
 let IGD=null;
-function renderTodayIg(){const w=$("#td-igw"),el=$("#td-ig");if(!w||!el)return;const J=(IGD||{}).jours||{};const t=todayStr(),yd=new Date(Date.now()-864e5),y=yd.getFullYear()+"-"+String(yd.getMonth()+1).padStart(2,"0")+"-"+String(yd.getDate()).padStart(2,"0");
- const d=J[t],h=J[y];if(!d&&!h){w.hidden=true;return}w.hidden=false;const f=n=>n==null?"–":igFmt(n);
+function renderTodayIg(){const w=$("#td-igw"),el=$("#td-ig");if(!w||!el)return;const J=(IGD||{}).jours||{};const m=todayStr().slice(0,7);
+ const days=Object.keys(J).filter(k=>k.slice(0,7)===m);if(!days.length){w.hidden=true;return}w.hidden=false;
+ const sum=k=>{let t=0,n=0;days.forEach(d=>{const v=J[d]&&J[d][k];if(v!=null&&!isNaN(+v)){t+=+v;n++}});return n?t:null};
+ const f=n=>n==null?"–":igFmt(n);const fol=sum("fol");
  const cell=(ic,v,l)=>`<div><svg viewBox="0 0 16 16">${IGI[ic]}</svg><b class="num">${v}</b><small>${l}</small></div>`;
- const fol=d&&+d.fol>0?d.fol:null;
  const at=IGD.maj?new Date(IGD.maj).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";
- el.innerHTML=`<div class="tdig">${cell("fol",fol!=null?"+"+fol:"–","abonnés")}${cell("eye",f(d&&d.views),"vues")}${cell("like",f(d&&d.likes),"likes")}${cell("com",f(d&&d.comments),"comm.")}${cell("share",f(d&&d.shares),"partages")}${cell("save",f(d&&d.saves),"enr.")}</div>
- <div class="tdig-n">${at?"Mis à jour à "+at+" · ":""}${fol==null?"les abonnés du jour s'affichent le lendemain":""}${h?`<br>Hier : <b>+${f(h.fol)}</b> abonnés · <b>${f(h.views)}</b> vues · <b>${f(h.likes)}</b> likes`:""}</div>`}
+ const mois=new Date(m+"-15T12:00").toLocaleDateString("fr-FR",{month:"long"});
+ el.innerHTML=`<div class="tdig">${cell("fol",fol!=null?(fol>=0?"+":"")+igFmt(fol):"–","abonnés")}${cell("eye",f(sum("views")),"vues")}${cell("like",f(sum("likes")),"likes")}${cell("com",f(sum("comments")),"comm.")}${cell("share",f(sum("shares")),"partages")}${cell("save",f(sum("saves")),"enr.")}</div>
+ <div class="tdig-n">Depuis le 1<sup>er</sup> ${esc(mois)}${at?" · mis à jour à "+at:""}</div>`}
 function renderMoneyToday(){try{renderTodayIg()}catch(e){}const el=$("#td-money");if(!el)return;startLive();
  const b=[...S.bilans].filter(x=>x.type==="jour"&&x.sections&&x.sections.length).sort((a,c)=>a.periode<c.periode?1:-1)[0];
  const tiles=[];if(b)(b.sections||[]).forEach(s=>(s.tiles||[]).forEach(t=>tiles.push(t)));
