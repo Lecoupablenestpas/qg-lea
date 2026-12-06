@@ -2183,7 +2183,8 @@ function mlBtns(m,det){const sh=safeUrl(m.commandeUrl),gm=safeUrl(m.threadUrl),s
  return `<div class="ml-bt">${sh?`<a class="k" href="${esc(sh)}" target="_blank" rel="noopener">Commande Shopify ↗</a>`:""}${gm?`<a href="${esc(gm)}" target="_blank" rel="noopener">Ouvrir le mail ↗</a>`:""}${det?"":`<button class="t" data-mltr="${esc(m.__id)}">${m.traite?"↩︎ À traiter":IC.ok+" Traité"}</button>`}</div>${det?`<div class="ml-bt">${su?`<a href="${esc(su)}" target="_blank" rel="noopener">Suivi du colis ↗</a>`:""}<button class="t" data-mltr="${esc(m.__id)}">${m.traite?"↩︎ Remettre à traiter":IC.ok+" Marquer traité"}</button></div>`:""}`}
 function mlCard(m){const t=mlT(m);return `<div class="ml-card${m.traite?" done":""}" style="--mc:${t[1]}" data-mlo="${esc(m.__id)}"><div class="ml-r1"><span class="ml-ty">${esc(t[0])}</span>${m.source==="shopify"?`<span class="ml-src">via Shopify</span>`:""}<span class="ml-d" style="margin-left:auto">${esc(mlWhen(m.recu))}</span></div>
  <div class="ml-nm">${esc(m.client||"Client")}</div><div class="ml-cmd">${m.commande?`Commande <b>${esc(m.commande)}</b>`:`<span>Commande introuvable</span>`}</div>${m.resume?`<div class="ml-rs">${esc(m.resume)}</div>`:""}
- ${mlPh(m)}${mlAtt(m)}${mlAl(m)}${mlBtns(m)}</div>`}
+ ${mlPh(m)}${mlAtt(m)}${m.traite?mlDone(m):mlAl(m)}${mlBtns(m)}</div>`}
+function mlDone(m){return `<div class="ml-al green">${IC.ok} ${m.traitePar?esc(m.traitePar):"Marqué traité"}${m.traiteLe?` · ${esc(mlWhen(m.traiteLe))}`:""}</div>`}
 function renderMails(){const el=$("#ml-list");const L=S.mails||[];const todo=L.filter(m=>!m.traite);
  const b=$("#bdg-mails");if(b){b.textContent=todo.length;b.hidden=!todo.length}
  if(!el)return;
@@ -2196,7 +2197,7 @@ function mlOpen(id){const m=(S.mails||[]).find(x=>x.__id===id);const md=$("#ml-m
  const tl=(m.historique||[]).map(x=>`<div><i class="${x.ok===false?"g":""}"></i><span>${esc(x.texte||"")}</span></div>`).join("");
  $("#ml-sheet").innerHTML=`<div class="pt-sh"><span class="ml-ty" style="--mc:${t[1]}">${esc(t[0])}</span><button class="pdel" data-mlx="1" title="Fermer">✕</button></div>
  <div class="ml-nm" style="font-size:18px">${esc(m.client||"Client")}</div><div class="ml-cmd">${m.commande?`Commande <b>${esc(m.commande)}</b>${m.detailCommande?` · ${esc(m.detailCommande)}`:""}`:`<span>Commande introuvable</span>`}</div><div class="ml-d" style="margin-bottom:4px">${esc(mlWhen(m.recu))}${m.email?" · "+esc(m.email):""}</div>
- ${mlAl(m)}
+ ${m.traite?mlDone(m):""}${mlAl(m)}
  ${m.citation||m.resume?`<div class="ml-sec">CE QUE ${m.genre==="m"?"IL":"ELLE"} DIT</div><div class="ml-q">${esc(m.citation||m.resume)}</div>`:""}
  ${(m.photos||[]).length||(m.pieces||[]).length?`<div class="ml-sec">PHOTOS ET PIÈCES JOINTES</div>${mlPh(m,true)}${mlAtt(m)}`:""}
  ${tl?`<div class="ml-sec">LA COMMANDE</div><div class="ml-tl">${tl}</div>`:""}
