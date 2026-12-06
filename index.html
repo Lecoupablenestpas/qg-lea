@@ -1229,7 +1229,7 @@ async function calMove(id,ds){const p=S.proposals.find(x=>x.__id===id);if(!p||!p
 })();
 let CAL_D=null;
 const calMedia=p=>(p.slides||[]).map((sl,i)=>({u:safeUrl(sl.url),v:!!(sl.video||/\.(mp4|mov|webm)(\?|$)/i.test(sl.name||sl.url||"")),poster:safeUrl(sl.poster||""),fn:(sl.name&&/\.[a-z0-9]{2,4}$/i.test(sl.name))?sl.name:`${(p.titre||"publication").replace(/[^\p{L}\p{N} _-]/gu,"").trim().slice(0,40)} ${i+1}.${(sl.video||/\.(mp4|mov|webm)/i.test(sl.url||""))?"mp4":"png"}`})).filter(m=>m.u);
-const calCaption=p=>{if(p.kind==="email")return"";const c=String(p.legende||p.caption||p.corps||"").trim();return c};
+const calCaption=p=>{if(p.kind==="email")return"";const c=String(p.legende||p.caption||"").trim();return c};
 function calOpen(ds){CAL_D=ds;const L=(dayGroups(calItems())[ds]||[]).sort((a,b)=>a.scheduledFor<b.scheduledFor?-1:1);
  $("#cal-dt").textContent=fmtDay(ds);
  const all=L.flatMap(calMedia);
