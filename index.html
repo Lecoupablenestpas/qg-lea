@@ -187,6 +187,7 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 .ml-card{background:var(--card);border-radius:16px;padding:12px 13px;margin-bottom:10px;border:1px solid var(--line);border-left:5px solid var(--mc);cursor:pointer}.ml-card.done{opacity:.6}
 .ml-r1{display:flex;justify-content:space-between;align-items:center;gap:8px}.ml-ty{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;color:var(--mc);background:color-mix(in srgb,var(--mc) 12%,transparent)}
 .ml-d{font-size:11.5px;color:var(--ink2)}.ml-nm{font-size:15px;font-weight:700;margin:7px 0 2px}.ml-nm span{color:var(--ink2);font-weight:600;font-size:13px}.ml-cmd{display:inline-block;font-size:13px;background:#f4efe7;border-radius:8px;padding:4px 9px;margin:2px 0 6px}.ml-cmd b{font-size:14px}.ml-cmd span{color:var(--ink2)}
+.ml-src{font-size:10.5px;font-weight:700;color:#5c6ac4;background:rgba(92,106,196,.12);border-radius:999px;padding:3px 7px}
 .ml-rs{font-size:13px;line-height:1.45}
 .ml-al{margin-top:8px;font-size:12.5px;border-radius:10px;padding:8px 10px;line-height:1.4}.ml-al.red{background:rgba(217,32,32,.08);color:#a3141a}.ml-al.green{background:rgba(31,122,69,.09);color:#1f6b3e}.ml-al.or{background:rgba(214,152,36,.13);color:#8a5a00}
 .ml-ph{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}.ml-ph img{width:58px;height:58px;border-radius:9px;object-fit:cover;background:#e9e3d9}.ml-ph.big img{width:104px;height:104px}
@@ -2170,7 +2171,7 @@ $("#vs-modal").addEventListener("click",e=>{if(e.target.id==="vs-modal"||e.targe
  document.addEventListener("click",e=>{const sl=e.target.closest(".sl[data-lp]");if(sl){delete sl.dataset.lp;e.stopPropagation();e.preventDefault()}},true);
  document.addEventListener("contextmenu",e=>{if(e.target.closest(".ccard .seq .sl[data-si]"))e.preventDefault()})})();
 /* ---------- MAILS URGENTS ---------- */
-const ML_T={annulation:["Annulation","#d92020"],remboursement:["Remboursement","#EC4899"],abime:["Colis abîmé","#F97316"],erreur:["Erreur de commande","#8B5CF6"],nonrecu:["Pas reçu","#3B82F6"],adresse:["Adresse","#10B981"],autre:["Autre","#6B7280"]};
+const ML_T={annulation:["Annulation","#d92020"],remboursement:["Remboursement","#EC4899"],retour:["Retour demandé","#0EA5E9"],abime:["Colis abîmé","#F97316"],erreur:["Erreur de commande","#8B5CF6"],nonrecu:["Pas reçu","#3B82F6"],adresse:["Adresse","#10B981"],autre:["Autre","#6B7280"]};
 let ML_F="tout",ML_OPEN=null;
 const mlT=m=>ML_T[m.type]||ML_T.autre;
 function mlWhen(iso){if(!iso)return"";const d=new Date(iso);if(isNaN(d))return"";const t=todayStr(),k=d.toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"});const h=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"});
@@ -2180,7 +2181,7 @@ function mlPh(m,big){const P=(m.photos||[]).filter(x=>x&&safeUrl(x.url));return 
 function mlAtt(m){return (m.pieces||[]).filter(x=>x&&x.url).map(x=>/^\/_blob\//.test(x.url)?`<button class="ml-att" data-dl="${esc(x.url)}" data-fn="${esc(x.nom||"piece")}">📄 ${esc(x.nom||"Pièce jointe")}</button>`:`<a class="ml-att" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">📄 ${esc(x.nom||"Pièce jointe")}</a>`).join("")}
 function mlBtns(m,det){const sh=safeUrl(m.commandeUrl),gm=safeUrl(m.threadUrl),su=safeUrl(m.expedition&&m.expedition.suiviUrl);
  return `<div class="ml-bt">${sh?`<a class="k" href="${esc(sh)}" target="_blank" rel="noopener">Commande Shopify ↗</a>`:""}${gm?`<a href="${esc(gm)}" target="_blank" rel="noopener">Ouvrir le mail ↗</a>`:""}${det?"":`<button class="t" data-mltr="${esc(m.__id)}">${m.traite?"↩︎ À traiter":IC.ok+" Traité"}</button>`}</div>${det?`<div class="ml-bt">${su?`<a href="${esc(su)}" target="_blank" rel="noopener">Suivi du colis ↗</a>`:""}<button class="t" data-mltr="${esc(m.__id)}">${m.traite?"↩︎ Remettre à traiter":IC.ok+" Marquer traité"}</button></div>`:""}`}
-function mlCard(m){const t=mlT(m);return `<div class="ml-card${m.traite?" done":""}" style="--mc:${t[1]}" data-mlo="${esc(m.__id)}"><div class="ml-r1"><span class="ml-ty">${esc(t[0])}</span><span class="ml-d">${esc(mlWhen(m.recu))}</span></div>
+function mlCard(m){const t=mlT(m);return `<div class="ml-card${m.traite?" done":""}" style="--mc:${t[1]}" data-mlo="${esc(m.__id)}"><div class="ml-r1"><span class="ml-ty">${esc(t[0])}</span>${m.source==="shopify"?`<span class="ml-src">via Shopify</span>`:""}<span class="ml-d" style="margin-left:auto">${esc(mlWhen(m.recu))}</span></div>
  <div class="ml-nm">${esc(m.client||"Client")}</div><div class="ml-cmd">${m.commande?`Commande <b>${esc(m.commande)}</b>`:`<span>Commande introuvable</span>`}</div>${m.resume?`<div class="ml-rs">${esc(m.resume)}</div>`:""}
  ${mlPh(m)}${mlAtt(m)}${mlAl(m)}${mlBtns(m)}</div>`}
 function renderMails(){const el=$("#ml-list");const L=S.mails||[];const todo=L.filter(m=>!m.traite);
