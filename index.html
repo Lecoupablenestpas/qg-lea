@@ -1236,10 +1236,10 @@ function renderReseaux(){try{triBtn()}catch(e){}try{const T={story:"#b50f0f",ree
  const nP=grp.filter(isProp).length,nG=grp.filter(isProg).length,nU=grp.filter(isPub).length;
  $("#rv-props").textContent=nP?"("+nP+")":"";$("#rv-prog").textContent=nG?"("+nG+")":"";$("#rv-pub").textContent=nU?"("+nU+")":"";
  const isReel=SUB.reseaux==="reel";["prog","pub"].forEach(k=>{const b=document.querySelector('[data-sub="rsview"] [data-f="'+k+'"]');if(b)b.style.display="none"});$("#rv-scrb").style.display=isReel?"":"none";{const pb=document.querySelector('[data-sub="rsview"] [data-f="props"]');if(pb)pb.style.display=isReel?"":"none";document.querySelector('[data-sub="rsview"]').style.display=isReel?"":"none";if(!isReel&&(SUB.rsview==="prog"||SUB.rsview==="pub")){SUB.rsview="props"}}
- const scr=S.proposals.filter(p=>p.kind==="script"&&["a_corriger","valide"].includes(p.statut));$("#rv-scr").textContent=scr.length?"("+scr.length+")":"";
+ const scr=S.proposals.filter(p=>p.kind==="script"&&["a_corriger","valide","programme"].includes(p.statut));$("#rv-scr").textContent=scr.length?"("+scr.length+")":"";
  let v=SUB.rsview;if(!isReel&&v==="scripts")v="props";if(isReel&&(v==="prog"||v==="pub"))v="props";
  document.querySelectorAll('[data-sub="rsview"] .pill').forEach(x=>x.classList.toggle("on",x.dataset.f===v));
- if(v==="scripts"){const ord={a_corriger:0,a_valider:1,valide:2};const L=scr.sort((a,b)=>(ord[a.statut]-ord[b.statut])||((a.ordre||0)-(b.ordre||0)));
+ if(v==="scripts"){const ord={a_corriger:0,a_valider:1,valide:2,programme:2};const L=scr.sort((a,b)=>(ord[a.statut]-ord[b.statut])||((a.ordre||0)-(b.ordre||0)));
   $("#rs-list").innerHTML=L.length?`<div class="pctotal">${L.length} script${L.length>1?"s":""} gardé${L.length>1?"s":""} · enregistre la voix off, ton monteur s'occupe du reste</div>`+L.map((p,j)=>`<div class="pcitem">${scriptCard(p,j,L.length)}</div>`).join(""):`<div class="empty">Pas de script pour l'instant — de nouvelles idées arrivent dimanche soir.</div>`;
   bindCards($("#rs-list"));renderCharte();renderIgStats();return}
  let list=grp.filter(v==="props"?isProp:v==="prog"?isProg:isPub);
@@ -2255,6 +2255,7 @@ async function triAct(a){const p=TRI.p,n=TRI.sl.length,all=TRI.seen.size>=n;
   if(!ko.length){SEL[p.__id]=new Set(Array.from({length:n},(_,j)=>j).filter(j=>!DR[j]));vsOpen(p,"");TRI.done++;TRI.L.splice(TRI.i,1);triLoad();return}}
  try{
  if(a==="yes"&&!ko.length&&["story","reel","post","carousel","pin","ad"].includes(p.kind)){vsOpen(p,"")}
+ else if(a==="yes"&&!ko.length&&p.kind==="script"){await decide(p.__id,"valide","")}
  else if(a==="yes"&&!ko.length){const slot=smartSlot(p);await write("proposals/"+p.__id,{statut:slot?"programme":"valide",scheduledFor:slot||p.scheduledFor||null,autoPlanifie:!!slot,decideLe:new Date().toISOString(),decidePar:me||""});
    try{await addDoc("decisions",{proposalId:p.__id,titre:p.titre||"",kind:p.kind||"",action:"valide",raison:"",par:me||"",le:new Date().toISOString()})}catch(_){}
    toast(slot?`✓ Programmé ${fmtDay(slot.slice(0,10))} à ${fmtHr(slot)}`:"✓ Gardé — à programmer dans le Planning")}
