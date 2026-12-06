@@ -181,6 +181,7 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 .stk-l{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:6px}.stk-l .cp{margin:0;text-align:center}
 .cp{display:inline-flex!important;align-items:center;justify-content:center;width:32px;height:32px;padding:0!important;border:1px solid var(--line)!important;background:var(--tint)!important;color:var(--ink)!important;border-radius:9px!important;cursor:pointer;flex:none;vertical-align:middle}.cp.done{background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important}.flab .cp{width:28px;height:28px;margin-left:8px}
 .cpl{display:inline-flex!important;align-items:center;gap:7px;width:auto!important;height:auto!important;padding:8px 12px!important;border:1px solid var(--line)!important;background:var(--tint)!important;color:var(--ink)!important;border-radius:10px!important;font:700 13px var(--font)!important;cursor:pointer}.cpl.done{background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important}
+.td-pub{margin-top:10px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b1714"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="QG Léa">
 <style>#qg-login{position:fixed;inset:0;z-index:999;background:#1b1714;display:flex;align-items:center;justify-content:center;padding:24px}#qg-login .ql-card{width:100%;max-width:340px;color:#fff;text-align:center;font-family:Inter,system-ui,sans-serif}#qg-login .ql-logo{font:800 34px Anton,Impact,sans-serif;letter-spacing:2px;margin-bottom:6px}#qg-login p{color:#cfc6bc;font-size:14px;margin:0 0 18px}#qg-login input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:13px 14px;border-radius:12px;border:1px solid #4a423b;background:#2a2420;color:#fff;font-size:16px}#qg-login button{width:100%;padding:13px;border:0;border-radius:12px;background:#c0392b;color:#fff;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;margin-top:4px}#ql-m{min-height:20px;margin-top:10px;font-size:13px;color:#f3b0a8}</style>
@@ -1112,7 +1113,9 @@ function renderMoneyToday(){try{renderTodayIg()}catch(e){}const el=$("#td-money"
  else if(LIVE.err==="needs_reauth"){out+=`<div class="empty">Reconnecte Shopify dans claude.ai → Réglages → Connecteurs pour voir les ventes en direct.</div>`}
  else if(LIVE.err==="server_not_connected"||LIVE.err==="not_in_manifest"||LIVE.err==="not_granted"){out+=`<div class="empty">Ventes en direct indisponibles sur ce compte (Shopify non connecté).</div>`}
  else{out+=`<div class="empty">${mcp?"Chargement des ventes du jour…":"Ventes en direct disponibles quand la page est ouverte connectée à Shopify."}</div>`}
- el.innerHTML=out+`</div>`;
+ const pO=el.querySelector(".td-pub [data-pubpanel]"),pOpen=pO&&!pO.hidden,pV=[...el.querySelectorAll(".td-pub input")].map(i=>i.value),pF=el.querySelector(".td-pub input:focus");const pFi=pF?[...el.querySelectorAll(".td-pub input")].indexOf(pF):-1;
+ el.innerHTML=out+`<div class="td-pub">${pubDayBox({type:"jour",periode:todayStr()})}</div></div>`;
+ if(pOpen){const n=el.querySelector(".td-pub [data-pubpanel]");if(n){n.hidden=false;const I=[...el.querySelectorAll(".td-pub input")];pV.forEach((v,k)=>{if(I[k])I[k].value=v});if(pFi>=0&&I[pFi])I[pFi].focus()}}
  const ab=$("#live-allow");if(ab)ab.onclick=liveAllow}
 function renderStockToday(){const el=$("#td-stock");if(!el)return;
  const ps=S.products.filter(p=>p.tracked&&p.status==="ACTIVE"&&p.stock!=null);
@@ -1528,12 +1531,12 @@ document.addEventListener("click",async e=>{const cf=e.target.closest&&e.target.
   if(k==="html"){copyText(await getHtml({htmlUrl:c.relance&&c.relance.htmlUrl}));return}
   copyText(String((c.relance||{})[k]||""));return}
  const th=e.target.closest&&e.target.closest(".cfthumb");if(th){th.classList.toggle("big");th.querySelector(".mtap").innerHTML=th.classList.contains("big")?IC.search+" Réduire":IC.search+" Agrandir";const f=th.querySelector("iframe");setTimeout(()=>{try{f.style.height="10px";f.style.height=(f.contentDocument.documentElement.scrollHeight+4)+"px"}catch(err){}},60);return}
- const tg=e.target.closest&&e.target.closest("[data-pubtog]");if(tg){const pn=document.querySelector(`[data-pubpanel="${tg.dataset.pubtog}"]`);if(pn){pn.hidden=!pn.hidden;if(!pn.hidden){const i=pn.querySelector("input");i&&i.focus()}}return}
+ const tg=e.target.closest&&e.target.closest("[data-pubtog]");if(tg){const pn=(tg.closest(".pubmini")||document).querySelector(`[data-pubpanel="${tg.dataset.pubtog}"]`);if(pn){pn.hidden=!pn.hidden;if(!pn.hidden){const i=pn.querySelector("input");i&&i.focus()}}return}
  const add=e.target.closest&&e.target.closest("[data-pubadd]");const del=e.target.closest&&e.target.closest("[data-pdel]");
- if(add){const d=add.dataset.pubadd;const inp=document.querySelector(`[data-pubin="${d}"]`);const m=parseFloat(String(inp&&inp.value||"").replace(",","."));
+ if(add){const d=add.dataset.pubadd;const box=add.closest(".pubmini")||document;const inp=box.querySelector(`[data-pubin="${d}"]`);const m=parseFloat(String(inp&&inp.value||"").replace(",","."));
   if(!(m>0)){toast("Indique le montant prélevé.");return}
-  const ai=document.querySelector(`[data-pubach="${d}"]`);const an=parseInt(String(ai&&ai.value||""),10);
-  try{const doc={montant:Math.round(m*100)/100,date:d,plateforme:"Meta",tva:false,le:new Date().toISOString(),par:me||""};if(an>=0)doc.achats=an;await addDoc("pubs",doc);toast("Pub ajoutée — déduite de ta poche")}catch(err){}}
+  const ai=box.querySelector(`[data-pubach="${d}"]`);const an=parseInt(String(ai&&ai.value||""),10);
+  try{const doc={montant:Math.round(m*100)/100,date:d,plateforme:"Meta",tva:false,le:new Date().toISOString(),par:me||""};if(an>=0)doc.achats=an;if(inp)inp.value="";if(ai)ai.value="";await addDoc("pubs",doc);toast("Pub ajoutée — déduite de ta poche")}catch(err){}}
  if(del){if(!confirmDel(del))return;try{await db.doc("pubs/"+del.dataset.pdel).delete();toast("Paiement supprimé.")}catch(err){toast("Suppression impossible.")}}});
 
 function metaBox(r0){let pre;if(r0.type==="jour"&&/^\d{4}-\d{2}-\d{2}$/.test(r0.periode||""))pre=r0.periode;else if(r0.type==="mois"){const m=/(\d{4}-\d{2})/.exec(String(r0.__id||r0.id||""))||/(\d{4}-\d{2})/.exec(String(r0.periode||""));if(!m)return"";pre=m[1]}else return"";
