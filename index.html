@@ -186,7 +186,8 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 .ml-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.ml-chip{font:600 12.5px var(--font);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.ml-chip.on{background:var(--nav);color:#fff;border-color:var(--nav)}.ml-chip i{font-style:normal;color:#d92020;font-weight:700}
 .ml-card{background:var(--card);border-radius:16px;padding:12px 13px;margin-bottom:10px;border:1px solid var(--line);border-left:5px solid var(--mc);cursor:pointer}.ml-card.done{opacity:.6}
 .ml-r1{display:flex;justify-content:space-between;align-items:center;gap:8px}.ml-ty{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;color:var(--mc);background:color-mix(in srgb,var(--mc) 12%,transparent)}
-.ml-d{font-size:11.5px;color:var(--ink2)}.ml-nm{font-size:15px;font-weight:700;margin:7px 0 2px}.ml-nm span{color:var(--ink2);font-weight:600;font-size:13px}.ml-rs{font-size:13px;line-height:1.45}
+.ml-d{font-size:11.5px;color:var(--ink2)}.ml-nm{font-size:15px;font-weight:700;margin:7px 0 2px}.ml-nm span{color:var(--ink2);font-weight:600;font-size:13px}.ml-cmd{display:inline-block;font-size:13px;background:#f4efe7;border-radius:8px;padding:4px 9px;margin:2px 0 6px}.ml-cmd b{font-size:14px}.ml-cmd span{color:var(--ink2)}
+.ml-rs{font-size:13px;line-height:1.45}
 .ml-al{margin-top:8px;font-size:12.5px;border-radius:10px;padding:8px 10px;line-height:1.4}.ml-al.red{background:rgba(217,32,32,.08);color:#a3141a}.ml-al.green{background:rgba(31,122,69,.09);color:#1f6b3e}.ml-al.or{background:rgba(214,152,36,.13);color:#8a5a00}
 .ml-ph{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}.ml-ph img{width:58px;height:58px;border-radius:9px;object-fit:cover;background:#e9e3d9}.ml-ph.big img{width:104px;height:104px}
 .ml-att{display:inline-flex;align-items:center;gap:5px;font:600 12px var(--font);background:#f4efe7;color:var(--ink);border:0;border-radius:8px;padding:6px 9px;margin:8px 6px 0 0;text-decoration:none;cursor:pointer}
@@ -2180,7 +2181,7 @@ function mlAtt(m){return (m.pieces||[]).filter(x=>x&&x.url).map(x=>/^\/_blob\//.
 function mlBtns(m,det){const sh=safeUrl(m.commandeUrl),gm=safeUrl(m.threadUrl),su=safeUrl(m.expedition&&m.expedition.suiviUrl);
  return `<div class="ml-bt">${sh?`<a class="k" href="${esc(sh)}" target="_blank" rel="noopener">Commande Shopify ↗</a>`:""}${gm?`<a href="${esc(gm)}" target="_blank" rel="noopener">Ouvrir le mail ↗</a>`:""}${det?"":`<button class="t" data-mltr="${esc(m.__id)}">${m.traite?"↩︎ À traiter":IC.ok+" Traité"}</button>`}</div>${det?`<div class="ml-bt">${su?`<a href="${esc(su)}" target="_blank" rel="noopener">Suivi du colis ↗</a>`:""}<button class="t" data-mltr="${esc(m.__id)}">${m.traite?"↩︎ Remettre à traiter":IC.ok+" Marquer traité"}</button></div>`:""}`}
 function mlCard(m){const t=mlT(m);return `<div class="ml-card${m.traite?" done":""}" style="--mc:${t[1]}" data-mlo="${esc(m.__id)}"><div class="ml-r1"><span class="ml-ty">${esc(t[0])}</span><span class="ml-d">${esc(mlWhen(m.recu))}</span></div>
- <div class="ml-nm">${esc(m.client||"Client")}${m.commande?` <span>· ${esc(m.commande)}</span>`:""}</div>${m.resume?`<div class="ml-rs">${esc(m.resume)}</div>`:""}
+ <div class="ml-nm">${esc(m.client||"Client")}</div><div class="ml-cmd">${m.commande?`Commande <b>${esc(m.commande)}</b>`:`<span>Commande introuvable</span>`}</div>${m.resume?`<div class="ml-rs">${esc(m.resume)}</div>`:""}
  ${mlPh(m)}${mlAtt(m)}${mlAl(m)}${mlBtns(m)}</div>`}
 function renderMails(){const el=$("#ml-list");const L=S.mails||[];const todo=L.filter(m=>!m.traite);
  const b=$("#bdg-mails");if(b){b.textContent=todo.length;b.hidden=!todo.length}
@@ -2193,7 +2194,7 @@ function renderMails(){const el=$("#ml-list");const L=S.mails||[];const todo=L.f
 function mlOpen(id){const m=(S.mails||[]).find(x=>x.__id===id);const md=$("#ml-modal");if(!m){md.hidden=true;ML_OPEN=null;return}ML_OPEN=id;const t=mlT(m),e=m.expedition||{};
  const tl=(m.historique||[]).map(x=>`<div><i class="${x.ok===false?"g":""}"></i><span>${esc(x.texte||"")}</span></div>`).join("");
  $("#ml-sheet").innerHTML=`<div class="pt-sh"><span class="ml-ty" style="--mc:${t[1]}">${esc(t[0])}</span><button class="pdel" data-mlx="1" title="Fermer">✕</button></div>
- <div class="ml-nm" style="font-size:18px">${esc(m.client||"Client")}${m.commande?` <span>· ${esc(m.commande)}${m.detailCommande?" · "+esc(m.detailCommande):""}</span>`:""}</div><div class="ml-d" style="margin-bottom:4px">${esc(mlWhen(m.recu))}${m.email?" · "+esc(m.email):""}</div>
+ <div class="ml-nm" style="font-size:18px">${esc(m.client||"Client")}</div><div class="ml-cmd">${m.commande?`Commande <b>${esc(m.commande)}</b>${m.detailCommande?` · ${esc(m.detailCommande)}`:""}`:`<span>Commande introuvable</span>`}</div><div class="ml-d" style="margin-bottom:4px">${esc(mlWhen(m.recu))}${m.email?" · "+esc(m.email):""}</div>
  ${mlAl(m)}
  ${m.citation||m.resume?`<div class="ml-sec">CE QUE ${m.genre==="m"?"IL":"ELLE"} DIT</div><div class="ml-q">${esc(m.citation||m.resume)}</div>`:""}
  ${(m.photos||[]).length||(m.pieces||[]).length?`<div class="ml-sec">PHOTOS ET PIÈCES JOINTES</div>${mlPh(m,true)}${mlAtt(m)}`:""}
