@@ -96,7 +96,7 @@ function bandeau(){
   d.innerHTML=`<div>${txt}</div><div style="display:flex;gap:8px;margin-top:10px">${btn?'<button id="qgn-ok" style="flex:1;background:#fff;color:#1b1714;border:0;border-radius:10px;padding:10px;font-weight:700;font-size:14px">Activer</button>':""}<button id="qgn-no" style="background:none;color:#ccc;border:1px solid #555;border-radius:10px;padding:10px 12px;font-size:14px">Plus tard</button></div>`;
   document.body.appendChild(d);
   d.querySelector("#qgn-no").onclick=()=>{localStorage.setItem("qgNotifPlusTard",Date.now()+3*864e5);d.remove()};
-  const o=d.querySelector("#qgn-ok");if(o)o.onclick=async()=>{o.textContent="…";try{await abonner();d.innerHTML="✅ Notifications activées sur ce téléphone.";setTimeout(()=>d.remove(),2500)}catch(e){d.querySelector("div").innerHTML=e.message==="refus"?"Tu as refusé : autorise les notifications dans les réglages du téléphone.":"Oups : "+(e.message||e);o.remove()}};
+  const o=d.querySelector("#qgn-ok");if(o)o.onclick=async()=>{o.textContent="…";try{await abonner();d.innerHTML="✓ Notifications activées sur ce téléphone.";setTimeout(()=>d.remove(),2500)}catch(e){d.querySelector("div").innerHTML=e.message==="refus"?"Tu as refusé : autorise les notifications dans les réglages du téléphone.":"Oups : "+(e.message||e);o.remove()}};
 }
 window.qgNotifs=abonner;
 ready.then(()=>setTimeout(async()=>{
@@ -141,7 +141,7 @@ function ouvrir(){
   document.body.appendChild(ov);
   const fermer=()=>ov.remove();
   ov.onclick=ev=>{if(ev.target===ov)fermer()};ov.querySelector("#nt-x").onclick=fermer;
-  const on=ov.querySelector("#nt-on");if(on)on.onclick=async()=>{on.textContent="…";try{await window.qgNotifs();on.parentNode.textContent="✅ Notifications activées sur ce téléphone.";const b=document.getElementById("qg-notif");if(b)b.remove()}catch(err){on.parentNode.textContent=err.message==="refus"?"Tu as refusé : autorise les notifications dans les réglages du téléphone.":"Oups : "+(err.message||err)}};
+  const on=ov.querySelector("#nt-on");if(on)on.onclick=async()=>{on.textContent="…";try{await window.qgNotifs();on.parentNode.textContent="✓ Notifications activées sur ce téléphone.";const b=document.getElementById("qg-notif");if(b)b.remove()}catch(err){on.parentNode.textContent=err.message==="refus"?"Tu as refusé : autorise les notifications dans les réglages du téléphone.":"Oups : "+(err.message||err)}};
   if(liste.length)localStorage.setItem("qgNotifVu",liste[0].id);badge();
 }
 document.addEventListener("click",ev=>{if(ev.target.closest&&ev.target.closest("#nt-open")){ev.preventDefault();ouvrir()}});

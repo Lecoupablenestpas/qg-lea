@@ -186,7 +186,7 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 <style>#qg-login{position:fixed;inset:0;z-index:999;background:#1b1714;display:flex;align-items:center;justify-content:center;padding:24px}#qg-login .ql-card{width:100%;max-width:340px;color:#fff;text-align:center;font-family:Inter,system-ui,sans-serif}#qg-login .ql-logo{font:800 34px Anton,Impact,sans-serif;letter-spacing:2px;margin-bottom:6px}#qg-login p{color:#cfc6bc;font-size:14px;margin:0 0 18px}#qg-login input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:13px 14px;border-radius:12px;border:1px solid #4a423b;background:#2a2420;color:#fff;font-size:16px}#qg-login button{width:100%;padding:13px;border:0;border-radius:12px;background:#c0392b;color:#fff;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;margin-top:4px}#ql-m{min-height:20px;margin-top:10px;font-size:13px;color:#f3b0a8}</style>
 <script>/* Heure de Paris partout */(function(){const Z="Europe/Paris";["toLocaleString","toLocaleDateString","toLocaleTimeString"].forEach(k=>{const o=Date.prototype[k];Date.prototype[k]=function(l,opt){return o.call(this,l||"fr-FR",Object.assign({timeZone:Z},opt||{}))}})})()</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="shim.js?v=20261206c"></script>
+<script src="shim.js?v=20261206d"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
 </head>
@@ -746,7 +746,7 @@ table.months tr:last-child td{border-bottom:none}
 </section>
 
 <section class="view" id="v-partenariats">
-  <div class="pt-head"><div><h2 class="sect-title" style="margin:0">Partenariats</h2><div class="note">Chaque collab avance étape par étape.</div></div><div class="pt-hb"><button class="pt-new" id="pt-new">+ Nouveau partenaire</button><button class="pt-kit" id="pt-kit" hidden>📥 Kit média</button></div></div>
+  <div class="pt-head"><div><h2 class="sect-title" style="margin:0">Partenariats</h2><div class="note">Chaque collab avance étape par étape.</div></div><div class="pt-hb"><button class="pt-new" id="pt-new">+ Nouveau partenaire</button><button class="pt-kit" id="pt-kit" hidden>⬇ Kit média</button></div></div>
   <div class="pt-kpis" id="pt-kpis"></div>
   <div class="pt-seg" id="pt-seg"></div><div class="pt-tools"><select id="pt-fbook"><option value="">Tous les livres envoyés</option></select><input id="pt-q" placeholder="🔍 Nom, @, n° de suivi…"></div>
   <div id="pt-list"></div>
@@ -847,7 +847,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>{u=String(u||"");return(u.startsWith("/_blob/")||u.startsWith("https://"))?u:""};
 const eur=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n||0);
-const KINDS={story:{l:"Story",e:"📱"},carousel:{l:"Carrousel",e:"🖼"},post:{l:"Post",e:"🖼"},pin:{l:"Épingle",e:"📌"},reel:{l:"Réel",e:"🎬"},ad:{l:"Ad",e:"📣"},email:{l:"E-mail",e:"✉️"}};
+const KINDS={story:{l:"Story",e:"📱"},carousel:{l:"Post",e:"🖼"},post:{l:"Post",e:"🖼"},pin:{l:"Épingle",e:"📌"},reel:{l:"Réel",e:"🎬"},ad:{l:"Ad",e:"📣"},email:{l:"E-mail",e:"✉️"},script:{l:"Voix off",e:"🎙"}};
 const SLABEL={a_valider:["À valider","av"],valide:["Validé","va"],refuse:["Refusé","re"],a_corriger:["À corriger","co"],programme:["Programmé","pr"],publie:["Publié","pu"]};
 const PSTATUTS=["Contacté","En discussion","En cours","Terminé"];
 let toastTimer;function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",3200)}
@@ -981,8 +981,8 @@ function emailCard(p){const [lb]=SLABEL[p.statut]||[p.statut];
  const when=p.scheduledFor?` · 📅 ${fmtDay(p.scheduledFor.slice(0,10))}${fmtHr(p.scheduledFor)?" · "+fmtHr(p.scheduledFor):""}`:"";
  let acts="";
  if(p.statut==="a_valider"||p.statut==="a_corriger")acts=`<button class="btn ok" data-act="valide">✓ Valider</button><button class="btn" data-act="a_corriger">✏️ Corriger</button><button class="btn" data-act="refuse" style="color:var(--crit)">✕ Refuser</button>`;
- else if(p.statut==="valide")acts=`<button class="btn" data-act="sched">📅 Programmer</button><button class="btn" data-act="pub">✔ Marquer envoyé</button>`;
- else if(p.statut==="programme")acts=`<button class="btn" data-act="pub">✔ Marquer envoyé</button><button class="btn ghost" data-act="sched">📅 Reprogrammer</button>`;
+ else if(p.statut==="valide")acts=`<button class="btn" data-act="sched">📅 Programmer</button><button class="btn" data-act="pub">✓ Marquer envoyé</button>`;
+ else if(p.statut==="programme")acts=`<button class="btn" data-act="pub">✓ Marquer envoyé</button><button class="btn ghost" data-act="sched">📅 Reprogrammer</button>`;
  const hasHtml=p.html||p.htmlUrl;const cl=String(p.corps||"").split("\n");const pre=(cl.find(l=>/^Texte d'aperçu\s*:/i.test(l))||"").replace(/^Texte d'aperçu\s*:\s*/i,"");const tips=cl.filter(l=>l.trim()&&!/^(Objet|Texte d'aperçu)\s*:/i.test(l)).join(" ");
  return `<div class="ccard pc" style="--sc:${calCol(p.kind)}" data-id="${esc(p.__id)}">
   <div class="pmeta">${esc(lb)}${esc(when)}</div>
@@ -1005,8 +1005,8 @@ function card(p){const k=KINDS[p.kind]||{l:p.kind,e:"✨"};const [lb,cl]=SLABEL[
  const when=p.scheduledFor?`📅 ${fmtDay(p.scheduledFor.slice(0,10))}${fmtHr(p.scheduledFor)?" · "+fmtHr(p.scheduledFor):""}`:"";
  let acts="";
  if(p.statut==="a_valider"||p.statut==="a_corriger")acts=`<button class="btn ok" data-act="valide">✓ Valider</button><button class="btn" data-act="a_corriger">✏️ Corriger</button><button class="btn" data-act="refuse" style="color:var(--crit)">✕ Refuser</button>`;
- else if(p.statut==="valide")acts=`<button class="btn" data-act="sched">📅 Programmer</button><button class="btn" data-act="pub">✔ Marquer publié</button>`;
- else if(p.statut==="programme")acts=`<button class="btn" data-act="pub">✔ Marquer publié</button><button class="btn ghost" data-act="sched">📅 Reprogrammer</button>`;
+ else if(p.statut==="valide")acts=`<button class="btn" data-act="sched">📅 Programmer</button><button class="btn" data-act="pub">✓ Marquer publié</button>`;
+ else if(p.statut==="programme")acts=`<button class="btn" data-act="pub">✓ Marquer publié</button><button class="btn ghost" data-act="sched">📅 Reprogrammer</button>`;
  return `<div class="ccard" style="--sc:${calCol(p.kind)}" data-id="${esc(p.__id)}">
   ${p.slides&&p.slides.length?"":`<div class="cvis">${k.e}<small>${esc(k.l)}</small></div>`}
   <div class="cbody">
@@ -1036,7 +1036,7 @@ function bindCards(root){root.querySelectorAll(".ccard").forEach(el=>{const id=e
   if(act==="sched"){sc.style.display=sc.style.display==="flex"?"none":"flex";return}
   if(act==="schedok"){const dv=sc.querySelector("input").value;const v=dv?dv+"T"+hmVal(sc,"sct"):"";if(!v){toast("Choisis une date et une heure.");return}
    await write("proposals/"+id,{scheduledFor:v,statut:"programme"});toast("Programmé 📅");return}
-  if(act==="pub"){await write("proposals/"+id,{statut:"publie",pubLe:new Date().toISOString()});toast("Marqué publié ✔");return}})})}
+  if(act==="pub"){await write("proposals/"+id,{statut:"publie",pubLe:new Date().toISOString()});toast("Marqué publié ✓");return}})})}
 
 /* ---------- rendus ---------- */
 function renderHello(){const d=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});$("#hello-d").textContent=d.charAt(0).toUpperCase()+d.slice(1);
@@ -1139,14 +1139,14 @@ function todayStk(p){const L=Array.isArray(p.stickers)?p.stickers.filter(k=>k&&(
  return `<div class="flab">À ajouter</div>${L.map(k=>{const v=k.url||k.texte||"";return `<div class="td-stk"><b>${ic[k.type]||"✨"} ${esc(k.type||"Sticker")}${k.story?` <small>· story ${esc(String(k.story))}</small>`:""}</b><div>${esc(k.url||k.texte||"")}${k.options&&k.options.length?` <span class="stk-o">${k.options.map(o=>`<i>${esc(o)}</i>`).join("")}</span>`:""}</div>${v?`<button class="cp" data-cpx="${esc(v)}" title="Copier" aria-label="Copier">${CPI}</button>`:""}</div>`}).join("")}`}
 function cardToday(p){const tf=p.legende?"legende":(p.kind==="script"&&p.corps?"corps":"");
  const media=(p.html||p.htmlUrl)?`<div class="flab"><button class="cp cpl" data-cp="html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> Copier le code HTML</button></div>`:(p.slides&&p.slides.length?todayStrip(p):mediaBlock(p));
- const kl={story:"📱 Story",reel:"🎬 Réel",script:"🎙 Réel",carousel:"🖼 Post",post:"🖼 Post",email:"✉️ E-mail",pin:"📌 Épingle",ad:"📣 Pub"}[p.kind]||p.kind;
+ const kl={story:"📱 Story",reel:"🎬 Réel",script:"🎙 Voix off",carousel:"🖼 Post",post:"🖼 Post",email:"✉️ E-mail",pin:"📌 Épingle",ad:"📣 Pub"}[p.kind]||p.kind;
  return `<div class="ccard" style="--sc:${calCol(p.kind)}" data-id="${esc(p.__id)}"><div class="cbody"><span class="td-kind" style="background:${calCol(p.kind)}">${esc(kl)}</span>${media}
   <div class="flab" style="display:none">Titre <button class="cp" data-cp="titre" title="Copier" aria-label="Copier"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div>
   ${tf?`<div class="flab">Texte <button class="cp" data-cp="${tf}" title="Copier" aria-label="Copier"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div><div class="ftxt box">${esc(p[tf])}</div>`:""}${todayStk(p)}
  </div></div>`}
 function renderContentToday(){const el=$("#td-content");if(!el)return;const t=todayStr();
  const items=S.proposals.filter(p=>p.scheduledFor&&p.scheduledFor.slice(0,10)===t&&p.statut!=="refuse").sort((a,b)=>a.scheduledFor<b.scheduledFor?-1:1);
- if(items.length){const nf=items.flatMap(calMedia).length;el.innerHTML=(nf?`<button class="td-dl" id="td-dl">⬇︎ Tout télécharger (${nf} fichier${nf>1?"s":""})</button>`:"")+items.map(cardToday).join("");bindCards(el);return}
+ if(items.length){const nf=items.flatMap(calMedia).length;el.innerHTML=(nf?`<button class="td-dl" id="td-dl">⬇ Tout télécharger (${nf} fichier${nf>1?"s":""})</button>`:"")+items.map(cardToday).join("");bindCards(el);return}
  const now=new Date().toISOString().slice(0,16);
  const next=S.proposals.filter(p=>p.scheduledFor&&p.scheduledFor>now&&p.statut!=="refuse"&&p.statut!=="publie").sort((a,b)=>a.scheduledFor<b.scheduledFor?-1:1)[0];
  el.innerHTML=`<div class="empty">Rien à publier aujourd'hui.${next?`<br><span style="color:var(--ink)">Prochain : <b>${esc(fmtDay(next.scheduledFor.slice(0,10)))}${fmtHr(next.scheduledFor)?" · "+esc(fmtHr(next.scheduledFor)):""}</b> — ${esc(next.titre||"")}</span>`:""}</div>`}
@@ -1237,11 +1237,11 @@ function pjCard(p){const k=KINDS[p.kind]||{l:p.kind,e:"✨"};const M=calMedia(p)
   return `<div class="pj" style="--sc:${calCol(p.kind)}">${sg?`<div class="cal-sg">💡 Mieux le <b>${esc(fmtDay(sg))}</b>${p.suggestionDate.raison?` : ${esc(p.suggestionDate.raison)}`:""}<div><button data-sgok="${esc(p.__id)}">Déplacer</button><button data-sgno="${esc(p.__id)}">Non merci</button></div></div>`:""}
   <div class="pj-top"><span class="pj-k">${k.e} ${esc(k.l)} · ${esc(fmtHr(p.scheduledFor)||"—")}</span><span class="chip ${st[1]}">${esc(st[0])}</span></div>
   <div class="pj-t">${esc(p.titre||k.l)}</div>
-  ${M.length?`<div class="pj-media">${M.map((m,i)=>`<div class="pj-m">${m.v?`<video src="${esc(m.u)}"${m.poster?` poster="${esc(m.poster)}"`:""} muted playsinline preload="metadata"></video>`:`<img src="${esc(m.u)}" alt="" loading="lazy">`}${M.length>1?`<em>${i+1}/${M.length}</em>`:""}<button class="pj-dl" data-dl="${esc(m.u)}" data-fn="${esc(m.fn)}" title="Télécharger" aria-label="Télécharger">${ic}<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg></button></div>`).join("")}</div>`:""}
+  ${M.length?`<div class="pj-media">${M.map((m,i)=>`<div class="pj-m">${m.v?`<video src="${esc(m.u)}"${m.poster?` poster="${esc(m.poster)}"`:""} muted playsinline preload="metadata"></video>`:`<img src="${esc(m.u)}" alt="" loading="lazy">`}${M.length>1?`<em>${i+1}/${M.length}</em>`:""}<button class="pj-dl" data-dl="${esc(m.u)}" data-fn="${esc(m.fn)}" title="Télécharger" aria-label="Télécharger">⬇</button></div>`).join("")}</div>`:""}
   ${cap?`<div class="pj-cap"><div>${esc(cap)}</div><button class="cpl" data-cpcap="${esc(p.__id)}">${ic}<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> Copier la légende</button></div>`:""}
   ${p.kind==="email"&&p.htmlUrl?`<button class="pj-wide" data-cphtml="${esc(p.__id)}">${ic}<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> Copier le code HTML</button>`:""}
   ${(typeof todayStk==="function"&&todayStk(p))||""}
-  ${p.statut!=="publie"?`<div class="pj-act"><button data-calpub="${esc(p.__id)}">${ic}<path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Publié</span></button><button data-calsw="${esc(p.__id)}"${CAL_SW===p.__id?' class="on"':""}>${ic}<path d="M7 7h12l-3.5-3.5M17 17H5l3.5 3.5"/></svg><span>Échanger</span></button><button class="del" data-caldel="${esc(p.__id)}">${ic}<path d="M4 7h16M9 7V4.5h6V7m-8.5 0 1 13h9l1-13"/></svg><span>Supprimer</span></button></div>`:""}
+  ${p.statut!=="publie"?`<div class="pj-act"><button data-calpub="${esc(p.__id)}">✓ <span>Publié</span></button><button data-calsw="${esc(p.__id)}"${CAL_SW===p.__id?' class="on"':""}>⇄ <span>Échanger</span></button><button class="del" data-caldel="${esc(p.__id)}" title="Supprimer" aria-label="Supprimer">🗑 <span>Supprimer</span></button></div>`:""}
   ${calSwBox(p)}${CAL_DQ===p.__id?`<div class="cal-dq">Supprimer ce contenu du planning ? Il partira à la corbeille et ses visuels seront effacés.<div><button data-caldqyes="${esc(p.__id)}">Oui, supprimer</button><button data-caldqno="1">Annuler</button></div></div>`:""}</div>`}
 let CAL_SW=null,CAL_DQ=null;
 function pjRefresh(){try{if(!$("#cal-modal").hidden&&CAL_D)window.calOpenReal(CAL_D)}catch(_){}try{renderContentToday()}catch(_){}try{renderReseaux()}catch(_){}}
@@ -1252,7 +1252,7 @@ function calSwBox(p){if(CAL_SW!==p.__id)return "";const t=todayStr();
 window.calOpenReal=ds=>calOpen(ds);function calOpen(ds){if(CAL_D!==ds){CAL_SW=null;CAL_DQ=null}CAL_D=ds;const L=(dayGroups(calItems())[ds]||[]).sort((a,b)=>a.scheduledFor<b.scheduledFor?-1:1);
  $("#cal-dt").textContent=fmtDay(ds);
  const all=L.flatMap(calMedia);
- $("#cal-dl-all").innerHTML=all.length>1?`<button id="cal-all">⬇︎ Tout télécharger (${all.length} fichiers)</button>`:"";
+ $("#cal-dl-all").innerHTML=all.length>1?`<button id="cal-all">⬇ Tout télécharger (${all.length} fichiers)</button>`:"";
  $("#cal-list").innerHTML=L.length?L.map(p=>{const k=KINDS[p.kind]||{l:p.kind,e:"✨"};const M=calMedia(p);const cap=calCaption(p);
   return pjCard(p)}).join("")
   :`<div class="empty" style="margin:16px">Aucun contenu de ce type prévu ce jour-là.</div>`;
@@ -1272,7 +1272,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  else if(b.dataset.caldel){CAL_DQ=b.dataset.caldel;CAL_SW=null;calOpen(CAL_D)}
  else if(b.dataset.caldqno){CAL_DQ=null;calOpen(CAL_D)}
  else if(b.dataset.caldqyes){const id=b.dataset.caldqyes;try{await write("proposals/"+id,{statut:"refuse",feedback:"Supprimé depuis le planning",remplacer:false,refuseLe:new Date().toISOString()});CAL_DQ=null;toast("Supprimé ✓");calOpen(CAL_D)}catch(_){toast("Suppression impossible.")}}
- else if(b.dataset.calpub){await write("proposals/"+b.dataset.calpub,{statut:"publie",pubLe:new Date().toISOString()});toast("Marqué publié ✔")}
+ else if(b.dataset.calpub){await write("proposals/"+b.dataset.calpub,{statut:"publie",pubLe:new Date().toISOString()});toast("Marqué publié ✓")}
  else if(b.id==="cal-all"){const D=await claude.use("downloads");if(!D){toast("Téléchargement indisponible ici.");return}const all=(dayGroups(calItems())[CAL_D]||[]).flatMap(calMedia);let n=0;
   for(const m of all){try{const r=await fetch(m.u);await D.save({filename:m.fn,data:await r.blob()});n++}catch(_){}}toast(n+" fichier"+(n>1?"s":"")+" téléchargé"+(n>1?"s":"")+" ✓")}});
 
@@ -1374,13 +1374,13 @@ function igBlock(g,M,full){const st=g==="story";const L=igAll(g).filter(x=>Strin
  const ret=(((IGS||{}).retenir||{})[M]||{})[g];
  if(L.length&&ret)body+=`<div class="igsec">À retenir</div>${ret.refais?`<div class="igrc g"><b>✅ Refais</b><p>${esc(ret.refais)}</p></div>`:""}${ret.evite?`<div class="igrc r"><b>❌ Évite</b><p>${esc(ret.evite)}</p></div>`:""}`;
  const rc=(((IGS||{}).recaps||{})[M]||{})[g];
- if(rc&&M!==curM()){const sx=(t,a,cl)=>a&&a.length?`<div class="igrc ${cl}"><b>${t}</b>${a.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`:"";body+=`<div class="igsec">🗓️ Récap du mois</div>${sx("✅ Ce qui a marché",rc.marche,"g")}${sx("❌ Ce qui a moins marché",rc.moins,"r")}${sx("👉 Le mois suivant",rc.afaire,"y")}`}
+ if(rc&&M!==curM()){const sx=(t,a,cl)=>a&&a.length?`<div class="igrc ${cl}"><b>${t}</b>${a.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`:"";body+=`<div class="igsec">📅 Récap du mois</div>${sx("✅ Ce qui a marché",rc.marche,"g")}${sx("❌ Ce qui a moins marché",rc.moins,"r")}${sx("👉 Le mois suivant",rc.afaire,"y")}`}
  return{n:L.length,row,body}}
 function igBindTabs(el,rer){el.querySelectorAll("[data-igt]").forEach(b=>b.onclick=e=>{e.preventDefault();const[k,i]=b.dataset.igt.split("|");IGT[k]=+i;rer()})}
 function renderIgStats(){const el=$("#rs-stats");if(!el)return;const g=SUB.reseaux;
  if(!["reel","carousel","story"].includes(g)){el.innerHTML="";return}
  const M=curM();let B=igBlock(g,M,true);const F=igFol(M);const row=[...B.row];if(F)row.unshift(["fol","+"+igFmt(F.gain)]);
- if(!B.n){const prev=[...new Set(igAll(g).map(x=>String(x.date||"").slice(0,7)))].filter(m=>m<M).sort().pop();if(prev){const P=igBlock(g,prev,true);B={...B,body:`<div class="igtip" style="margin:8px 0 2px">Pas encore de ${g==="story"?"story":g==="reel"?"réel":"post"} en ${moisNom(M)} : voici ${moisNom(prev)} en attendant.</div>`+P.body.replace(/<div class="igsec">🗓️ Récap[\s\S]*$/,"")}}}
+ if(!B.n){const prev=[...new Set(igAll(g).map(x=>String(x.date||"").slice(0,7)))].filter(m=>m<M).sort().pop();if(prev){const P=igBlock(g,prev,true);B={...B,body:`<div class="igtip" style="margin:8px 0 2px">Pas encore de ${g==="story"?"story":g==="reel"?"réel":"post"} en ${moisNom(M)} : voici ${moisNom(prev)} en attendant.</div>`+P.body.replace(/<div class="igsec">📅 Récap[\s\S]*$/,"")}}}
  let body="";if(IGS_ST){body=B.body+(F?`<div class="igfol">👤+ <b>+${F.gain.toLocaleString("fr-FR")}</b> abonnés en ${moisNom(M)}${(IGS.followers||{}).total?` · ${Number(IGS.followers.total).toLocaleString("fr-FR")} au total`:""}</div>`:"");
   body+=`<div class="igtip" style="margin-top:8px;font-size:11px">Le bilan complet du mois arrive le 1er du mois prochain dans 📁 Archives.</div>`;body=`<div class="igs-in">${body}</div>`}
  el.innerHTML=`<div class="igs"><button class="igs-tg" id="igs-tg"><b>📊 Statistiques</b><small>${moisNom(M)}</small><em>${IGS_ST?"▴":"▾"}</em></button>${igRow(row)}${body}</div>`;
@@ -1390,7 +1390,7 @@ function renderIgArchives(){const cur=curM();const recs=(IGS||{}).recaps||{};
  const ms=[...new Set([...["reel","carousel","story"].flatMap(g=>igAll(g).map(x=>String(x.date||"").slice(0,7))),...Object.keys(recs)].filter(m=>/^\d{4}-\d{2}$/.test(m)&&m<cur))].sort().reverse();
  const T=m=>{const n=moisNom(m);return n.charAt(0).toUpperCase()+n.slice(1)};
  if(IGA_M){const M=IGA_M;const F=igFol(M);const note=(recs[M]||{}).note;
-  const parts=[["reel","🎬 Réels"],["carousel","🖼️ Posts"],["story","📱 Stories"]].map(([g,t])=>{const B=igBlock(g,M,false);if(!B.n&&!(recs[M]||{})[g])return"";return`<div class="igs"><div class="iga-t">${t}</div><div class="igs-in">${B.body}</div></div>`}).join("");
+  const parts=[["reel","🎬 Réels"],["carousel","🖼 Posts"],["story","📱 Stories"]].map(([g,t])=>{const B=igBlock(g,M,false);if(!B.n&&!(recs[M]||{})[g])return"";return`<div class="igs"><div class="iga-t">${t}</div><div class="igs-in">${B.body}</div></div>`}).join("");
   return`<button class="btn sm ghost" id="iga-back">← Archives</button><h3 style="font-family:var(--font-d);font-weight:400;font-size:24px;margin:10px 0 12px">📁 ${esc(T(M))}</h3>${F?`<div class="igfol" style="margin:0 0 12px">👤+ <b>+${F.gain.toLocaleString("fr-FR")}</b> abonnés gagnés</div>`:""}${parts||`<div class="empty">Rien pour ce mois.</div>`}${note?`<div class="igtip" style="font-size:11px">${esc(note)}</div>`:""}`}
  if(!ms.length)return`<div class="empty">Aucun mois terminé pour l'instant. Le premier bilan arrive le 1er du mois prochain.</div>`;
  return`<div class="folders">${ms.map(m=>{const n=["reel","carousel","story"].map(g=>igAll(g).filter(x=>String(x.date||"").slice(0,7)===m).length);const F=igFol(m);
@@ -1564,7 +1564,7 @@ function renderClub(){const el=$("#club-body");if(!el)return;const bs=S.bilans||
  el.innerHTML=h;loadCfFrames(el)}
 
 function relanceHTML(){const c=S.clubFins;if(!c||!c.mois)return"";const att=(c.fins||[]).filter(p=>!p.repris&&p.email);
- return `<div class="fsec clubbox"><div class="fh"><b>🔎 CLUB · RELANCE DES FINS D'ABONNEMENT</b><em>✦</em></div><div style="padding:10px 0 2px"><div class="cf-f" style="padding:0 14px 6px">${c.nFins!=null?c.nFins:(c.fins||[]).length} formules se terminent ${esc(c.moisLabel||"")} · ${(c.fins||[]).filter(p=>p.repris).length} ont déjà repris.</div>
+ return `<div class="fsec clubbox"><div class="fh"><b>🔍 CLUB · RELANCE DES FINS D'ABONNEMENT</b><em>✦</em></div><div style="padding:10px 0 2px"><div class="cf-f" style="padding:0 14px 6px">${c.nFins!=null?c.nFins:(c.fins||[]).length} formules se terminent ${esc(c.moisLabel||"")} · ${(c.fins||[]).filter(p=>p.repris).length} ont déjà repris.</div>
  <div class="cf-relance"><div class="cf-rt">📨 Relance par newsletter (Brevo)</div>
   <div class="cf-btns"><button class="cf-cp cpl" data-cfcp="emails"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> Copier les ${att.length} adresses</button>${c.relance&&c.relance.htmlUrl?`<button class="cf-cp cpl" data-cfcp="html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> Copier le code HTML</button>`:""}</div>
   ${c.relance?`<div class="mfield" style="margin-top:8px"><div class="mlab">Objet <button class="cp" data-cfcp="objet" title="Copier"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div><div class="mval">${esc(c.relance.objet||"")}</div></div>
@@ -1576,7 +1576,7 @@ function clubBoxHTML(r0){const T=[].concat(...(r0.sections||[]).map(x=>x.tiles||
  const card=(t)=>{const up=t.dir==="up",down=t.dir==="down";const m=/(\d+)\s*\u00b7\s*(\d+)\s*\u00b7\s*(\d+)/.exec(t.note||"");
   return `<div class="gcell"><div class="cl-h"><div class="gl">${esc(t.label||"")}</div>${t.delta?`<span class="dpill ${up?"up":down?"down":""}">${up?"\u25b2":down?"\u25bc":""} ${esc(t.delta)}</span>`:""}</div><div class="cl-r"><span class="gv num">${esc(t.value||"")}</span>${m?`<span class="cl-m"><i><b>${m[1]}</b>3 mois</i><i><b>${m[2]}</b>6 mois</i><i><b>${m[3]}</b>1 an</i></span>`:""}</div>${t.prev?`<div class="gp">${esc(t.prev)}</div>`:""}</div>`};
  const c=T.map(card).map(x=>x.replace('<div class="gcell">','<div class="gcell" style="grid-column:1/-1">'));
- return `<div class="fsec clubbox"><div class="fh"><b>🔎 LE CLUB DES ENQUÊTEURS</b><em>✦</em></div>${c.length?`<div class="fgrid">${c.join("")}</div>`:""}${fins}</div>`}
+ return `<div class="fsec clubbox"><div class="fh"><b>🔍 LE CLUB DES ENQUÊTEURS</b><em>✦</em></div>${c.length?`<div class="fgrid">${c.join("")}</div>`:""}${fins}</div>`}
 function buildReport(r0){
  const AP=applyPub(r0);const r=addMarge(AP.r);
  let out=`<div class="rep-h"><div class="rt">${esc(r.titre)}</div><div class="rc">${esc(r.compare||"")}</div></div>`;
@@ -1655,7 +1655,7 @@ function renderArchive(){const el=$("#bl-report");if(!el)return;const bs=[...S.b
   el.innerHTML=latest?buildReport(latest):`<div class="empty" style="margin:10px 0">Le premier bilan du jour arrive cette nuit vers 00 h 10.</div>`;bindArch(el);return}
  const byM={};bs.forEach(b=>{const k=(b.periode||"").slice(0,7);if(k.length===7)(byM[k]=byM[k]||[]).push(b)});
  const keys=Object.keys(byM).sort().reverse();const cur=todayStr().slice(0,7);
- el.innerHTML=`<div class="folder annee" data-year="1" style="margin-top:14px"><div class="fname">🗓 Année ${esc(todayStr().slice(0,4))}</div><div class="fcount">L'argent complet — TTC, HT et net, mois par mois</div></div>`
+ el.innerHTML=`<div class="folder annee" data-year="1" style="margin-top:14px"><div class="fname">📅 Année ${esc(todayStr().slice(0,4))}</div><div class="fcount">L'argent complet — TTC, HT et net, mois par mois</div></div>`
  +(keys.length?`<div class="folders">${keys.map(k=>{const n=byM[k].length;const isCur=k===cur;
   return `<div class="folder${isCur?" cur":""}" data-month="${esc(k)}"><div class="fname">${esc(moisLabel(k))}</div><div class="fcount">${n} bilan${n>1?"s":""}${isCur?' · <span style="color:var(--ok);font-weight:700">en cours</span>':""}</div></div>`}).join("")}</div>`
  :`<div class="empty" style="margin-top:12px">Les dossiers se remplissent au prochain passage de Claude.</div>`);
@@ -1694,7 +1694,7 @@ function yearHTML(){const bs=S.bilans;const year=todayStr().slice(0,4);
  const keys=Object.keys(rows).sort();
  let tT=0,tH=0,tN=0,tP=0,hasH=false,hasP=false;
  keys.forEach(k=>{const r=rows[k];if(r.ttcN)tT+=r.ttcN;if(r.htN){tH+=r.htN;hasH=true}if(r.netN)tN+=r.netN;if(r.pocheN){tP+=r.pocheN;hasP=true}});
- return `<h3 style="font-family:var(--font-d);font-weight:400;font-size:24px;margin:10px 0 12px">🗓 Année ${esc(year)}</h3>
+ return `<h3 style="font-family:var(--font-d);font-weight:400;font-size:24px;margin:10px 0 12px">📅 Année ${esc(year)}</h3>
  <div class="fgroup"><div class="fgh">L'ARGENT · MOIS PAR MOIS</div><div class="mwrap" style="padding:4px 14px 10px"><table class="months yr"><thead><tr><th>Mois</th><th>TTC</th><th>HT</th><th>Net av. IS</th><th style="color:var(--ok)">Poche</th></tr></thead><tbody>`
  +keys.map(k=>{const r=rows[k];const ab=MOIS_AB[(r.nom||"").toLowerCase()]||r.nom;return `<tr${r.cur?' style="color:var(--ok);font-weight:600"':''}><td>${esc(ab)}${r.cur?" 🟢":""}</td><td class="num">${esc(r.ttc)}</td><td class="num">${esc(r.ht)}</td><td class="num">${esc(r.net)}</td><td class="num" style="color:var(--ok);font-weight:600">${esc(r.poche)}</td></tr>`}).join("")
  +`<tr style="font-weight:700;border-top:2px solid var(--ink)"><td style="font-family:var(--font-d);letter-spacing:1px;font-weight:400">TOTAL</td><td class="num">${eur(tT)}</td><td class="num">${hasH?eur(tH)+"*":"\u2014"}</td><td class="num">${eur(tN)}</td><td class="num" style="color:var(--ok)">${hasP?eur(tP):"\u2014"}</td></tr>`
@@ -1914,7 +1914,7 @@ function renderUgc(){const g=$("#ug-grid");if(!g)return;const L=S.ugc||[];
  if(UG_CUR&&!$("#ug-modal").hidden)ugList()}
 function ugList(){const L=(S.ugc||[]).filter(v=>v.livre===UG_CUR).sort((a,b)=>(b.le||"")<(a.le||"")?-1:1);
  $("#ug-list").innerHTML=L.length?L.map(v=>{const src=v.assetId?"/_blob/"+v.assetId:"";const lk=!src&&/^https:\/\//.test(v.lien||"")?v.lien:"";
-  return `<div class="ug-v">${src?`<video src="${esc(src)}" controls playsinline preload="metadata"></video>`:lk?`<a class="ug-lnk" href="${esc(lk)}" target="_blank" rel="noopener">🔗</a>`:""}<div class="ug-m"><span>${esc(v.qui||v.nom||"Vidéo")}</span>${src?`<button data-dl="${esc(src)}" data-fn="${esc(v.nom||"video.mp4")}" title="Télécharger">⬇︎</button>`:""}<button data-ugdel="${esc(v.__id)}" title="Supprimer">✕</button></div></div>`}).join("")
+  return `<div class="ug-v">${src?`<video src="${esc(src)}" controls playsinline preload="metadata"></video>`:lk?`<a class="ug-lnk" href="${esc(lk)}" target="_blank" rel="noopener">🔗</a>`:""}<div class="ug-m"><span>${esc(v.qui||v.nom||"Vidéo")}</span>${src?`<button data-dl="${esc(src)}" data-fn="${esc(v.nom||"video.mp4")}" title="Télécharger">⬇</button>`:""}<button data-ugdel="${esc(v.__id)}" title="Supprimer">✕</button></div></div>`}).join("")
   :`<div class="empty" style="grid-column:1/-1">Dossier vide — ajoute la première vidéo reçue 🎬</div>`;
  $("#ug-list").querySelectorAll("[data-ugdel]").forEach(b=>b.onclick=async()=>{if(!confirmDel(b))return;const v=(S.ugc||[]).find(x=>x.__id===b.dataset.ugdel);try{await db.doc("ugc/"+b.dataset.ugdel).delete();if(v&&v.assetId){try{const A=await claude.use("assets");A&&await A.delete(v.assetId)}catch(_){}}toast("Vidéo supprimée.")}catch(e){toast("Suppression impossible.")}})}
 function ugOpen(k){UG_CUR=k;const b=PT_PROD.find(x=>x.k===k);$("#ug-mt").textContent="🎬 "+b.n.replace(/ \(.*\)/,"");
@@ -1932,7 +1932,7 @@ $("#ug-addlink").onclick=async()=>{const u=$("#ug-link").value.trim();if(!/^http
  try{await addDoc("ugc",{livre:UG_CUR,lien:u,qui:$("#ug-who").value,le:new Date().toISOString()});$("#ug-link").value="";toast("Lien ajouté ✓")}catch(e){}};
 
 function ctOpen(){const L=(S.partners||[]).filter(p=>p.contratId).sort((a,b)=>(b.maj||"")<(a.maj||"")?-1:1);
- $("#ct-list").innerHTML=L.length?L.map(p=>`<div class="ct-row"><div><b>${esc(ptName(p))}</b><small>${esc(ctName(p))}${p.maj?" · "+esc(fmtDay(p.maj.slice(0,10))):""}</small></div><button data-dl="/_blob/${esc(p.contratId)}" data-fn="${esc(ctName(p))}">⬇︎ Ouvrir</button></div>`).join(""):`<div class="empty" style="margin:16px">Aucun contrat pour l'instant. Ajoute-le dans la fiche d'un partenaire, il arrive ici tout seul.</div>`;
+ $("#ct-list").innerHTML=L.length?L.map(p=>`<div class="ct-row"><div><b>${esc(ptName(p))}</b><small>${esc(ctName(p))}${p.maj?" · "+esc(fmtDay(p.maj.slice(0,10))):""}</small></div><button data-dl="/_blob/${esc(p.contratId)}" data-fn="${esc(ctName(p))}">⬇ Ouvrir</button></div>`).join(""):`<div class="empty" style="margin:16px">Aucun contrat pour l'instant. Ajoute-le dans la fiche d'un partenaire, il arrive ici tout seul.</div>`;
  $("#ct-modal").hidden=false;document.body.style.overflow="hidden"}
 $("#pt-kpis").addEventListener("click",e=>{if(e.target.closest("[data-ctopen]"))ctOpen()});
 $("#ct-x").onclick=()=>{$("#ct-modal").hidden=true;document.body.style.overflow=""};
@@ -1956,7 +1956,7 @@ function renderCartons(){const el=$("#ck-list");if(!el)return;const order=["1 et
   return `<div class="ri ckr" style="--c:${col}" data-ckopen="${esc(c.__id)}"><div class="ri-h"><span class="ckr-n">${c.photoId?`<img src="/_blob/${esc(c.photoId)}" alt="">`:`<button class="ckr-ph" data-ckopen2="${esc(c.__id)}" data-stop="1" title="Ajouter une photo">📷</button>`}<b>${esc(c.nom||"Carton")}</b></span><span class="ri-c">${chip}</span></div><div class="ri-b"><i style="width:${pct}%"></i></div>
   <small>Stock <strong>≈ ${left}</strong>${inc?` <span class="ck-inc">dont ${inc} à recevoir${c.arrivee?" le "+esc(new Date(c.arrivee+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"})):""}</span>`:""}${perDay>0?` · ~<strong>${perDay.toFixed(perDay<10?1:0).replace(".",",")} / jour</strong> · épuisé vers le <strong>${fd(Math.max(0,dleft))}</strong>`:""}</small>
   <small>Pour <strong>${esc((c.pour||"").toLowerCase())}</strong>${pc!=null?` · ${eur2(pc)} pièce`:""}${c.dim?" · "+esc(c.dim):""} · ${base} en main${c.compteLe?" le "+esc(new Date(c.compteLe+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"})):""}</small>
-  <div class="ckr-a"><button data-ckre="${esc(c.__id)}" data-stop="1">🔄 Recompter</button><button data-ckopen2="${esc(c.__id)}" data-stop="1">✏️ Modifier</button></div></div>`}).join("")+
+  <div class="ckr-a"><button data-ckre="${esc(c.__id)}" data-stop="1">↻ Recompter</button><button data-ckopen2="${esc(c.__id)}" data-stop="1">✏️ Modifier</button></div></div>`}).join("")+
   `<div class="note" style="font-size:11.5px">Le stock baisse tout seul avec les commandes de chaque bilan du jour : 1 ou 2 livres → « 1 et 2 livres », 3 livres et plus → « 3 livres et + », Intégrale → ${CK_GROUPS()["L'intégrale"]?"« L'intégrale »":"« 3 livres et + »"}. Recompte de temps en temps pour recaler.</div>`}
 function ckOpen(id,recount){CK_ED=id||null;CK_PH=null;setTimeout(()=>{if(recount){const q=$("#ck-qte");q.focus();q.select()}},50);const c=(S.cartons||[]).find(x=>x.__id===id)||{};
  $("#ck-mt").textContent=recount?"Recompter le stock":id?"Modifier le carton":"Nouveau carton";$("#ck-nom").value=c.nom||"";$("#ck-pour").value=c.pour||"1 et 2 livres";$("#ck-prix").value=c.prixTotal!=null?c.prixTotal:"";{const days=ckDays(),since=c.compteLe?days.filter(x=>x.d>c.compteLe):[];const left=Math.max(0,(+c.qte||0)-(c.pour==="Autre"?0:ckUse(c.pour,since)));$("#ck-qte").value=c.qte!=null?left:"";$("#ck-inc").value=c.aRecevoir||"";$("#ck-arr").value=c.arrivee||""}$("#ck-dim").value=c.dim||"";$("#ck-file").value="";
@@ -1980,9 +1980,9 @@ $("#ck-list").onclick=async e=>{const re=e.target.closest("[data-ckre]");if(re){
 const MEMO_DEF=`📸 PHOTOS ET VIDÉOS
 Dépose-les dans le [📁 Dossier photo](https://drive.google.com/drive/folders/1R_1KNmm81WLbm6wQR17ua5e9s4T10nIe) du Drive. La fournée du dimanche matin les utilise pour les stories de la semaine.
 
-🎙️ RÉELS
+🎙 RÉELS
 1. Choisis un script dans Réseaux sociaux › Réels › Scripts voix off.
-2. Enregistre la voix off et dépose-la dans le [🎙️ Dossier voix off](https://drive.google.com/drive/folders/1D-YHcm246yvb6d4KEPuUmwavEF5f3LiE) du Drive.
+2. Enregistre la voix off et dépose-la dans le [🎙 Dossier voix off](https://drive.google.com/drive/folders/1D-YHcm246yvb6d4KEPuUmwavEF5f3LiE) du Drive.
 3. Ton monteur (Claude Code sur ton Mac) monte le réel ; l'export arrive sur ton Mac dans Documents › Le Coupable n'est pas Marie › Montage Léa › Export.
 4. Dis-moi qu'il y a un nouveau réel : je l'ajoute aux propositions.`;
 let MEMO=null;
@@ -2278,7 +2278,7 @@ html,body{touch-action:manipulation}
 .pj-t{font-weight:700;font-size:13.5px;line-height:1.25;margin:3px 0 8px}
 .pj-media{display:flex;gap:6px;overflow-x:auto}.pj-m{position:relative;flex:none;width:64px}.pj-m img,.pj-m video{width:64px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:#000;display:block}
 .pj-m em{position:absolute;top:3px;left:3px;font:700 9px var(--font-b,inherit);font-style:normal;background:rgba(0,0,0,.55);color:#fff;border-radius:20px;padding:1px 5px}
-.pj-dl{position:absolute;right:3px;bottom:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#222;display:flex;align-items:center;justify-content:center;padding:0}.pj-dl svg{width:12px;height:12px}
+.pj-dl{position:absolute;right:3px;bottom:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#222;display:flex;align-items:center;justify-content:center;padding:0}.pj-dl{font-size:12px;line-height:1}
 .pj-cap{margin-top:8px;background:var(--tint);border-radius:10px;padding:7px 9px;font-size:12px;color:var(--ink2)}.pj-cap>div{white-space:pre-wrap;max-height:70px;overflow:auto}.pj-cap button,.pj-wide{margin-top:6px;display:inline-flex;align-items:center;gap:5px;border:0;background:var(--card,#fff);border-radius:8px;padding:5px 8px;font:700 11px var(--font-b,inherit);color:var(--ink)}
 .pj-act{display:flex;gap:6px;margin-top:8px}.pj-act button{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--tint);border-radius:9px;padding:5px 9px;font:700 11px var(--font-b,inherit);color:var(--ink)}.pj-act button svg{width:13px;height:13px}.pj-act button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.pj-act button.del{color:#c0392b;background:#fdf1ef;border-color:#f3d3ce;margin-left:auto}.pj-act button.del span{display:none}
 .pj .cal-sw img,.pj .cal-sw video,.pj .cal-sw i{width:30px;height:46px}.pj .cal-sw button{padding:4px;font-size:12px}
