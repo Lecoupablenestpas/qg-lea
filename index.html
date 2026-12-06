@@ -2187,7 +2187,7 @@ function mlCard(m){const t=mlT(m);return `<div class="ml-card${m.traite?" done":
  <div class="ml-nm">${esc(m.client||"Client")}</div><div class="ml-cmd">${m.commande?`Commande <b>${esc(m.commande)}</b>`:`<span>Commande introuvable</span>`}</div>${m.resume?`<div class="ml-rs">${esc(m.resume)}</div>`:""}
  ${mlPh(m)}${mlAtt(m)}${m.traite?mlDone(m):mlAl(m)}${mlBtns(m)}</div>`}
 function mlDone(m){return `<div class="ml-al green">${IC.ok} ${m.traitePar?esc(m.traitePar):"Marqué traité"}${m.traiteLe?` · ${esc(mlWhen(m.traiteLe))}`:""}</div>`}
-function renderMails(){const el=$("#ml-list");const L=S.mails||[];const todo=L.filter(m=>!m.traite);
+function renderMails(){const el=$("#ml-list");const lim=new Date(Date.now()-61*864e5).toISOString();const L=(S.mails||[]).filter(m=>!m.recu||String(m.recu)>=lim);const todo=L.filter(m=>!m.traite);
  const b=$("#bdg-mails");if(b){b.textContent=todo.length;b.hidden=!todo.length}
  if(!el)return;
  const cnt=k=>todo.filter(m=>(ML_T[m.type]?m.type:"autre")===k).length;
