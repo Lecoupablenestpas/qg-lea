@@ -968,7 +968,7 @@ ${p.kind==="story"?stickersBlock(p):""}${p.kind!=="story"?`  <details><summary>�
    ${!(p.kind==="reel"||(p.kind==="post"&&p.legende))&&n?`<div class="flab">Ce que montre chaque visuel</div><div class="ftxt box">${p.slides.map((s,i)=>(n>1?(i+1)+". ":"")+(s.texte||"")).map(esc).join("<br>")}</div>`:""}
   </details>`:""}
   <textarea placeholder="Pourquoi ? (trop long, pas le bon ton, parfait mais…) — c'est ce qui nourrit la charte"></textarea>
-  <div class="sched"><input type="datetime-local"><button class="btn sm pri" data-act="schedok">OK</button></div>
+  <div class="sched"><input type="date">${hmSel("18:00","sct")}<button class="btn sm pri" data-act="schedok">OK</button></div>
   <div class="cacts"><button class="btn ok" data-act="valide">✓ Valider</button><button class="btn" data-act="a_corriger">✏️ Corriger</button><button class="btn" data-act="refuse" style="color:var(--crit)">✕ Refuser</button></div>
  </div>`}
 function emailCard(p){const [lb]=SLABEL[p.statut]||[p.statut];
@@ -992,7 +992,7 @@ function emailCard(p){const [lb]=SLABEL[p.statut]||[p.statut];
   </div>
   ${p.feedback&&(p.statut==="a_corriger"||p.statut==="refuse")?`<div class="fb">✏️ Ton retour : « ${esc(p.feedback)} »</div>`:""}
   ${p.statut==="a_valider"||p.statut==="a_corriger"?`<textarea class="why" style="display:block;min-height:46px" placeholder="Pourquoi oui ou pourquoi non ? (ce qui te plaît, ce qui ne va pas…) — je m'en sers pour les prochaines newsletters"></textarea>`:`<textarea></textarea>`}
-  <div class="sched"><input type="datetime-local"><button class="btn sm pri" data-act="schedok">OK</button></div>
+  <div class="sched"><input type="date">${hmSel("18:00","sct")}<button class="btn sm pri" data-act="schedok">OK</button></div>
   <div class="cacts">${acts}</div>
  </div>`}
 function card(p){const k=KINDS[p.kind]||{l:p.kind,e:"✨"};const [lb,cl]=SLABEL[p.statut]||[p.statut,"pu"];
@@ -1013,7 +1013,7 @@ function card(p){const k=KINDS[p.kind]||{l:p.kind,e:"✨"};const [lb,cl]=SLABEL[
    ${!(p.kind==="reel"||(p.kind==="post"&&p.legende))&&p.corps?`<div class="flab">Contenu <button class="cp" data-cp="corps" title="Copier" aria-label="Copier"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div><div class="ftxt box">${esc(p.corps)}</div>`:""}
    ${p.feedback&&(p.statut==="a_corriger"||p.statut==="refuse")?`<div class="fb">✏️ Ton retour : « ${esc(p.feedback)} »</div>`:""}
    <textarea placeholder="Pourquoi ? (trop long, pas le bon ton, parfait mais…) — c'est ce qui nourrit la charte"></textarea>
-   <div class="sched"><input type="datetime-local"><button class="btn sm pri" data-act="schedok">OK</button></div>
+   <div class="sched"><input type="date">${hmSel("18:00","sct")}<button class="btn sm pri" data-act="schedok">OK</button></div>
    <div class="cacts">${acts}</div>
   </div></div>`}
 function bindCards(root){root.querySelectorAll(".ccard").forEach(el=>{const id=el.dataset.id;
@@ -1028,7 +1028,7 @@ function bindCards(root){root.querySelectorAll(".ccard").forEach(el=>{const id=e
    if((act==="refuse"||act==="a_corriger")&&ta.style.display!=="block"){ta.style.display="block";ta.focus();b.textContent=act==="refuse"?"✕ Confirmer le refus":"✏️ Envoyer la correction";return}
    await decide(id,act,ta.value.trim());return}
   if(act==="sched"){sc.style.display=sc.style.display==="flex"?"none":"flex";return}
-  if(act==="schedok"){const v=sc.querySelector("input").value;if(!v){toast("Choisis une date et une heure.");return}
+  if(act==="schedok"){const dv=sc.querySelector("input").value;const v=dv?dv+"T"+hmVal(sc,"sct"):"";if(!v){toast("Choisis une date et une heure.");return}
    await write("proposals/"+id,{scheduledFor:v,statut:"programme"});toast("Programmé 📅");return}
   if(act==="pub"){await write("proposals/"+id,{statut:"publie",pubLe:new Date().toISOString()});toast("Marqué publié ✔");return}})})}
 
@@ -1220,7 +1220,7 @@ function scriptCard(p,j,n){const kept=p.statut==="valide";
   ${p.plans?`<div class="mfield"><div class="mlab">Images à montrer</div><div class="mval note">${esc(p.plans)}</div></div>`:""}
   ${p.feedback&&p.statut==="a_corriger"?`<div class="fb">✏️ Ton retour : « ${esc(p.feedback)} »</div>`:""}
   <textarea placeholder="Qu'est-ce qu'on change ?"></textarea>
-  <div class="sched"><input type="datetime-local"><button class="btn sm pri" data-act="schedok">OK</button></div>
+  <div class="sched"><input type="date">${hmSel("18:00","sct")}<button class="btn sm pri" data-act="schedok">OK</button></div>
   <div class="cacts">${kept?`<button class="btn" data-act="pub">🎙 Enregistré</button>`:`<button class="btn ok" data-act="valide">✓ Je le garde</button><button class="btn" data-act="a_corriger">✏️ Corriger</button><button class="btn" data-act="refuse" style="color:var(--crit)">✕ Pas pour moi</button>`}</div>
  </div>`}
 function rsTriGrid(){if(typeof triList!=="function"||!triList().length)return "";const T=triList();const triNew=p=>/^p-(rempl|cmd)-/.test(p.__id||"")||!!p.versionDe||!!p.commande;const thumb=p=>{const sl=(p.slides||[]).filter(x=>x&&x.url);const f=sl[0];const vid=f&&(f.video||/\.(mp4|mov|webm)$/i.test(f.url));
@@ -1925,6 +1925,9 @@ $("#memo-edit").onclick=()=>{$("#memo-ed").value=memoTxt();$("#memo-ed").hidden=
 $("#memo-save").onclick=async()=>{const t=$("#memo-ed").value;try{await write("settings/memo",{texte:t,maj:new Date().toISOString()});MEMO={texte:t};memoShow();$("#memo-ed").hidden=true;$("#memo-view").hidden=false;$("#memo-save").hidden=true;$("#memo-edit").hidden=false;toast("Mémo enregistré ✓")}catch(_){toast("Enregistrement impossible.")}};
 
 let VS=null;
+const hmSel=(t,cls)=>{const [h,m]=(t||"18:00").split(":");const mins=["00","05","10","15","20","25","30","35","40","45","50","55"];if(!mins.includes(m))mins.push(m);mins.sort();
+ return `<select class="${cls}-h">${Array.from({length:24},(_,i)=>String(i).padStart(2,"0")).map(x=>`<option${x===h?" selected":""}>${x}</option>`).join("")}</select><b>h</b><select class="${cls}-m">${mins.map(x=>`<option${x===m?" selected":""}>${x}</option>`).join("")}</select>`};
+const hmVal=(root,cls)=>{const h=root.querySelector("."+cls+"-h"),m=root.querySelector("."+cls+"-m");return h&&m?h.value+":"+m.value:""};
 function vsOpen(p,raison){const sel=SEL[p.__id];const all=p.slides||[];const keep=sel&&sel.size&&sel.size<all.length?all.filter((_,i)=>sel.has(i)):null;
  const slot=smartSlot(keep?Object.assign({},p,{slides:keep}):p)||(todayStr()+"T"+((SLOTS[p.kind]||["18:00"])[0]));
  VS={p,raison,keep,day:slot.slice(0,10),time:slot.slice(11,16),sug:slot.slice(0,10),m:slot.slice(0,7)};vsRender();$("#vs-modal").hidden=false;document.body.style.overflow="hidden"}
@@ -1938,13 +1941,14 @@ function vsRender(){const {p,keep,day,time,sug,m}=VS;const [y,mo]=m.split("-").m
   <div class="vs-q">${day===sug?"Je te propose ce créneau :":"Ton choix :"} <b>${esc(fmtDay(day))} à ${esc(time)}</b></div>
   <div class="vs-h"><button data-vsm="-1">‹</button><b>${esc(ml)}</b><button data-vsm="1">›</button></div>
   <div class="vs-w"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="vs-g">${h}</div>
-  <label class="vs-t">Heure <input type="time" id="vs-time" value="${esc(time)}"></label>
+  <div class="vs-t" id="vs-time-w">Heure ${hmSel(time,"vst")}<input type="hidden" id="vs-time" value="${esc(time)}"></div>
   <button class="pbtn" id="vs-ok">${day===sug?"Oui, je valide ce créneau":"Valider ce créneau"}</button><button class="vs-later" id="vs-later">Valider sans date (à programmer plus tard)</button>`}
 async function vsSave(withDate){const {p,raison,keep,day}=VS;const time=($("#vs-time")||{}).value||VS.time;const d={statut:withDate?"programme":"valide",scheduledFor:withDate?day+"T"+time:null,feedback:raison||"",decideLe:new Date().toISOString(),decidePar:me||""};
  if(keep)d.slides=keep;try{await write("proposals/"+p.__id,d);
   {const qz=(p.stickers||[]).find(k=>k.type==="Quiz"&&k.bonne);if(qz&&!(S.proposals||[]).some(x=>x.reponseDe===p.__id)){const nd=new Date(day+"T12:00");nd.setDate(nd.getDate()+1);const d2=nd.getFullYear()+"-"+String(nd.getMonth()+1).padStart(2,"0")+"-"+String(nd.getDate()).padStart(2,"0");
    try{await addDoc("proposals",{kind:"story",canal:"Instagram",titre:"Réponse du quiz : "+(p.titre||""),hook:"La réponse d'hier",corps:"Révèle la bonne réponse du quiz d'hier, avec ta photo du livre surligné.",slides:[],stickers:[{story:1,type:"Réponse",texte:"Le coupable était "+qz.bonne+" !",note:qz.texte||""}],reponseDe:p.__id,statut:withDate?"programme":"valide",scheduledFor:withDate?d2+"T"+time:null,le:new Date().toISOString()})}catch(_){}}}delete SEL[p.__id];try{await addDoc("decisions",{proposalId:p.__id,titre:p.titre||"",kind:p.kind||"",action:"valide",raison:(raison||"")+(keep?` (gardé ${keep.length}/${(p.slides||[]).length})`:""),par:me||"",le:new Date().toISOString()})}catch(e){}
   $("#vs-modal").hidden=true;document.body.style.overflow="";toast(withDate?`Validé ✓ — programmé ${fmtDay(day)} à ${time}`:"Validé ✓ — à programmer dans le Planning.")}catch(_){toast("Enregistrement impossible.")}}
+$("#vs-modal").addEventListener("change",e=>{const w=$("#vs-time-w");if(w&&e.target.closest("#vs-time-w")){$("#vs-time").value=hmVal(w,"vst")}});
 $("#vs-modal").addEventListener("click",e=>{if(e.target.id==="vs-modal"||e.target.closest("#vs-x")){$("#vs-modal").hidden=true;document.body.style.overflow="";return}
  const d=e.target.closest("[data-vsd]");if(d){VS.time=($("#vs-time")||{}).value||VS.time;VS.day=d.dataset.vsd;vsRender();return}
  const m=e.target.closest("[data-vsm]");if(m){VS.time=($("#vs-time")||{}).value||VS.time;const [y,mo]=VS.m.split("-").map(Number);const nd=new Date(y,mo-1+(+m.dataset.vsm),15);VS.m=nd.getFullYear()+"-"+String(nd.getMonth()+1).padStart(2,"0");vsRender();return}
@@ -2159,6 +2163,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
 .em-th b{display:block;font-size:13.5px;line-height:1.3;padding:9px 10px 2px;color:var(--ink)}
 .em-th small{display:block;font-size:11px;color:var(--ink2);padding:0 10px 10px}.em-th b:last-child{padding-bottom:10px}
 #vs-modal{z-index:10050!important}
+.vs-t select,.sched select{font:600 16px var(--font);padding:8px 6px;border:1px solid #ddd3c4;border-radius:10px;background:#fff;color:var(--ink)}.vs-t{display:flex;align-items:center;gap:6px}.sched{gap:6px;align-items:center;flex-wrap:wrap}
 .td-stk{display:flex;gap:10px;align-items:flex-start;background:#faf6ef;border:1px solid #ece4d6;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13.5px}.td-stk>b{white-space:nowrap}.td-stk>div{flex:1;min-width:0;word-break:break-word}.td-stk .cp{flex:none}
 .tri-ov{position:fixed;inset:0;z-index:10000;background:rgba(20,14,8,.6);display:flex;align-items:center;justify-content:center;padding:14px}
 .tri-pop{position:relative;background:var(--card);width:100%;max-width:440px;height:min(92vh,820px);border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y;transition:transform .25s}
