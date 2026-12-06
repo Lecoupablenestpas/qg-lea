@@ -137,7 +137,7 @@ function ouvrir(){
   const ov=document.createElement("div");ov.className="nt-ov";
   ov.innerHTML=`<div class="nt-box"><div class="nt-top"><b>Notifications</b><button class="pdel" id="nt-x">✕</button></div>
   ${e==="btn"?`<div class="nt-act">🔔 Les notifications ne sont pas encore activées sur ce téléphone.<button id="nt-on">Activer</button></div>`:e?`<div class="nt-act">${e}</div>`:""}
-  ${liste.length?liste.map(n=>`<div class="nt-it${n.id>vu?" new":""}"><b>${esc(n.titre)}</b>${n.texte?`<span>${esc(n.texte)}</span>`:""}<small>${fmt(n.cree_le)}</small></div>`).join(""):`<div class="nt-it"><span>Aucune notification pour l'instant.</span></div>`}</div>`;
+  ${liste.length?liste.map(n=>`<div class="nt-it${n.id>vu?" new":""}" data-ntu="${esc(n.url||"")}" style="cursor:pointer"><b>${esc(n.titre)}</b>${n.texte?`<span>${esc(n.texte)}</span>`:""}<small>${fmt(n.cree_le)}</small></div>`).join(""):`<div class="nt-it"><span>Aucune notification pour l'instant.</span></div>`}</div>`;
   document.body.appendChild(ov);
   const fermer=()=>ov.remove();
   ov.onclick=ev=>{if(ev.target===ov)fermer()};ov.querySelector("#nt-x").onclick=fermer;
@@ -150,3 +150,6 @@ ready.then(()=>{charger();
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")charger()});
 });
 })();
+
+;document.addEventListener("click",e=>{const it=e.target.closest&&e.target.closest("[data-ntu]");if(!it)return;const u=it.dataset.ntu;const ov=document.querySelector(".nt-ov");if(ov)ov.remove();document.body.style.overflow="";if(u&&u.startsWith("#"))location.hash=u});
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{const u=e.data&&e.data.qgGo;if(u){const i=u.indexOf("#");if(i>=0)location.hash=u.slice(i)}});
