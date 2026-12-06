@@ -1224,7 +1224,7 @@ async function calMove(id,ds){const p=S.proposals.find(x=>x.__id===id);if(!p||!p
  const stop=()=>{clearTimeout(tm);if(shown){window.__vsNoClick=Date.now();setTimeout(close,10)}};
  document.addEventListener("pointerup",stop);document.addEventListener("pointercancel",stop);
  document.addEventListener("pointermove",e=>{if(tm&&!shown&&e.target.closest&&!e.target.closest("#vs-modal [data-vsd]"))clearTimeout(tm)});
- document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("#vs-modal [data-vsd]"))e.preventDefault()});document.addEventListener("selectstart",e=>{if(e.target.closest&&e.target.closest("#vs-modal .vs-d,#vs-peek"))e.preventDefault()});
+ document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("#vs-modal [data-vsd]"))e.preventDefault()});document.addEventListener("selectstart",e=>{const t=e.target.nodeType===1?e.target:e.target.parentElement;if(t&&t.closest("#vs-modal .vs-d,#vs-peek"))e.preventDefault()});
  document.addEventListener("click",e=>{if(window.__vsNoClick&&Date.now()-window.__vsNoClick<500&&e.target.closest&&e.target.closest("#vs-modal")){e.stopPropagation();e.preventDefault()}},true);
 })();
 let CAL_D=null;
