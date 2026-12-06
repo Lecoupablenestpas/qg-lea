@@ -1920,7 +1920,8 @@ Dépose-les dans le dossier photos de la marque sur le Drive. La fournée du dim
 4. Dis-moi qu'il y a un nouveau réel : je l'ajoute aux propositions.`;
 let MEMO=null;
 const memoTxt=()=>(MEMO&&typeof MEMO.texte==="string")?MEMO.texte:MEMO_DEF;
-function memoShow(){$("#memo-view").innerHTML=esc(memoTxt()).split("\n").map(l=>/^[^a-zà-ÿ0-9]*[A-ZÀ-Ý]{3}[A-ZÀ-Ý '’»«]*$/.test(l.trim())&&l.trim()?`<h4>${l}</h4>`:l.trim()?`<p>${l}</p>`:"").join("")}
+const linkify=t=>t.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/g,u=>{const m=u.match(/^(.*?)([.,;:!?)»]*)$/);const v=m[1],r=m[2];return `<a href="${v.startsWith("www.")?"https://"+v:v}" target="_blank" rel="noopener" style="color:#0f7c8c;font-weight:600;word-break:break-all">${v}</a>${r}`});
+function memoShow(){$("#memo-view").innerHTML=esc(memoTxt()).split("\n").map(l=>/^[^a-zà-ÿ0-9]*[A-ZÀ-Ý]{3}[A-ZÀ-Ý '’»«]*$/.test(l.trim())&&l.trim()?`<h4>${l}</h4>`:l.trim()?`<p>${linkify(l)}</p>`:"").join("")}
 $("#memo-open").onclick=()=>{memoShow();$("#memo-ed").hidden=true;$("#memo-view").hidden=false;$("#memo-save").hidden=true;$("#memo-edit").hidden=false;$("#memo-modal").hidden=false;document.body.style.overflow="hidden"};
 $("#memo-x").onclick=()=>{$("#memo-modal").hidden=true;document.body.style.overflow=""};
 $("#memo-edit").onclick=()=>{$("#memo-ed").value=memoTxt();$("#memo-ed").hidden=false;$("#memo-view").hidden=true;$("#memo-save").hidden=false;$("#memo-edit").hidden=true};
