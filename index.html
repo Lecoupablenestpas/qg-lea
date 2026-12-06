@@ -1146,7 +1146,7 @@ function cardToday(p){const tf=p.legende?"legende":(p.kind==="script"&&p.corps?"
  </div></div>`}
 function renderContentToday(){const el=$("#td-content");if(!el)return;const t=todayStr();
  const items=S.proposals.filter(p=>p.scheduledFor&&p.scheduledFor.slice(0,10)===t&&p.statut!=="refuse").sort((a,b)=>a.scheduledFor<b.scheduledFor?-1:1);
- if(items.length){const nf=items.flatMap(calMedia).length;el.innerHTML=(nf?`<button class="td-dl" id="td-dl">⬇︎ Tout télécharger (${nf} fichier${nf>1?"s":""})</button>`:"")+items.map(pjCard).join("");return}
+ if(items.length){const nf=items.flatMap(calMedia).length;el.innerHTML=(nf?`<button class="td-dl" id="td-dl">⬇︎ Tout télécharger (${nf} fichier${nf>1?"s":""})</button>`:"")+items.map(cardToday).join("");bindCards(el);return}
  const now=new Date().toISOString().slice(0,16);
  const next=S.proposals.filter(p=>p.scheduledFor&&p.scheduledFor>now&&p.statut!=="refuse"&&p.statut!=="publie").sort((a,b)=>a.scheduledFor<b.scheduledFor?-1:1)[0];
  el.innerHTML=`<div class="empty">Rien à publier aujourd'hui.${next?`<br><span style="color:var(--ink)">Prochain : <b>${esc(fmtDay(next.scheduledFor.slice(0,10)))}${fmtHr(next.scheduledFor)?" · "+esc(fmtHr(next.scheduledFor)):""}</b> — ${esc(next.titre||"")}</span>`:""}</div>`}
