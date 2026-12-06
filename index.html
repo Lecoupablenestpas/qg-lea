@@ -1097,7 +1097,7 @@ function renderMoneyToday(){try{renderTodayIg()}catch(e){}const el=$("#td-money"
  const bTTC=b?parseEuro((pick(/^ventes ttc/)||{}).value):null,bHT=b?parseEuro((pick(/^ventes ht/)||{}).value):null,bPo=b?parseEuro((pick(/dans ta poche/)||{}).value):null;
  const rHT=bTTC&&bHT?bHT/bTTC:0.83363,rPo=bTTC&&bPo?bPo/bTTC:0.288;
  const L=liveCalc();let out=`<div class="pst" style="margin-top:4px"><div class="pt">L'ARGENT DU JOUR</div>`;
- let po0=null,ht0=null;if(L){const ht=L.ttc*rHT,po=L.ttc*rPo;po0=po;ht0=ht;const _u=0,dl=pctTxt(L.ttc,L.ydSame),up=L.ttc>=L.ydSame,dc=pctTxt(L.cmd,L.ydCmd),upc=L.cmd>=L.ydCmd;
+ let po0=null,ht0=null;const _pj=(S.pubsJour||[]).find(x=>x.__id===todayStr());const pubJ=_pj?+_pj.montant||0:0;if(L){const ht=L.ttc*rHT,po=L.ttc*rPo;po0=po;ht0=ht;const _u=0,dl=pctTxt(L.ttc,L.ydSame),up=L.ttc>=L.ydSame,dc=pctTxt(L.cmd,L.ydCmd),upc=L.cmd>=L.ydCmd;
   const hr=new Date(LIVE.at||Date.now()).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
   out+=`<div style="font-size:11px;color:var(--ink2);margin:-6px 0 8px">${mcp?"🟢 en direct · mis à jour à "+esc(hr)+" · toutes les 5 min":"🟢 mis à jour à "+esc(hr)+" · toutes les heures"}</div>
   <div class="tdm3"><div><div class="l">Ventes TTC</div><div class="v num">${eur(L.ttc)}</div>${dl?`<span class="dpill ${up?"up":"down"}">${up?"▲":"▼"} ${esc(dl)}</span>`:""}<div class="p num">hier même heure ${eur(L.ydSame)}</div></div>
@@ -1106,7 +1106,8 @@ function renderMoneyToday(){try{renderTodayIg()}catch(e){}const el=$("#td-money"
   <div class="note" style="margin:2px 2px 12px">Commandes hors ré-abonnements du Club (paiements mensuels déjà souscrits).</div>
   <div class="panel" style="border:1.5px solid rgba(31,122,69,.35);background:rgba(31,122,69,.07)">
    <div style="font-size:10.5px;letter-spacing:1.2px;font-weight:700;color:var(--ok)">DANS TA POCHE AUJOURD'HUI</div>
-   <div class="num" style="font-family:var(--font-d);font-size:40px;color:var(--ok);line-height:1.1">≈ ${eur(po)}</div>
+   <div class="num" style="font-family:var(--font-d);font-size:40px;color:var(--ok);line-height:1.1">≈ ${eur(po-pubJ*POCHE_K)}</div>
+   ${pubJ>0?`<div style="font-size:11.5px;color:var(--ink);margin-top:2px">pub Meta du jour déduite (− ${eur(pubJ)} HT) · avant pub ≈ ${eur(po)}</div>`:""}
    <div style="font-size:11px;color:var(--ink2);margin-top:2px">estimé avec les taux de ton dernier bilan · chiffre exact cette nuit vers 00 h 10, dans le bilan</div>
   </div>`}
  else if(LIVE.err==="approval_required"){out+=`<div class="empty">Pour voir tes ventes du jour en direct, autorise la page à lire Shopify.<br><button class="btn pri" id="live-allow" style="margin-top:10px">Autoriser Shopify</button></div>`}
@@ -1528,7 +1529,7 @@ function pubEstBox(L,po,ht){const d=todayStr();const E=(S.pubsJour||[]).find(x=>
    const mpa=cmd>0?marge/cmd:null;const cpa=a>0?m/a:null;
    res=`<div class="pt-kpis mk3" style="margin-top:10px"><div class="pt-kpi"><b class="num">${eur(marge)}</b><small>Marge ventes</small></div><div class="pt-kpi"><b class="num">− ${eur(m)}</b><small>Pub Meta</small></div><div class="pt-kpi"><b class="num" style="color:${ok?"var(--ok)":"var(--crit)"}">${ok?"":"− "}${eur(Math.abs(reste))}</b><small>${ok?"Il te reste":"Tu perds"}</small></div></div>
    <div class="mk-v ${ok?"ok":"ko"}" style="margin-top:8px">${ok?"✅":"⚠️"} <span><b>${ok?"Rentable":"Pas rentable"}</b> pour l'instant · ${ok?`tes ventes du jour rapportent plus que la pub : il reste ≈ <b>${eur(reste)}</b> avant impôts.`:`la pub a coûté ≈ <b>${eur(-reste)}</b> de plus que ce que tes ventes du jour rapportent.`}</span></div>
-   <div class="note" style="margin:8px 2px 0;line-height:1.6">Dans ta poche après pub ≈ <b>${eur(po-m*POCHE_K)}</b>${cpc!=null?` · pub par commande ≈ <b>${eur2(cpc)}</b>`:""}${roas!=null?` · chaque euro de pub a fait ≈ <b>${eur2(roas)}</b> de ventes HT`:""}${cpa!=null&&mpa!=null?` · coût par achat Meta <b>${eur2(cpa)}</b> pour une marge de <b>${eur2(mpa)}</b> par commande`:""}.</div>`}}
+   <div class="note" style="margin:8px 2px 0;line-height:1.6">${cpc!=null?`Pub par commande ≈ <b>${eur2(cpc)}</b>`:""}${roas!=null?` · chaque euro de pub a fait ≈ <b>${eur2(roas)}</b> de ventes HT`:""}${cpa!=null&&mpa!=null?` · coût par achat Meta <b>${eur2(cpa)}</b> pour une marge de <b>${eur2(mpa)}</b> par commande`:""}.</div>`}}
  return `<div class="pubmini"><button class="pubico${m>0?" has":""}" data-pestog="1">Pub Meta du jour${m>0?` <span>· ${eur(m)}</span>`:" <span>+</span>"}</button>
  <div class="pubpanel" data-pespanel="1" hidden><div class="pdrow"><input type="number" inputmode="decimal" step="0.01" min="0" placeholder="Dépensé (€ HT)" data-pesm value="${m>0?m:""}"><input type="number" inputmode="numeric" step="1" min="0" placeholder="Achats Meta" data-pesa value="${a!=null?a:""}" style="max-width:120px"></div>
  <div style="display:flex;gap:8px;margin-top:8px"><button class="pbtn" data-pesok="1" style="flex:1">Mettre à jour</button>${E?`<button class="pdel" data-pesdel="1" title="Effacer" aria-label="Effacer">${IC.trash}</button>`:""}</div>
