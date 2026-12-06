@@ -2367,7 +2367,7 @@ body.mnb nav.main{display:none!important}body.mnb #mn-open{display:inline-flex!i
 (function(){
 const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
 const $$=s=>document.querySelector(s);
-function applyMenu(){const m=LS.get("qgMenu")||"haut";document.body.classList.toggle("mnb",m==="burger");majCur()}
+function applyMenu(){const m="haut";document.body.classList.toggle("mnb",m==="burger");majCur()}
 function majCur(){const a=document.querySelector("nav.main a.on");const c=$$("#mn-cur");if(c)c.textContent=a?a.childNodes[0].textContent.trim():""}
 function openMenu(){const L=$$("#mn-links");L.innerHTML="";document.querySelectorAll("nav.main a").forEach(a=>{const b=a.cloneNode(true);b.removeAttribute("id");b.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));b.addEventListener("click",()=>{$$("#mn-ov").hidden=true;document.body.style.overflow="";setTimeout(majCur,60)});L.appendChild(b)});$$("#mn-ov").hidden=false;document.body.style.overflow="hidden"}
 $$("#mn-open").addEventListener("click",openMenu);
@@ -2377,8 +2377,7 @@ const bar=(lab,v,max,unit)=>{const pc=v==null?0:Math.min(100,v/max*100);const co
 async function render(){const m=LS.get("qgMenu")||"haut";
  const mk1='<div class="st-mk"><i style="left:8px;top:12px;width:22px"></i><i style="left:36px;top:12px;width:30px;opacity:.5"></i><i style="left:72px;top:12px;width:26px;opacity:.5"></i><i style="left:104px;top:12px;width:20px;opacity:.5"></i></div>';
  const mk2='<div class="st-mk"><i style="left:8px;top:10px;width:14px"></i><i style="left:8px;top:17px;width:14px"></i><i style="left:8px;top:24px;width:14px"></i><i style="left:30px;top:17px;width:40px;opacity:.5"></i></div>';
- $$("#st-body").innerHTML=`<div class="st-sec"><h3>Menu</h3><div class="st-ch"><button data-stm="haut" class="${m==="haut"?"on":""}">${mk1}Onglets en haut</button><button data-stm="burger" class="${m==="burger"?"on":""}">${mk2}Menu ☰ (comme un site)</button></div><div class="st-n">Ce choix est enregistré sur cet appareil.</div></div>
- <div class="st-sec"><h3>Espace utilisé</h3><div id="st-use"><div class="st-n">Chargement…</div></div></div>`;
+ $$("#st-body").innerHTML=`<div class="st-sec"><h3>Espace utilisé</h3><div id="st-use"><div class="st-n">Chargement…</div></div></div>`;
  let u=null;try{const r=await window.__sb.rpc("qg_usage");u=r.data}catch(_){}
  const el=$$("#st-use");if(!el)return;if(!u){el.innerHTML='<div class="st-n">Impossible de lire l\'espace pour l\'instant.</div>';return}
  const f=+u.fichiers_mo,b=+u.base_mo;const pf=f/1024*100,pb=b/500*100;const worst=Math.max(pf,pb);
