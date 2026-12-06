@@ -182,6 +182,17 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 .cp{display:inline-flex!important;align-items:center;justify-content:center;width:32px;height:32px;padding:0!important;border:1px solid var(--line)!important;background:var(--tint)!important;color:var(--ink)!important;border-radius:9px!important;cursor:pointer;flex:none;vertical-align:middle}.cp.done{background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important}.flab .cp{width:28px;height:28px;margin-left:8px}
 .cpl{display:inline-flex!important;align-items:center;gap:7px;width:auto!important;height:auto!important;padding:8px 12px!important;border:1px solid var(--line)!important;background:var(--tint)!important;color:var(--ink)!important;border-radius:10px!important;font:700 13px var(--font)!important;cursor:pointer}.cpl.done{background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important}
 .td-pub{margin-top:10px}
+.aj-top{display:flex;justify-content:space-between;align-items:center;border:1.5px solid rgba(31,122,69,.35);background:rgba(31,122,69,.07);border-radius:14px;padding:12px 14px}
+.aj-top .l{font-size:11px;letter-spacing:1.2px;font-weight:700;color:var(--ok)}.aj-top .v{font-family:var(--font-d);font-size:36px;color:var(--ok);line-height:1.1}
+.aj-top.ko{border-color:rgba(192,38,30,.35);background:rgba(192,38,30,.07)}.aj-top.ko .l,.aj-top.ko .v{color:var(--crit)}
+.aj-cmp{font-size:11.5px;color:var(--ink2);margin:8px 2px 6px;line-height:1.8}
+.aj-st{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0}.aj-st .l{font-size:14px;font-weight:600}.aj-st .l small{display:block;font-weight:400;color:var(--ink2);font-size:11.5px}.aj-st .v{font-family:var(--font-d);font-size:21px;white-space:nowrap}
+.aj-mi{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--crit);padding:3px 0 3px 14px;border-left:2px dashed var(--line);margin-left:6px}.aj-mi small{color:var(--ink2)}.aj-mi b{white-space:nowrap}
+.aj-fr{display:flex;width:100%;justify-content:space-between;align-items:center;font:inherit;font-size:12.5px;color:var(--crit);padding:7px 10px;margin:2px 0;background:rgba(192,38,30,.06);border:0;border-radius:8px;cursor:pointer;white-space:nowrap}.aj-fr .ch{margin-left:6px;font-size:10.5px}
+.aj-sub{margin:4px 0 4px 14px;padding:4px 12px;border-left:2px dashed var(--line);font-size:12.5px;color:var(--ink)}.aj-sub div{display:flex;justify-content:space-between;padding:3px 0}.aj-sub .n{color:var(--ink2);font-size:11px;margin-top:3px;display:block}
+.aj-rv{margin-top:10px;font-size:13px;background:rgba(31,122,69,.08);border-radius:12px;padding:11px 12px}.aj-rv .t b{color:var(--ok)}.aj-rv.ko{background:rgba(192,38,30,.07)}.aj-rv.ko .t b{color:var(--crit)}
+.aj-k3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:9px 0 4px}.aj-k3 div{background:var(--card);border-radius:10px;padding:8px 4px;text-align:center}.aj-k3 b{font-family:var(--font-d);font-size:18px;font-weight:400;display:block}.aj-k3 small{font-size:10px;color:var(--ink2);line-height:1.3;display:block}
+.aj-cs div{display:flex;gap:8px;padding:6px 0;border-top:1px solid rgba(0,0,0,.06);line-height:1.45}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b1714"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="QG Léa">
 <style>#qg-login{position:fixed;inset:0;z-index:999;background:#1b1714;display:flex;align-items:center;justify-content:center;padding:24px}#qg-login .ql-card{width:100%;max-width:340px;color:#fff;text-align:center;font-family:Inter,system-ui,sans-serif}#qg-login .ql-logo{font:800 34px Anton,Impact,sans-serif;letter-spacing:2px;margin-bottom:6px}#qg-login p{color:#cfc6bc;font-size:14px;margin:0 0 18px}#qg-login input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:13px 14px;border-radius:12px;border:1px solid #4a423b;background:#2a2420;color:#fff;font-size:16px}#qg-login button{width:100%;padding:13px;border:0;border-radius:12px;background:#c0392b;color:#fff;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;margin-top:4px}#ql-m{min-height:20px;margin-top:10px;font-size:13px;color:#f3b0a8}</style>
@@ -1099,17 +1110,7 @@ function renderMoneyToday(){try{renderTodayIg()}catch(e){}const el=$("#td-money"
  const L=liveCalc();let out=`<div class="pst" style="margin-top:4px"><div class="pt">L'ARGENT DU JOUR</div>`;
  let po0=null,ht0=null;const _pj=(S.pubsJour||[]).find(x=>x.__id===todayStr());const pubJ=_pj?+_pj.montant||0:0;if(L){const ht=L.ttc*rHT,po=L.ttc*rPo;po0=po;ht0=ht;const _u=0,dl=pctTxt(L.ttc,L.ydSame),up=L.ttc>=L.ydSame,dc=pctTxt(L.cmd,L.ydCmd),upc=L.cmd>=L.ydCmd;
   const hr=new Date(LIVE.at||Date.now()).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
-  out+=`<div style="font-size:11px;color:var(--ink2);margin:-6px 0 8px">${mcp?"🟢 en direct · mis à jour à "+esc(hr)+" · toutes les 5 min":"🟢 mis à jour à "+esc(hr)+" · toutes les heures"}</div>
-  <div class="tdm3"><div><div class="l">Ventes TTC</div><div class="v num">${eur(L.ttc)}</div>${dl?`<span class="dpill ${up?"up":"down"}">${up?"▲":"▼"} ${esc(dl)}</span>`:""}<div class="p num">hier même heure ${eur(L.ydSame)}</div></div>
-   <div><div class="l">Ventes HT</div><div class="v num">≈ ${eur(ht)}</div>${dl?`<span class="dpill ${up?"up":"down"}">${up?"▲":"▼"} ${esc(dl)}</span>`:""}<div class="p">estimé</div></div>
-   <div><div class="l">Commandes</div><div class="v num">${L.cmd}</div>${dc?`<span class="dpill ${upc?"up":"down"}">${upc?"▲":"▼"} ${esc(dc)}</span>`:""}<div class="p num">hier même heure ${Math.round(L.ydCmd)}</div></div></div>
-  <div class="note" style="margin:2px 2px 12px">Commandes hors ré-abonnements du Club (paiements mensuels déjà souscrits).</div>
-  <div class="panel" style="border:1.5px solid rgba(31,122,69,.35);background:rgba(31,122,69,.07)">
-   <div style="font-size:10.5px;letter-spacing:1.2px;font-weight:700;color:var(--ok)">DANS TA POCHE AUJOURD'HUI</div>
-   <div class="num" style="font-family:var(--font-d);font-size:40px;color:var(--ok);line-height:1.1">≈ ${eur(po-pubJ*POCHE_K)}</div>
-   ${pubJ>0?`<div style="font-size:11.5px;color:var(--ink);margin-top:2px">pub Meta du jour déduite (− ${eur(pubJ)} HT) · avant pub ≈ ${eur(po)}</div>`:""}
-   <div style="font-size:11px;color:var(--ink2);margin-top:2px">estimé avec les taux de ton dernier bilan · chiffre exact cette nuit vers 00 h 10, dans le bilan</div>
-  </div>`}
+  out+=`<div style="font-size:11px;color:var(--ink2);margin:-6px 0 8px">${mcp?"🟢 en direct · mis à jour à "+esc(hr)+" · toutes les 5 min":"🟢 mis à jour à "+esc(hr)+" · toutes les heures"}</div>`+argentJour(L,ht,po,pubJ,{dl,up,dc,upc})}
  else if(LIVE.err==="approval_required"){out+=`<div class="empty">Pour voir tes ventes du jour en direct, autorise la page à lire Shopify.<br><button class="btn pri" id="live-allow" style="margin-top:10px">Autoriser Shopify</button></div>`}
  else if(LIVE.err==="needs_reauth"){out+=`<div class="empty">Reconnecte Shopify dans claude.ai → Réglages → Connecteurs pour voir les ventes en direct.</div>`}
  else if(LIVE.err==="server_not_connected"||LIVE.err==="not_in_manifest"||LIVE.err==="not_granted"){out+=`<div class="empty">Ventes en direct indisponibles sur ce compte (Shopify non connecté).</div>`}
@@ -1522,14 +1523,40 @@ function applyPub(r){const rg=pubRange(r);if(!rg)return{r,ht:0,imp:0,rg:null};co
   if(/argent/.test(nm)&&r.type!=="jour"&&!wf)out.push({label:"Pub Meta & partenariats (HT)",value:"− "+eur(ht),note:"déduite de « Dans ta poche »"});
   sec.tiles=out});
  return{r:c,ht,imp,rg}}
+function fraisParts(){const B=[...(S.bilans||[])].filter(x=>x.type==="mois"&&x.sections).sort((a,c)=>String(a.__id||a.periode)<String(c.__id||c.periode)?1:-1);
+ for(const b of B){const all=[].concat(...b.sections.map(x=>x.tiles||[]));const L=all.filter(t=>/^−/.test(t.label||"")&&!/tva|impôt|flat/i.test(t.label));if(L.length<2)continue;
+  const nm=l=>{let x=l.replace(/^−\s*/,"").split(" · ")[0].trim();if(/sendcloud/i.test(x))return"Envoi (Sendcloud)";if(/^impression/i.test(x))return"Impression des livres";if(/^applications/i.test(x))return"Applis Shopify";if(/^frais de carte/i.test(x))return"Frais de carte";if(/^frais fixes/i.test(x))return"Frais fixes";return x};
+  const it=L.map(t=>({n:nm(t.label),v:Math.abs(parseEuro(t.value)||0)})).filter(x=>x.v>0);const tot=it.reduce((a,x)=>a+x.v,0);if(!tot)continue;
+  const per=String(b.periode||b.__id||"").match(/(\d{4})-(\d{2})/);const mois=per?new Date(+per[1],+per[2]-1,1).toLocaleDateString("fr-FR",{month:"long"}):"";
+  return{mois,parts:it.map(x=>({n:x.n,k:x.v/tot})).sort((a,c)=>c.k-a.k)}}return null}
+let FR_OPEN=false;
+function argentJour(L,ht,po,m,cmp){const marge=po/POCHE_K,frais=Math.max(0,ht-marge),tva=L.ttc-ht,ben=marge-m,isc=ben>0?ben*0.25:0,flat=ben>0?ben*0.75*0.314:0,poche=ben>0?ben*POCHE_K:ben;
+ const E=(S.pubsJour||[]).find(x=>x.__id===todayStr())||null;const a=E&&E.achats!=null?+E.achats:null;
+ const FP=fraisParts();
+ const step=(l,v,sub)=>`<div class="aj-st"><div class="l">${l}${sub?`<small>${sub}</small>`:""}</div><div class="v num">${v}</div></div>`;
+ const mi=(l,v)=>`<div class="aj-mi"><span>${l}</span><b class="num">− ${eur(v)}</b></div>`;
+ let h=`<div class="aj-top${poche<0?" ko":""}"><div class="l">DANS TA POCHE</div><div class="v num">≈ ${eur(poche)}</div></div>
+ <div class="aj-cmp">${L.cmd} commande${L.cmd>1?"s":""}${cmp.dc?` <span class="dpill ${cmp.upc?"up":"down"}">${cmp.upc?"▲":"▼"} ${esc(cmp.dc)}</span>`:""} · ventes${cmp.dl?` <span class="dpill ${cmp.up?"up":"down"}">${cmp.up?"▲":"▼"} ${esc(cmp.dl)}</span>`:""} vs hier même heure</div>`;
+ h+=step("Ventes",eur(L.ttc),"ce que les clients ont payé")+mi("− TVA (reversée à l'État)",tva)+step("Ventes sans TVA",eur(ht));
+ h+=`<button class="aj-fr" data-ajfr="1"><span>− Frais <span class="ch">${FR_OPEN?"▲ masquer":"▼ voir le détail"}</span></span><b class="num">− ${eur(frais)}</b></button>`;
+ if(FR_OPEN){h+=`<div class="aj-sub">${FP?FP.parts.map(x=>`<div><span>${esc(x.n)}</span><b class="num">− ${eur(frais*x.k)}</b></div>`).join("")+`<span class="n">Estimé avec la répartition de ton bilan de ${esc(FP.mois)}</span>`:`<span class="n">Le détail arrivera avec ton prochain bilan du mois.</span>`}</div>`}
+ h+=step("Ce que tes ventes rapportent",eur(marge))+`<div class="aj-mi"><span>− Pub Meta${m>0?"":" <small>(ajoute-la avec « Pub Meta du jour »)</small>"}</span><b class="num">− ${eur(m)}</b></div>`;
+ h+=step("Bénéfice de l'entreprise",eur(ben))+(isc+flat>0?mi("− Impôts (sociétés + flat tax)",isc+flat):`<div class="aj-mi" style="color:var(--ink2)"><span>Pas d'impôt : pas de bénéfice aujourd'hui</span><b>0 €</b></div>`);
+ if(m>0){const ok=ben>=0,roas=ht/m,seuil=marge>0?ht/marge:null,part=marge>0?m/marge:null;
+  const good=[],warn=[];let tip="";
+  if(ok){if(part!=null&&part<0.3)good.push("la pub ne prend qu'une petite part de ta marge.");else good.push("tes ventes couvrent la pub.");
+   if(part!=null&&part>=0.5)warn.push(`la pub prend déjà plus de la moitié de ta marge. Si elle continue sans que les ventes suivent, tu te rapproches du seuil.`);}
+  else warn.push(`la pub te coûte ≈ ${eur(-ben)} de plus que ce que tes ventes rapportent aujourd'hui.`);
+  if(a!=null&&a>0&&L.cmd>0){const cpa=m/a,mpa=marge/L.cmd;(cpa<mpa?good:warn).push(`chaque client amené par la pub t'a coûté ${eur2(cpa)}, pour une marge de ${eur2(mpa)} par commande.`);tip="regarde à nouveau en fin de soirée : si les ventes ralentissent alors que la pub continue, la part de ta marge prise par la pub monte."}
+  else tip="ajoute tes achats Meta pour voir le coût de chaque client amené par la pub.";
+  h+=`<div class="aj-rv ${ok?"":"ko"}"><div class="t">${ok?"✅":"⚠️"} <b>${ok?"Rentable":"Pas rentable"}</b> pour l'instant : la pub coûte ${ok?"moins":"plus"} que ce que tes ventes rapportent.</div>
+  <div class="aj-k3"><div><b class="num">${eur2(roas)}</b><small>de ventes par € de pub${seuil?`<br>seuil ${eur2(seuil)}`:""}</small></div><div><b class="num">${part!=null?Math.round(part*100)+" %":"—"}</b><small>de ta marge<br>part en pub</small></div><div><b class="num">${eur(marge)}</b><small>de pub et tu ne<br>gagnes plus rien</small></div></div>
+  <div class="aj-cs">${good.map(x=>`<div>👍<span><b>Ce qui va bien :</b> ${x}</span></div>`).join("")}${warn.map(x=>`<div>⚠️<span><b>À surveiller :</b> ${x}</span></div>`).join("")}<div>💡<span><b>Conseil :</b> ${tip}</span></div></div></div>`}
+ h+=`<div class="note" style="margin:8px 2px 0;font-size:11px">Estimé avec les taux de ton dernier bilan · chiffre exact cette nuit vers 00 h 10, dans le bilan. La pub saisie ici n'est pas enregistrée dans le bilan.</div>`;
+ return h}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ajfr]");if(!b)return;FR_OPEN=!FR_OPEN;renderMoneyToday()});
 function pubEstBox(L,po,ht){const d=todayStr();const E=(S.pubsJour||[]).find(x=>x.__id===d)||null;const m=E?+E.montant||0:0,a=E&&E.achats!=null?+E.achats:null;
- let res="";
- if(E&&m>0){if(!L||po==null)res=`<div class="note" style="margin:10px 2px 0">Les ventes du jour ne sont pas encore chargées : le calcul s'affichera dès qu'elles arrivent.</div>`;
-  else{const cmd=L.cmd||0;const marge=po/POCHE_K;const reste=marge-m;const ok=reste>=0;const cpc=cmd>0?m/cmd:null;const roas=ht>0?ht/m:null;
-   const mpa=cmd>0?marge/cmd:null;const cpa=a>0?m/a:null;
-   res=`<div class="pt-kpis mk3" style="margin-top:10px"><div class="pt-kpi"><b class="num">${eur(marge)}</b><small>Marge ventes</small></div><div class="pt-kpi"><b class="num">− ${eur(m)}</b><small>Pub Meta</small></div><div class="pt-kpi"><b class="num" style="color:${ok?"var(--ok)":"var(--crit)"}">${ok?"":"− "}${eur(Math.abs(reste))}</b><small>${ok?"Il te reste":"Tu perds"}</small></div></div>
-   <div class="mk-v ${ok?"ok":"ko"}" style="margin-top:8px">${ok?"✅":"⚠️"} <span><b>${ok?"Rentable":"Pas rentable"}</b> pour l'instant · ${ok?`tes ventes du jour rapportent plus que la pub : il reste ≈ <b>${eur(reste)}</b> avant impôts.`:`la pub a coûté ≈ <b>${eur(-reste)}</b> de plus que ce que tes ventes du jour rapportent.`}</span></div>
-   <div class="note" style="margin:8px 2px 0;line-height:1.6">${cpc!=null?`Pub par commande ≈ <b>${eur2(cpc)}</b>`:""}${roas!=null?` · chaque euro de pub a fait ≈ <b>${eur2(roas)}</b> de ventes HT`:""}${cpa!=null&&mpa!=null?` · coût par achat Meta <b>${eur2(cpa)}</b> pour une marge de <b>${eur2(mpa)}</b> par commande`:""}.</div>`}}
+ const res="";
  return `<div class="pubmini"><button class="pubico${m>0?" has":""}" data-pestog="1">Pub Meta du jour${m>0?` <span>· ${eur(m)}</span>`:" <span>+</span>"}</button>
  <div class="pubpanel" data-pespanel="1" hidden><div class="pdrow"><input type="number" inputmode="decimal" step="0.01" min="0" placeholder="Dépensé (€ HT)" data-pesm value="${m>0?m:""}"><input type="number" inputmode="numeric" step="1" min="0" placeholder="Achats Meta" data-pesa value="${a!=null?a:""}" style="max-width:120px"></div>
  <div style="display:flex;gap:8px;margin-top:8px"><button class="pbtn" data-pesok="1" style="flex:1">Mettre à jour</button>${E?`<button class="pdel" data-pesdel="1" title="Effacer" aria-label="Effacer">${IC.trash}</button>`:""}</div>
