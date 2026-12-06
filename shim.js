@@ -20,6 +20,10 @@ const snapColl=c=>{const m=CACHE[c]||{};return{docs:Object.keys(m).map(id=>({id,
 const snapDoc=p=>{const[c,id]=split(p);const v=(CACHE[c]||{})[id];return{id,exists:!!v,data:()=>v||null}};
 function emit(c,id){(L.coll[c]||[]).forEach(cb=>{try{cb(snapColl(c))}catch(e){console.error(e)}});(L.doc[c+"/"+id]||[]).forEach(cb=>{try{cb(snapDoc(c+"/"+id))}catch(e){console.error(e)}})}
 const loaded={};
+/* resynchronise toutes les collections quand on revient sur l'appli (iOS coupe le temps réel en arrière-plan) */
+let hiddenAt=0;document.addEventListener("visibilitychange",async()=>{if(document.visibilityState!=="visible"){hiddenAt=Date.now();return}if(!hiddenAt||Date.now()-hiddenAt<20000)return;hiddenAt=0;
+ for(const c of Object.keys(loaded)){try{delete loaded[c];await loadColl(c);(L.coll[c]||[]).forEach(cb=>{try{cb(snapColl(c))}catch(e){}});Object.keys(L.doc).filter(k=>k.startsWith(c+"/")).forEach(k=>(L.doc[k]||[]).forEach(cb=>{try{cb(snapDoc(k))}catch(e){}}))}catch(e){console.error(e)}}
+ try{if(chan){sb.removeChannel(chan);chan=null;realtime()}}catch(e){}});
 async function loadColl(c){if(loaded[c])return loaded[c];loaded[c]=(async()=>{const{data,error}=await sb.from("docs").select("id,data").eq("collection",c);if(error)throw error;CACHE[c]={};(data||[]).forEach(r=>CACHE[c][r.id]=r.data)})();return loaded[c]}
 let chan=null;function realtime(){if(chan)return;chan=sb.channel("qg-docs").on("postgres_changes",{event:"*",schema:"public",table:"docs"},pl=>{const r=pl.new&&pl.new.collection?pl.new:pl.old;if(!r||!r.collection)return;const c=r.collection;if(!CACHE[c])return;
  if(pl.eventType==="DELETE")delete CACHE[c][r.id];else CACHE[c][r.id]=pl.new.data;emit(c,r.id)}).subscribe()}
