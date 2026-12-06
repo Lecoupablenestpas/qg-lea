@@ -951,12 +951,15 @@ function seqBlock(p){const n=p.slides.length;const wide=p.kind==="carousel"||p.k
  const lab=p.kind==="story"?(n>1?n+" stories qui s'enchaînent":"1 story"):p.kind==="carousel"||p.kind==="post"?n+" slides":p.kind==="reel"?"couverture":"visuel";
  return `<div class="flab">${esc(lab)} · fais défiler</div><div class="seq">${p.slides.map((s,i)=>{const u=safeUrl(s.url);
   return `<div class="sl${wide?" wide":""}${(SEL[p.__id]||new Set()).has(i)?" pick":""}" data-si="${i}">${u?(s.video||/\.(mp4|mov|webm)(\?|$)/i.test(s.name||"")?`<video src="${esc(u)}"${s.poster&&safeUrl(s.poster)?` poster="${esc(safeUrl(s.poster))}"`:""} muted loop playsinline autoplay controls preload="metadata" style="width:100%;display:block;border-radius:10px"></video>`:`<img src="${esc(u)}" alt="slide ${i+1}" loading="lazy" data-zoom="${esc(u)}">`):""}<div class="sn">${n>1?(i+1)+"/"+n:""}</div>${s.texte?`<div class="st">${esc(s.texte)}</div>`:""}</div>`}).join("")}</div><div class="note">${n>1&&p.statut==="a_valider"?"Appui long sur une story pour la garder (contour vert) : celles non choisies seront retirées à la validation.":"Touche pour agrandir."}</div>`}
+function perfLine(p){const f=p.perf;if(!f||p.statut!=="publie")return p.statut==="publie"?`<div class="perf wait">📈 Stats Instagram dans les 48 h</div>`:"";
+ const n=v=>v==null?null:igFmt(+v);const it=[["👁",n(f.vues),"vues"],["↗︎",n(f.partages),"partages"],["🔖",n(f.enregistrements),"enr."],["💬",n(f.reponses),"réponses"],["🚪",f.sorties!=null&&f.vues?Math.round(f.sorties/f.vues*100)+" %":null,"sorties"],["➕",f.abonnesJour!=null?"+"+n(f.abonnesJour):null,"abonnés ce jour-là"]].filter(x=>x[1]!=null);
+ return `<div class="perf">${it.map(x=>`<span>${x[0]} <b>${x[1]}</b> ${x[2]}</span>`).join("")}${f.lien&&/^https:\/\//.test(f.lien)?`<a href="${esc(f.lien)}" target="_blank" rel="noopener">Voir ↗︎</a>`:""}${f.final?"":`<small>en cours · mis à jour toutes les 6 h</small>`}</div>`}
 function propCard(p){const k=KINDS[p.kind]||{l:p.kind};const n=(p.slides||[]).length;
  const unit=p.kind==="story"?(n>1?n+" stories":"1 story"):p.kind==="carousel"||p.kind==="post"?(n>1?n+" slides":"post"):p.kind==="reel"?"réel":"épingle";
  const when=p.scheduledFor&&p.statut!=="a_valider"&&p.statut!=="a_corriger"?` · 📅 ${fmtDay(p.scheduledFor.slice(0,10)).replace(/^(\w+)/,m=>m.slice(0,3)+".")}${fmtHr(p.scheduledFor)?" · "+fmtHr(p.scheduledFor):""}`:"";
  return `<div class="ccard pc" style="--sc:${calCol(p.kind)}" data-id="${esc(p.__id)}">
   <div class="pmeta">${esc(unit)}${esc(when)}${p.statut==="a_corriger"?" · à corriger":""}</div>
-  <div class="ptitle">${esc(p.titre||"")}</div>
+  <div class="ptitle">${esc(p.titre||"")}</div>${perfLine(p)}
   ${p.base?`<div class="pbase">📊 ${esc(p.base)}</div>`:""}
   ${n?seqBlock(p).replace(/<div class="flab">.*?<\/div>/,"").replace(/<div class="note">.*?<\/div>$/,""):mediaBlock(p)}
   ${p.feedback&&p.statut==="a_corriger"?`<div class="fb">✏️ Ton retour : « ${esc(p.feedback)} »</div>`:""}
@@ -1003,7 +1006,7 @@ function card(p){const k=KINDS[p.kind]||{l:p.kind,e:"✨"};const [lb,cl]=SLABEL[
  return `<div class="ccard" style="--sc:${calCol(p.kind)}" data-id="${esc(p.__id)}">
   ${p.slides&&p.slides.length?"":`<div class="cvis">${k.e}<small>${esc(k.l)}</small></div>`}
   <div class="cbody">
-   <div class="cmeta"><span class="chip k">${esc(k.l)}</span>${p.canal?`<span class="chip">${esc(p.canal)}</span>`:""}<span class="chip ${cl}">${esc(lb)}</span>${p.exemple?`<span class="chip">exemple</span>`:""}${when?`<span>${esc(when)}</span>`:""}</div>
+   <div class="cmeta"><span class="chip k">${esc(k.l)}</span>${p.canal?`<span class="chip">${esc(p.canal)}</span>`:""}<span class="chip ${cl}">${esc(lb)}</span>${p.exemple?`<span class="chip">exemple</span>`:""}${when?`<span>${esc(when)}</span>`:""}</div>${perfLine(p)}
    <div class="flab">Titre <button class="cp" data-cp="titre" title="Copier" aria-label="Copier"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div>
    <div class="ctitle">${esc(p.titre)}</div>
    ${!(p.kind==="reel"||(p.kind==="post"&&p.legende))&&p.hook?`<div class="flab">Hook / Objet <button class="cp" data-cp="hook" title="Copier" aria-label="Copier"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div><div class="ftxt">« ${esc(p.hook)} »</div>`:""}
@@ -1235,9 +1238,9 @@ function renderReseaux(){try{triBtn()}catch(e){}try{const T={story:"#b50f0f",ree
  const grp=soc.filter(p=>(KGROUP[SUB.reseaux]||[]).includes(p.kind));
  const nP=grp.filter(isProp).length,nG=grp.filter(isProg).length,nU=grp.filter(isPub).length;
  $("#rv-props").textContent=nP?"("+nP+")":"";$("#rv-prog").textContent=nG?"("+nG+")":"";$("#rv-pub").textContent=nU?"("+nU+")":"";
- const isReel=SUB.reseaux==="reel";["prog","pub"].forEach(k=>{const b=document.querySelector('[data-sub="rsview"] [data-f="'+k+'"]');if(b)b.style.display="none"});$("#rv-scrb").style.display=isReel?"":"none";{const pb=document.querySelector('[data-sub="rsview"] [data-f="props"]');if(pb)pb.style.display=isReel?"":"none";document.querySelector('[data-sub="rsview"]').style.display=isReel?"":"none";if(!isReel&&(SUB.rsview==="prog"||SUB.rsview==="pub")){SUB.rsview="props"}}
+ const isReel=SUB.reseaux==="reel";["prog"].forEach(k=>{const b=document.querySelector('[data-sub="rsview"] [data-f="'+k+'"]');if(b)b.style.display="none"});$("#rv-scrb").style.display=isReel?"":"none";{const pb=document.querySelector('[data-sub="rsview"] [data-f="props"]');if(pb)pb.style.display="";document.querySelector('[data-sub="rsview"]').style.display="";if(SUB.rsview==="prog"){SUB.rsview="props"}}
  const scr=S.proposals.filter(p=>p.kind==="script"&&["a_corriger","valide","programme"].includes(p.statut));$("#rv-scr").textContent=scr.length?"("+scr.length+")":"";
- let v=SUB.rsview;if(!isReel&&v==="scripts")v="props";if(isReel&&(v==="prog"||v==="pub"))v="props";
+ let v=SUB.rsview;if(!isReel&&v==="scripts")v="props";if(v==="prog")v="props";
  document.querySelectorAll('[data-sub="rsview"] .pill').forEach(x=>x.classList.toggle("on",x.dataset.f===v));
  if(v==="scripts"){const L=scr.filter(p=>p.statut!=="a_corriger").sort((a,b)=>((a.ordre||0)-(b.ordre||0)));
   $("#rs-list").innerHTML=L.length?L.map(p=>`<div class="scr-s"><div class="scr-t">${esc(p.corps||"")}</div><button class="cp scr-cp" data-cpx="${esc(p.corps||"")}" title="Copier le script" aria-label="Copier le script">${CPI}</button><button class="cp scr-del" data-scrdel="${esc(p.__id)}" title="Supprimer ce script" aria-label="Supprimer ce script">🗑</button>${SCR_DQ===p.__id?`<div class="tri-dq scr-dq"><b>Supprimer ce script ?</b><div><button data-scrdq0>Annuler</button><button class="y" data-scrdq="${esc(p.__id)}">Oui, supprimer</button></div></div>`:""}</div>`).join(""):`<div class="empty">Pas de script validé pour l'instant.</div>`;
@@ -1251,7 +1254,7 @@ function renderReseaux(){try{triBtn()}catch(e){}try{const T={story:"#b50f0f",ree
    +list.map((p,j)=>`<div class="pcitem"><div class="pchead"><span class="pn">PROPOSITION ${j+1}<span> / ${list.length}</span></span></div>${propCard(p)}</div>`).join("");
   bindCards($("#rs-list"));
  }else{
- $("#rs-list").innerHTML=list.length?list.map(card).join(""):`<div class="empty">${v==="props"?(typeof triList==="function"&&triList().length?`Touche « 🔥 à trier » en haut pour voir tes ${nom}.`:`Pas de proposition de ${nom} en attente — la prochaine fournée arrive dimanche soir.`):v==="prog"?`Aucun ${nom.replace(/s$/,"")} programmé. Valide une proposition : elle arrive ici toute seule.`:`Rien de publié pour l'instant.`}</div>`;
+ $("#rs-list").innerHTML=list.length?list.map(card).join(""):`<div class="empty">${v==="props"?(typeof triList==="function"&&triList().length?`Touche « 🔥 à trier » en haut pour voir tes ${nom}.`:`Pas de proposition de ${nom} en attente — la prochaine fournée arrive dimanche matin.`):v==="prog"?`Aucun ${nom.replace(/s$/,"")} programmé. Valide une proposition : elle arrive ici toute seule.`:`Rien de publié pour l'instant.`}</div>`;
  if(v==="props"&&typeof triList==="function"&&triList().length){$("#rs-list").innerHTML=rsTriGrid()+(list.length?$("#rs-list").innerHTML:"")}
  bindCards($("#rs-list"));}
  renderCharte();renderIgStats()}
@@ -1908,7 +1911,7 @@ $("#ck-list").onclick=async e=>{const re=e.target.closest("[data-ckre]");if(re){
  if(e.target.closest("[data-stop]"))return;const o=e.target.closest("[data-ckopen]");if(o)ckOpen(o.dataset.ckopen)};
 
 const MEMO_DEF=`📸 PHOTOS ET VIDÉOS
-Dépose-les dans le dossier photos de la marque sur le Drive. La fournée du dimanche soir (19h37) les utilise pour les stories de la semaine.
+Dépose-les dans le dossier photos de la marque sur le Drive. La fournée du dimanche matin les utilise pour les stories de la semaine.
 
 🎙️ RÉELS
 1. Choisis un script dans Réseaux sociaux › Réels › Scripts voix off.
@@ -2195,6 +2198,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
 .tri-one button{width:46px;height:46px;border-radius:50%;border:1.5px solid #e4dccd;font-size:19px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.08);background:#fff}
 .tri-one button.ok{color:#1f7a45}.tri-one button.ko{color:#c0261e}.tri-one button.on.ok{background:#1f7a45;color:#fff}.tri-one button.on.ko{background:#c0261e;color:#fff}
 .tri-why{margin:8px 14px 0;display:none}.scr-s{background:#fffdf6 repeating-linear-gradient(transparent,transparent 27px,#e6dccb 27px,#e6dccb 28px);border:1px solid #ece4d6;border-radius:14px;padding:16px 16px 12px;margin-bottom:12px}.scr-t{white-space:pre-line;font-size:15px;line-height:28px;color:var(--ink)}.scr-s{position:relative;padding-right:52px!important}.scr-del{position:absolute;top:50px;right:10px;background:#fff!important;font-size:15px}.scr-dq{margin:10px 0 0!important}.scr-cp{position:absolute;top:10px;right:10px;color:var(--tab,#7a4fb0)!important;border-color:var(--tab,#7a4fb0)!important;background:#fff!important}
+.perf{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:#eef7f1;border:1px solid #cfe6d7;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:12.5px;color:#234}.perf b{font-weight:700}.perf a{margin-left:auto;font-weight:600;color:#0f7c8c}.perf small{flex-basis:100%;color:var(--ink2);font-size:11px}.perf.wait{background:#f6f2ea;border-color:#ece4d6;color:var(--ink2)}
 .vs-why{background:#fdf3d0;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:8px}
 .cmd-it2{border-top:1px solid var(--line);padding:12px 0 0;margin-top:12px;font-size:13.5px}.cmd-it2 .cmd-th{margin:0 0 8px}.cmd-it2 .cmd-th span{width:64px;height:64px}.cmd-it2-b{display:flex;flex-direction:column;gap:8px}.cmd-it2-b p{margin:0;white-space:pre-line;line-height:1.45}.cmd-it2-b small{display:block;color:var(--ink2);font-size:11.5px;margin-top:4px}.cmd-it2-a{display:flex;align-items:center;gap:8px;justify-content:flex-end}
 .cmd-th{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.cmd-th span{position:relative;width:52px;height:52px;border-radius:8px;overflow:hidden;background:#eee6d8;display:flex;align-items:center;justify-content:center}.cmd-th img{width:100%;height:100%;object-fit:cover}.cmd-th i{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center;cursor:pointer}
