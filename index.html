@@ -1911,16 +1911,17 @@ $("#ck-list").onclick=async e=>{const re=e.target.closest("[data-ckre]");if(re){
  if(e.target.closest("[data-stop]"))return;const o=e.target.closest("[data-ckopen]");if(o)ckOpen(o.dataset.ckopen)};
 
 const MEMO_DEF=`📸 PHOTOS ET VIDÉOS
-Dépose-les dans le dossier photos de la marque sur le Drive. La fournée du dimanche matin les utilise pour les stories de la semaine.
+Dépose-les dans le [📁 Dossier photo](https://drive.google.com/drive/folders/1R_1KNmm81WLbm6wQR17ua5e9s4T10nIe) du Drive. La fournée du dimanche matin les utilise pour les stories de la semaine.
 
 🎙️ RÉELS
 1. Choisis un script dans Réseaux sociaux › Réels › Scripts voix off.
-2. Enregistre la voix off et dépose-la dans le dossier « Voix off » du Drive.
+2. Enregistre la voix off et dépose-la dans le [🎙️ Dossier voix off](https://drive.google.com/drive/folders/1D-YHcm246yvb6d4KEPuUmwavEF5f3LiE) du Drive.
 3. Ton monteur (Claude Code sur ton Mac) monte le réel ; l'export arrive sur ton Mac dans Documents › Le Coupable n'est pas Marie › Montage Léa › Export.
 4. Dis-moi qu'il y a un nouveau réel : je l'ajoute aux propositions.`;
 let MEMO=null;
 const memoTxt=()=>(MEMO&&typeof MEMO.texte==="string")?MEMO.texte:MEMO_DEF;
-const linkify=t=>t.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/g,u=>{const m=u.match(/^(.*?)([.,;:!?)»]*)$/);const v=m[1],r=m[2];return `<a href="${v.startsWith("www.")?"https://"+v:v}" target="_blank" rel="noopener" style="color:#0f7c8c;font-weight:600;word-break:break-all">${v}</a>${r}`});
+const LKS="color:#0f7c8c;font-weight:600";const lkBare=u=>{const m=u.match(/^(.*?)([.,;:!?)»]*)$/);const v=m[1],r=m[2];return `<a href="${v.startsWith("www.")?"https://"+v:v}" target="_blank" rel="noopener" style="${LKS};word-break:break-all">${v}</a>${r}`};
+const linkify=t=>{const L=[];t=t.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,(m,l,u)=>{L.push(`<a href="${u}" target="_blank" rel="noopener" style="${LKS}">${l}</a>`);return "\u0000"+(L.length-1)+"\u0000"});t=t.replace(/(https?:\/\/[^\s<\u0000]+|www\.[^\s<\u0000]+)/g,lkBare);return t.replace(/\u0000(\d+)\u0000/g,(m,n)=>L[+n])};
 function memoShow(){$("#memo-view").innerHTML=esc(memoTxt()).split("\n").map(l=>/^[^a-zà-ÿ0-9]*[A-ZÀ-Ý]{3}[A-ZÀ-Ý '’»«]*$/.test(l.trim())&&l.trim()?`<h4>${l}</h4>`:l.trim()?`<p>${linkify(l)}</p>`:"").join("")}
 $("#memo-open").onclick=()=>{memoShow();$("#memo-ed").hidden=true;$("#memo-view").hidden=false;$("#memo-save").hidden=true;$("#memo-edit").hidden=false;$("#memo-modal").hidden=false;document.body.style.overflow="hidden"};
 $("#memo-x").onclick=()=>{$("#memo-modal").hidden=true;document.body.style.overflow=""};
