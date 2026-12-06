@@ -1170,8 +1170,8 @@ function renderPlanning(){const t=todayStr();if(!CAL_M)CAL_M=t.slice(0,7);
  const weekAgo=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
  {const nm=calItems().filter(p=>p.scheduledFor.slice(0,7)===t.slice(0,7)).length;
  $("#pl-kpis").innerHTML=[["À dater",unsched.length],["Programmés",S.proposals.filter(p=>p.statut==="programme").length],["Publiés 7 j",S.proposals.filter(p=>p.statut==="publie"&&(p.pubLe||p.scheduledFor||"").slice(0,10)>=weekAgo).length],["Ce mois",nm]].map(k=>`<div class="pt-kpi"><b class="num">${k[1]}</b><small>${k[0]}</small></div>`).join("")}
- $("#pl-unsched-panel").style.display=unsched.length?"block":"none";
- $("#pl-unsched").innerHTML=unsched.length?unsched.map(card).join(""):"";if(unsched.length)bindCards($("#pl-unsched"));
+ $("#pl-unsched-panel").style.display="none";
+ 
  const by=dayGroups(calItems());const [y,mo]=CAL_M.split("-").map(Number);
  const ml=new Date(y,mo-1,15).toLocaleDateString("fr-FR",{month:"long"});$("#cal-m").innerHTML=`${esc(ml.charAt(0).toUpperCase()+ml.slice(1))} <em>${y}</em>`;
  const KEY=calKeyDates(y,mo);
