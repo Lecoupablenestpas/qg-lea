@@ -1239,7 +1239,7 @@ function renderReseaux(){try{triBtn()}catch(e){}try{const T={story:"#b50f0f",ree
  const nP=grp.filter(isProp).length,nG=grp.filter(isProg).length,nU=grp.filter(isPub).length;
  $("#rv-props").textContent=nP?"("+nP+")":"";$("#rv-prog").textContent=nG?"("+nG+")":"";$("#rv-pub").textContent=nU?"("+nU+")":"";
  const isReel=SUB.reseaux==="reel";["prog","pub"].forEach(k=>{const b=document.querySelector('[data-sub="rsview"] [data-f="'+k+'"]');if(b)b.style.display="none"});$("#rv-scrb").style.display=isReel?"":"none";{const pb=document.querySelector('[data-sub="rsview"] [data-f="props"]');if(pb)pb.style.display="";document.querySelector('[data-sub="rsview"]').style.display=isReel?"":"none";if(SUB.rsview==="prog"||SUB.rsview==="pub"){SUB.rsview="props"}}
- const scr=S.proposals.filter(p=>p.kind==="script"&&["a_corriger","valide","programme"].includes(p.statut));$("#rv-scr").textContent=scr.length?"("+scr.length+")":"";
+ const scr=S.proposals.filter(p=>p.kind==="script"&&["valide","programme"].includes(p.statut));$("#rv-scr").textContent=scr.length?"("+scr.length+")":"";
  let v=SUB.rsview;if(!isReel&&v==="scripts")v="props";if(v==="prog"||v==="pub")v="props";
  document.querySelectorAll('[data-sub="rsview"] .pill').forEach(x=>x.classList.toggle("on",x.dataset.f===v));
  if(v==="scripts"){const L=scr.filter(p=>p.statut!=="a_corriger").sort((a,b)=>((a.ordre||0)-(b.ordre||0)));
