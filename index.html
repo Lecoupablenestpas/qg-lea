@@ -327,7 +327,7 @@ button{font-family:var(--font);cursor:pointer}
 </style>
 <section class="view" id="v-planning">
   <div class="pt-head"><div><h2 class="sect-title" style="margin:0">Planning</h2><div class="note">Touche un jour pour tout voir et télécharger.</div></div></div>
-  <div class="pt-kpis" id="pl-kpis"></div>
+  <div class="pt-kpis" id="pl-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))!important"></div>
   <div class="cal">
    <div class="cal-h"><h3 id="cal-m"></h3><span><button id="cal-prev" aria-label="Mois précédent">‹</button><button id="cal-next" aria-label="Mois suivant">›</button></span></div>
    <div class="pt-seg" id="cal-seg"><button data-cf="tout" class="on">Tout</button><button data-cf="story">Stories</button><button data-cf="reel">Réels</button><button data-cf="post">Posts</button><button data-cf="email">E-mails</button></div>
@@ -1169,7 +1169,7 @@ function renderPlanning(){const t=todayStr();if(!CAL_M)CAL_M=t.slice(0,7);
  const unsched=S.proposals.filter(p=>p.statut==="valide"&&!p.scheduledFor);
  const weekAgo=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
  {const nm=calItems().filter(p=>p.scheduledFor.slice(0,7)===t.slice(0,7)).length;
- $("#pl-kpis").innerHTML=[["À dater",unsched.length],["Programmés",S.proposals.filter(p=>p.statut==="programme").length],["Publiés 7 j",S.proposals.filter(p=>p.statut==="publie"&&(p.pubLe||p.scheduledFor||"").slice(0,10)>=weekAgo).length],["Ce mois",nm]].map(k=>`<div class="pt-kpi"><b class="num">${k[1]}</b><small>${k[0]}</small></div>`).join("")}
+ $("#pl-kpis").innerHTML=[["Programmés",S.proposals.filter(p=>p.statut==="programme").length],["Publiés 7 j",S.proposals.filter(p=>p.statut==="publie"&&(p.pubLe||p.scheduledFor||"").slice(0,10)>=weekAgo).length],["Ce mois",nm]].map(k=>`<div class="pt-kpi"><b class="num">${k[1]}</b><small>${k[0]}</small></div>`).join("")}
  $("#pl-unsched-panel").style.display="none";
  
  const by=dayGroups(calItems());const [y,mo]=CAL_M.split("-").map(Number);
@@ -2014,7 +2014,7 @@ function vsRender(){const {p,keep,day,time,sug,m}=VS;const [y,mo]=m.split("-").m
   <div class="vs-h"><button data-vsm="-1">‹</button><b>${esc(ml)}</b><button data-vsm="1">›</button></div>
   <div class="vs-w"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="vs-g">${h}</div>
   <div class="vs-t" id="vs-time-w">Heure ${hmSel(time,"vst")}<input type="hidden" id="vs-time" value="${esc(time)}"></div>
-  <button class="pbtn" id="vs-ok">${day===sug?"Oui, je valide ce créneau":"Valider ce créneau"}</button><button class="vs-later" id="vs-later">Valider sans date (à programmer plus tard)</button>`}
+  <button class="pbtn" id="vs-ok">${day===sug?"Oui, je valide ce créneau":"Valider ce créneau"}</button>`}
 async function vsSave(withDate){const {p,raison,keep,day}=VS;const time=($("#vs-time")||{}).value||VS.time;const d={statut:withDate?"programme":"valide",scheduledFor:withDate?day+"T"+time:null,feedback:raison||"",decideLe:new Date().toISOString(),decidePar:me||""};
  if(keep)d.slides=keep;try{await write("proposals/"+p.__id,d);
   {const qz=(p.stickers||[]).find(k=>k.type==="Quiz"&&k.bonne);if(qz&&!(S.proposals||[]).some(x=>x.reponseDe===p.__id)){const nd=new Date(day+"T12:00");nd.setDate(nd.getDate()+1);const d2=nd.getFullYear()+"-"+String(nd.getMonth()+1).padStart(2,"0")+"-"+String(nd.getDate()).padStart(2,"0");
