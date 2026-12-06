@@ -941,7 +941,7 @@ async function decide(id,action,raison){const p=S.proposals.find(x=>x.__id===id)
   await write("proposals/"+id,{statut:slot?"programme":"valide",scheduledFor:slot||p.scheduledFor||null,autoPlanifie:!!slot,feedback:raison||"",decideLe:new Date().toISOString(),decidePar:me||""});
   try{await addDoc("decisions",{proposalId:id,titre:p.titre||"",kind:p.kind||"",action,raison:raison||"",par:me||"",le:new Date().toISOString()})}catch(e){}
   toast(slot?`Validé ✓ — programmé ${fmtDay(slot.slice(0,10))} à ${fmtHr(slot)} (modifiable dans le Planning)`:"Validé ✓ — à programmer dans le Planning.");return}
- await write("proposals/"+id,Object.assign({statut,feedback:raison||"",decideLe:new Date().toISOString(),decidePar:me||""},statut==="refuse"&&p.statut==="a_valider"?{remplacer:true}:{}));
+ await write("proposals/"+id,Object.assign({statut,feedback:raison||"",decideLe:new Date().toISOString(),decidePar:me||""},statut==="refuse"?{remplacer:false}:{}));
  try{await addDoc("decisions",{proposalId:id,titre:p.titre||"",kind:p.kind||"",action,raison:raison||"",par:me||"",le:new Date().toISOString()})}catch(e){}
  toast(action==="valide"?"Validé ✓ — noté dans la charte.":action==="refuse"?"✕ Refusé — je t'en refais une autre au prochain passage (14 h, 17 h, 20 h ou minuit).":"✏️ Noté — je la refais au prochain passage (14 h, 17 h, 20 h ou minuit).")}
 
