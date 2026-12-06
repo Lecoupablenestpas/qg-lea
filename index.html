@@ -1196,7 +1196,7 @@ async function calMove(id,ds){const p=S.proposals.find(x=>x.__id===id);if(!p||!p
  const now=new Date().toISOString();
  try{await write("proposals/"+id,{scheduledFor:ds+p.scheduledFor.slice(10),statut:p.statut==="valide"?"programme":p.statut,suggestionDate:null,deplaceLe:now});
   if(other)await write("proposals/"+other.__id,{scheduledFor:from+other.scheduledFor.slice(10),suggestionDate:null,deplaceLe:now});
-  toast(other?`Échangé ✓ — ${fmtDay(ds)} ⇄ ${fmtDay(from)}`:`Déplacé ✓ — ${fmtDay(ds)}`)}catch(_){toast("Déplacement impossible.")}}
+  toast(other?`Échangé ✓ — ${fmtDay(ds)} ↔ ${fmtDay(from)}`:`Déplacé ✓ — ${fmtDay(ds)}`)}catch(_){toast("Déplacement impossible.")}}
 (function(){let drag=null,timer=null;
  const g=()=>document.getElementById("cal-g");
  document.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest("#cal-g .tg[data-pid]");if(!t)return;const x0=e.clientX,y0=e.clientY;
@@ -1241,7 +1241,7 @@ function pjCard(p){const k=KINDS[p.kind]||{l:p.kind,e:"✨"};const M=calMedia(p)
   ${cap?`<div class="pj-cap"><div>${esc(cap)}</div><button class="cpl" data-cpcap="${esc(p.__id)}">${ic}<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> Copier la légende</button></div>`:""}
   ${p.kind==="email"&&p.htmlUrl?`<button class="pj-wide" data-cphtml="${esc(p.__id)}">${ic}<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> Copier le code HTML</button>`:""}
   ${(typeof todayStk==="function"&&todayStk(p))||""}
-  ${p.statut!=="publie"?`<div class="pj-act"><button data-calpub="${esc(p.__id)}">✓ <span>Publié</span></button><button data-calsw="${esc(p.__id)}"${CAL_SW===p.__id?' class="on"':""}>⇄ <span>Échanger</span></button><button class="del" data-caldel="${esc(p.__id)}" title="Supprimer" aria-label="Supprimer">🗑 <span>Supprimer</span></button></div>`:""}
+  ${p.statut!=="publie"?`<div class="pj-act"><button data-calpub="${esc(p.__id)}">✓ <span>Publié</span></button><button data-calsw="${esc(p.__id)}"${CAL_SW===p.__id?' class="on"':""}>↔ <span>Échanger</span></button><button class="del" data-caldel="${esc(p.__id)}" title="Supprimer" aria-label="Supprimer">🗑 <span>Supprimer</span></button></div>`:""}
   ${calSwBox(p)}${CAL_DQ===p.__id?`<div class="cal-dq">Supprimer ce contenu du planning ? Il partira à la corbeille et ses visuels seront effacés.<div><button data-caldqyes="${esc(p.__id)}">Oui, supprimer</button><button data-caldqno="1">Annuler</button></div></div>`:""}</div>`}
 let CAL_SW=null,CAL_DQ=null;
 function pjRefresh(){try{if(!$("#cal-modal").hidden&&CAL_D)window.calOpenReal(CAL_D)}catch(_){}try{renderContentToday()}catch(_){}try{renderReseaux()}catch(_){}}
@@ -1268,7 +1268,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  else if(b.dataset.cphtml){try{const r=await fetch(P(b.dataset.cphtml).htmlUrl);copyText(await r.text())}catch(_){toast("Code HTML indisponible.")}}
  else if(b.dataset.calsw){CAL_SW=CAL_SW===b.dataset.calsw?null:b.dataset.calsw;CAL_DQ=null;calOpen(CAL_D)}
  else if(b.dataset.calswto){const p=P(CAL_SW),o=P(b.dataset.calswto);if(!p.scheduledFor||!o.scheduledFor)return;const a=p.scheduledFor,z=o.scheduledFor,now=new Date().toISOString();
-  try{await write("proposals/"+p.__id,{scheduledFor:z,statut:p.statut==="valide"?"programme":p.statut,suggestionDate:null,deplaceLe:now});await write("proposals/"+o.__id,{scheduledFor:a,suggestionDate:null,deplaceLe:now});CAL_SW=null;toast(`Échangé ✓ — ${fmtDay(z.slice(0,10))} ⇄ ${fmtDay(a.slice(0,10))}`);calOpen(CAL_D)}catch(_){toast("Échange impossible.")}}
+  try{await write("proposals/"+p.__id,{scheduledFor:z,statut:p.statut==="valide"?"programme":p.statut,suggestionDate:null,deplaceLe:now});await write("proposals/"+o.__id,{scheduledFor:a,suggestionDate:null,deplaceLe:now});CAL_SW=null;toast(`Échangé ✓ — ${fmtDay(z.slice(0,10))} ↔ ${fmtDay(a.slice(0,10))}`);calOpen(CAL_D)}catch(_){toast("Échange impossible.")}}
  else if(b.dataset.caldel){CAL_DQ=b.dataset.caldel;CAL_SW=null;calOpen(CAL_D)}
  else if(b.dataset.caldqno){CAL_DQ=null;calOpen(CAL_D)}
  else if(b.dataset.caldqyes){const id=b.dataset.caldqyes;try{await write("proposals/"+id,{statut:"refuse",feedback:"Supprimé depuis le planning",remplacer:false,refuseLe:new Date().toISOString()});CAL_DQ=null;toast("Supprimé ✓");calOpen(CAL_D)}catch(_){toast("Suppression impossible.")}}
