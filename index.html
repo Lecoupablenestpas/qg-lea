@@ -184,7 +184,7 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 .td-pub{margin-top:10px}
 .ml-h{font-family:var(--font-d);font-weight:400;font-size:26px;margin:2px 0 2px}
 .ml-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.ml-chip{font:600 12.5px var(--font);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.ml-chip.on{background:var(--nav);color:#fff;border-color:var(--nav)}.ml-chip i{font-style:normal;color:#d92020;font-weight:700}
-.ml-card{background:var(--card);border-radius:16px;padding:12px 13px;margin-bottom:10px;border:1px solid var(--line);border-left:5px solid var(--mc);cursor:pointer}.ml-card.done{opacity:.6}
+.ml-card{-webkit-tap-highlight-color:rgba(0,0,0,.05);background:var(--card);border-radius:16px;padding:12px 13px;margin-bottom:10px;border:1px solid var(--line);border-left:5px solid var(--mc);cursor:pointer}.ml-card.done{opacity:.6}
 .ml-r1{display:flex;justify-content:space-between;align-items:center;gap:8px}.ml-ty{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;color:var(--mc);background:color-mix(in srgb,var(--mc) 12%,transparent)}
 .ml-d{font-size:11.5px;color:var(--ink2)}.ml-nm{font-size:15px;font-weight:700;margin:7px 0 2px}.ml-nm span{color:var(--ink2);font-weight:600;font-size:13px}.ml-cmd{display:inline-block;font-size:13px;background:#f4efe7;border-radius:8px;padding:4px 9px;margin:2px 0 6px}.ml-cmd b{font-size:14px}.ml-cmd span{color:var(--ink2)}
 .ml-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.ml-sort{display:inline-flex;align-items:center;gap:5px;font:600 12px var(--font);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 11px;cursor:pointer}.ml-sort small{font-size:12px}
@@ -2212,7 +2212,7 @@ document.addEventListener("click",async e=>{if(!e.target.closest)return;
  const so=e.target.closest("[data-mls]");if(so){ML_S=ML_S==="ancien"?"recent":"ancien";try{localStorage.setItem("mlSort",ML_S)}catch(err){}renderMails();return}
  const tr=e.target.closest("[data-mltr]");if(tr){e.stopPropagation();const id=tr.dataset.mltr;const m=(S.mails||[]).find(x=>x.__id===id);if(!m)return;
   try{await db.doc("mailsUrgents/"+id).update({traite:!m.traite,traiteLe:m.traite?null:new Date().toISOString()});toast(m.traite?"Remis à traiter":"Marqué traité");if(!m.traite){ML_OPEN=null;$("#ml-modal").hidden=true}}catch(err){toast("Impossible pour l'instant.")}return}
- const z=e.target.closest("[data-mlz]");if(z){e.stopPropagation();const m=(S.mails||[]).find(x=>x.__id===z.dataset.mlz);if(m){const P=(m.photos||[]).filter(x=>x&&safeUrl(x.url)).map(x=>({u:x.url}));zoom(P[+z.dataset.i].u,P,+z.dataset.i)}return}
+ const z=e.target.closest("[data-mlz]");if(z&&!z.closest("#ml-modal")){const o=z.closest("[data-mlo]");if(o){mlOpen(o.dataset.mlo);return}}if(z){e.stopPropagation();const m=(S.mails||[]).find(x=>x.__id===z.dataset.mlz);if(m){const P=(m.photos||[]).filter(x=>x&&safeUrl(x.url)).map(x=>({u:x.url}));zoom(P[+z.dataset.i].u,P,+z.dataset.i)}return}
  if(e.target.closest("[data-mlx]")||e.target.id==="ml-modal"){$("#ml-modal").hidden=true;ML_OPEN=null;return}
  if(e.target.closest("a,button"))return;
  const o=e.target.closest("[data-mlo]");if(o){mlOpen(o.dataset.mlo)}});
