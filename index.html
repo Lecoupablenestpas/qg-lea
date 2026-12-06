@@ -185,6 +185,7 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 .aj-top{display:flex;justify-content:space-between;align-items:center;border:1.5px solid rgba(31,122,69,.35);background:rgba(31,122,69,.07);border-radius:14px;padding:12px 14px}
 .aj-top .l{font-size:11px;letter-spacing:1.2px;font-weight:700;color:var(--ok)}.aj-top .v{font-family:var(--font-d);font-size:36px;color:var(--ok);line-height:1.1}
 .aj-top.ko{border-color:rgba(192,38,30,.35);background:rgba(192,38,30,.07)}.aj-top.ko .l,.aj-top.ko .v{color:var(--crit)}
+.aj-tog{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:4px 0 6px;cursor:pointer}.aj-badge{font-size:12px;font-weight:700;color:var(--ok);background:rgba(31,122,69,.1);border-radius:999px;padding:3px 9px;white-space:nowrap}.aj-badge.ko{color:var(--crit);background:rgba(192,38,30,.08)}
 .aj-cmp{font-size:11.5px;color:var(--ink2);margin:8px 2px 6px;line-height:1.8}
 .aj-st{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0}.aj-st .l{font-size:14px;font-weight:600}.aj-st .l small{display:block;font-weight:400;color:var(--ink2);font-size:11.5px}.aj-st .v{font-family:var(--font-d);font-size:21px;white-space:nowrap}
 .aj-mi{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--crit);padding:3px 0 3px 14px;border-left:2px dashed var(--line);margin-left:6px}.aj-mi small{color:var(--ink2)}.aj-mi b{white-space:nowrap}
@@ -1529,7 +1530,7 @@ function fraisParts(){const B=[...(S.bilans||[])].filter(x=>x.type==="mois"&&x.s
   const it=L.map(t=>({n:nm(t.label),v:Math.abs(parseEuro(t.value)||0)})).filter(x=>x.v>0);const tot=it.reduce((a,x)=>a+x.v,0);if(!tot)continue;
   const per=String(b.periode||b.__id||"").match(/(\d{4})-(\d{2})/);const mois=per?new Date(+per[1],+per[2]-1,1).toLocaleDateString("fr-FR",{month:"long"}):"";
   return{mois,parts:it.map(x=>({n:x.n,k:x.v/tot})).sort((a,c)=>c.k-a.k)}}return null}
-let FR_OPEN=false;
+let FR_OPEN=false,AJ_OPEN=false;
 function argentJour(L,ht,po,m,cmp){const marge=po/POCHE_K,frais=Math.max(0,ht-marge),tva=L.ttc-ht,ben=marge-m,isc=ben>0?ben*0.25:0,flat=ben>0?ben*0.75*0.314:0,poche=ben>0?ben*POCHE_K:ben;
  const E=(S.pubsJour||[]).find(x=>x.__id===todayStr())||null;const a=E&&E.achats!=null?+E.achats:null;
  const FP=fraisParts();
@@ -1537,6 +1538,9 @@ function argentJour(L,ht,po,m,cmp){const marge=po/POCHE_K,frais=Math.max(0,ht-ma
  const mi=(l,v)=>`<div class="aj-mi"><span>${l}</span><b class="num">− ${eur(v)}</b></div>`;
  let h=`<div class="aj-top${poche<0?" ko":""}"><div class="l">DANS TA POCHE</div><div class="v num">≈ ${eur(poche)}</div></div>
  <div class="aj-cmp">${L.cmd} commande${L.cmd>1?"s":""}${cmp.dc?` <span class="dpill ${cmp.upc?"up":"down"}">${cmp.upc?"▲":"▼"} ${esc(cmp.dc)}</span>`:""} · ventes${cmp.dl?` <span class="dpill ${cmp.up?"up":"down"}">${cmp.up?"▲":"▼"} ${esc(cmp.dl)}</span>`:""} vs hier même heure</div>`;
+ const okV=m>0?ben>=0:null;
+ h+=`<button class="aj-tog" data-ajtog="1"><span>${AJ_OPEN?"▲":"▼"} Détail du calcul${m>0?" et rentabilité":""}</span>${okV==null?"":`<span class="aj-badge ${okV?"":"ko"}">${okV?"✅ Rentable":"⚠️ Pas rentable"}</span>`}</button>`;
+ if(!AJ_OPEN)return h;
  h+=step("Ventes",eur(L.ttc),"ce que les clients ont payé")+mi("− TVA (reversée à l'État)",tva)+step("Ventes sans TVA",eur(ht));
  h+=`<button class="aj-fr" data-ajfr="1"><span>− Frais <span class="ch">${FR_OPEN?"▲ masquer":"▼ voir le détail"}</span></span><b class="num">− ${eur(frais)}</b></button>`;
  if(FR_OPEN){h+=`<div class="aj-sub">${FP?FP.parts.map(x=>`<div><span>${esc(x.n)}</span><b class="num">− ${eur(frais*x.k)}</b></div>`).join("")+`<span class="n">Estimé avec la répartition de ton bilan de ${esc(FP.mois)}</span>`:`<span class="n">Le détail arrivera avec ton prochain bilan du mois.</span>`}</div>`}
@@ -1554,7 +1558,7 @@ function argentJour(L,ht,po,m,cmp){const marge=po/POCHE_K,frais=Math.max(0,ht-ma
   <div class="aj-cs">${good.map(x=>`<div>👍<span><b>Ce qui va bien :</b> ${x}</span></div>`).join("")}${warn.map(x=>`<div>⚠️<span><b>À surveiller :</b> ${x}</span></div>`).join("")}<div>💡<span><b>Conseil :</b> ${tip}</span></div></div></div>`}
  h+=`<div class="note" style="margin:8px 2px 0;font-size:11px">Estimé avec les taux de ton dernier bilan · chiffre exact cette nuit vers 00 h 10, dans le bilan. La pub saisie ici n'est pas enregistrée dans le bilan.</div>`;
  return h}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ajfr]");if(!b)return;FR_OPEN=!FR_OPEN;renderMoneyToday()});
+document.addEventListener("click",e=>{if(!e.target.closest)return;if(e.target.closest("[data-ajtog]")){AJ_OPEN=!AJ_OPEN;renderMoneyToday();return}const b=e.target.closest("[data-ajfr]");if(!b)return;FR_OPEN=!FR_OPEN;renderMoneyToday()});
 function pubEstBox(L,po,ht){const d=todayStr();const E=(S.pubsJour||[]).find(x=>x.__id===d)||null;const m=E?+E.montant||0:0,a=E&&E.achats!=null?+E.achats:null;
  const res="";
  return `<div class="pubmini"><button class="pubico${m>0?" has":""}" data-pestog="1">Pub Meta du jour${m>0?` <span>· ${eur(m)}</span>`:" <span>+</span>"}</button>
