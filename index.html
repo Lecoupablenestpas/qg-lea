@@ -777,6 +777,11 @@ table.months tr:last-child td{border-bottom:none}
   <div class="pst"><div class="pt">LES CARTONS</div>
    <button class="pbtn" id="ck-add" style="margin:0 0 12px">+ Ajouter un carton</button>
    <div id="ck-list"></div></div>
+  <div class="pt-modal" id="ckr-modal" hidden><div class="pt-sheet" style="max-width:100vw;box-sizing:border-box">
+   <div class="pt-sh"><b id="ckr-t">Recompter</b><button class="pdel" id="ckr-x" title="Fermer">✕</button></div>
+   <div class="pt-form"><label class="pt-wide">Combien en as-tu maintenant ?<input id="ckr-q" type="number" inputmode="numeric" min="0" step="1"></label></div>
+   <div class="pt-fa"><button class="pt-save" id="ckr-ok">Enregistrer</button></div>
+  </div></div>
   <div class="pt-modal" id="ck-modal" hidden><div class="pt-sheet">
    <div class="pt-sh"><b id="ck-mt">Nouveau carton</b><button class="pdel" id="ck-x" title="Fermer">✕</button></div>
    <div class="ck-form">
@@ -785,7 +790,7 @@ table.months tr:last-child td{border-bottom:none}
     <div class="ck-2"><label>Prix payé pour la dernière commande (€ HT)<input id="ck-prix" type="number" inputmode="decimal" step="0.01" min="0" placeholder="189"></label><label>Quantité en stock aujourd'hui<input id="ck-qte" type="number" inputmode="numeric" step="1" min="0" placeholder="500"></label></div>
     <div class="ck-2"><label>Commandés, à recevoir<input id="ck-inc" type="number" inputmode="numeric" step="1" min="0" placeholder="0"></label><label>Arrivée prévue<input id="ck-arr" type="date"></label></div>
     <label>Dimensions (facultatif)<input id="ck-dim" placeholder="ex. 25 × 18 × 5 cm"></label>
-    <label>Lien pour recommander (facultatif)<input id="ck-url" type="url" inputmode="url" placeholder="https://…"></label>
+    <label>Lien (facultatif)<input id="ck-url" type="url" inputmode="url" placeholder="https://…"></label>
     <label>Photo du carton<span class="ck-ph"><img id="ck-img" alt="" hidden><input type="file" accept="image/*" id="ck-file"></span></label>
     <button class="pbtn" id="ck-save">Enregistrer</button>
     <button class="ck-del" id="ck-del" hidden>Supprimer ce carton</button>
@@ -2122,7 +2127,7 @@ function renderCartons(){const el=$("#ck-list");if(!el)return;const order=["1 et
   return `<div class="ri ckr" style="--c:${col}" data-ckopen="${esc(c.__id)}"><div class="ri-h"><span class="ckr-n">${c.photoId?`<img src="/_blob/${esc(c.photoId)}" alt="">`:`<button class="ckr-ph" data-ckopen2="${esc(c.__id)}" data-stop="1" title="Ajouter une photo">📷</button>`}<b>${esc(c.nom||"Carton")}</b></span><span class="ri-c">${chip}</span></div><div class="ri-b"><i style="width:${pct}%"></i></div>
   <small>Stock <strong>≈ ${left}</strong>${inc?` <span class="ck-inc">dont ${inc} à recevoir${c.arrivee?" le "+esc(new Date(c.arrivee+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"})):""}</span>`:""}${perDay>0?` · ~<strong>${perDay.toFixed(perDay<10?1:0).replace(".",",")} / jour</strong> · épuisé vers le <strong>${fd(Math.max(0,dleft))}</strong>`:""}</small>
   <small>Pour <strong>${esc((c.pour||"").toLowerCase())}</strong>${pc!=null?` · ${eur2(pc)} pièce`:""}${c.dim?" · "+esc(c.dim):""} · ${base} en main${c.compteLe?" le "+esc(new Date(c.compteLe+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"})):""}</small>
-  <div class="ckr-a">${safeUrl(c.lien)?`<a href="${esc(safeUrl(c.lien))}" target="_blank" rel="noopener" data-stop="1">${IC.link} Recommander</a>`:""}<button data-ckre="${esc(c.__id)}" data-stop="1">${IC.reload} Recompter</button><button data-ckopen2="${esc(c.__id)}" data-stop="1">${IC.edit} Modifier</button></div></div>`}).join("")+
+  <div class="ckr-a">${safeUrl(c.lien)?`<a href="${esc(safeUrl(c.lien))}" target="_blank" rel="noopener" data-stop="1">${IC.link} Lien</a>`:""}<button data-ckre="${esc(c.__id)}" data-stop="1">${IC.reload} Recompter</button><button data-ckopen2="${esc(c.__id)}" data-stop="1">${IC.edit} Modifier</button></div></div>`}).join("")+
   `<div class="note" style="font-size:11.5px">Le stock baisse tout seul avec les commandes de chaque bilan du jour : 1 ou 2 livres → « 1 et 2 livres », 3 livres et plus → « 3 livres et + », Intégrale → ${CK_GROUPS()["L'intégrale"]?"« L'intégrale »":"« 3 livres et + »"}. Recompte de temps en temps pour recaler.</div>`}
 function ckOpen(id,recount){CK_ED=id||null;CK_PH=null;setTimeout(()=>{if(recount){const q=$("#ck-qte");q.focus();q.select()}},50);const c=(S.cartons||[]).find(x=>x.__id===id)||{};
  $("#ck-mt").textContent=recount?"Recompter le stock":id?"Modifier le carton":"Nouveau carton";$("#ck-nom").value=c.nom||"";$("#ck-pour").value=c.pour||"1 et 2 livres";$("#ck-prix").value=c.prixTotal!=null?c.prixTotal:"";{const days=ckDays(),since=c.compteLe?days.filter(x=>x.d>c.compteLe):[];const left=Math.max(0,(+c.qte||0)-(c.pour==="Autre"?0:ckUse(c.pour,since)));$("#ck-qte").value=c.qte!=null?left:"";$("#ck-inc").value=c.aRecevoir||"";$("#ck-arr").value=c.arrivee||""}$("#ck-dim").value=c.dim||"";$("#ck-url").value=c.lien||"";$("#ck-file").value="";
@@ -2139,7 +2144,13 @@ $("#ck-save").onclick=async()=>{const nom=$("#ck-nom").value.trim();if(!nom){toa
   if(CK_ED)await write("cartons/"+CK_ED,d);else{d.le=d.maj;await addDoc("cartons",d)}ckClose();toast("Carton enregistré")}catch(err){toast(err&&err.message?err.message:"Enregistrement impossible.")}
  b.disabled=false;b.textContent="Enregistrer"};
 $("#ck-del").onclick=async e=>{const b=e.currentTarget;if(!CK_ED)return;if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Touche encore pour confirmer";setTimeout(()=>{delete b.dataset.sure;b.textContent="Supprimer ce carton"},3000);return}try{await db.doc("cartons/"+CK_ED).delete();ckClose();toast("Carton supprimé.")}catch(_){toast("Suppression impossible.")}};
-$("#ck-list").onclick=async e=>{const re=e.target.closest("[data-ckre]");if(re){ckOpen(re.dataset.ckre,true);return}
+let CKR=null;
+function ckrOpen(id){const c=(S.cartons||[]).find(x=>x.__id===id);if(!c)return;CKR=id;const days=ckDays(),since=c.compteLe?days.filter(x=>x.d>c.compteLe):[];const left=Math.max(0,(+c.qte||0)-(c.pour==="Autre"?0:ckUse(c.pour,since)));
+ $("#ckr-t").textContent="Recompter · "+(c.nom||"Carton");$("#ckr-q").value=c.qte!=null?left:"";$("#ckr-modal").hidden=false;document.body.style.overflow="hidden";setTimeout(()=>{const q=$("#ckr-q");q.focus();q.select()},50)}
+const ckrClose=()=>{$("#ckr-modal").hidden=true;document.body.style.overflow="";CKR=null};
+$("#ckr-x").onclick=ckrClose;$("#ckr-modal").onclick=e=>{if(e.target.id==="ckr-modal")ckrClose()};
+$("#ckr-ok").onclick=async()=>{const n=parseInt($("#ckr-q").value,10);if(!(n>=0)){toast("Indique le nombre de cartons.");return}const id=CKR;try{await write("cartons/"+id,{qte:n,compteLe:todayStr(),maj:new Date().toISOString()});ckrClose();toast("Stock mis à jour")}catch(_){toast("Enregistrement impossible.")}};
+$("#ck-list").onclick=async e=>{const re=e.target.closest("[data-ckre]");if(re){ckrOpen(re.dataset.ckre);return}
  const ed=e.target.closest("[data-ckopen2]");if(ed){ckOpen(ed.dataset.ckopen2);return}
  if(e.target.closest("[data-stop]"))return;const o=e.target.closest("[data-ckopen]");if(o)ckOpen(o.dataset.ckopen)};
 
