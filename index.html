@@ -188,6 +188,9 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 .ckx-step{display:flex;align-items:center;gap:8px;justify-content:center}.ckx-step button{width:52px;height:48px;border-radius:12px;border:1px solid var(--line);background:#f4efe7;font:700 14px var(--font);color:var(--ink);cursor:pointer}
 .ckx-step input{width:110px;height:48px;box-sizing:border-box;text-align:center;font-family:var(--font-d);font-size:26px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none;-moz-appearance:textfield}
 .ckx-step input::-webkit-outer-spin-button,.ckx-step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cout-f{display:grid;gap:10px;text-align:left;margin-top:4px}.cout-f label{font-size:12px;color:var(--ink2);display:grid;gap:4px}.cout-f input{height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:600 16px var(--font);color:var(--ink);background:#fff}
+.cout-r{margin-top:12px;font-size:14px;color:var(--ink2)}.cout-r b{font-family:var(--font-d);font-weight:400;font-size:22px;color:var(--ink)}
+.ri-cout{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--ink2)}.ri-cout em{font-style:normal;color:var(--ink2)}.ri-cout strong{color:var(--ink)}.ri-cout button{flex:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--tint);border-radius:9px;padding:5px 9px;font:700 11.5px var(--font);color:var(--ink);cursor:pointer}
 .ckx-b{display:flex;gap:8px;margin-top:18px}.ckx-b button{flex:1;height:46px;border-radius:12px;font:700 14px var(--font);cursor:pointer}.ckx-b .no{background:none;border:1px solid var(--line);color:var(--ink)}.ckx-b .ok{background:#15120d;border:0;color:#fff}
 .ri2{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:12px;padding:11px 12px;margin-bottom:8px}
 .ri2 .ri-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.ri2 .ri-h b{font-size:14.5px;font-weight:600}
@@ -784,6 +787,13 @@ table.months tr:last-child td{border-bottom:none}
   <div class="pst"><div class="pt">LES CARTONS</div>
    <button class="pbtn" id="ck-add" style="margin:0 0 12px">+ Ajouter un carton</button>
    <div id="ck-list"></div></div>
+  <div class="pt-modal" id="cout-modal" hidden style="align-items:center;padding:20px"><div class="ckx-box">
+   <div class="ckx-n" id="cout-t">Livre</div>
+   <div class="ckx-s">Ta dernière facture d'impression</div>
+   <div class="cout-f"><label>Prix total payé (€)<input id="cout-tot" type="number" inputmode="decimal" step="0.01" min="0" placeholder="ex. 6077"></label><label>Nombre d'exemplaires<input id="cout-qte" type="number" inputmode="numeric" step="1" min="1" placeholder="ex. 3250"></label></div>
+   <div class="cout-r" id="cout-r">—</div>
+   <div class="ckx-b"><button type="button" class="no" id="cout-x">Annuler</button><button type="button" class="ok" id="cout-ok">Enregistrer</button></div>
+  </div></div>
   <div class="pt-modal ckr-m" id="ckr-modal" hidden><div class="ckx-box">
    <div class="ckx-ph" id="ckr-ph"></div>
    <div class="ckx-n" id="ckr-t">Carton</div>
@@ -1204,7 +1214,7 @@ function renderReimpIn(el){if(!el)return;const dl=+((S.settings||{}).delaiImpres
  el.innerHTML=head+rows.map(({p,P,days,rel,neg})=>{const nm=esc((p.titre||"").replace(/^Le coupable n'est pas /,""));if(neg)return `<div class="ri" style="--c:#8a8075"><div class="ri-h"><b>${nm}</b><span class="ri-c">Stock à vérifier</span></div><small>Shopify indique <strong>${p.stock}</strong> : mets le stock réel à jour pour calculer la rupture.</small></div>`;
   const pd=P?P.r:0;const c=rel<=0?"var(--crit)":rel<=7?"#b45f06":"#1f7a45";const chip=rel<=0?"Recommande maintenant":"Avant le "+fd(rel);
   const pct=Math.max(4,Math.min(100,Math.round(days/90*100)));
-  return `<div class="ri" style="--c:${c}"><div class="ri-h"><b>${nm}</b><span class="ri-c">${chip}</span></div><div class="ri-b"><i style="width:${pct}%"></i></div><small>Stock <strong>${p.stock}</strong> · ~<strong>${pd.toFixed(pd<5?1:0).replace(".",",")} / jour</strong></small>${pd>0?`<small>${rel<=7?"⚠️":"🧘"} Rupture vers le <strong>${fd(days)}</strong> (${days} j de stock)</small>`:""}${pd>0?(rel>7?"":`<small>📦 Pour 3 mois de stock : <strong>${P.q3.toLocaleString("fr-FR")} ex.</strong></small>`):""}</div>`}).join("")}
+  return `<div class="ri" style="--c:${c}"><div class="ri-h"><b>${nm}</b><span class="ri-c">${chip}</span></div><div class="ri-b"><i style="width:${pct}%"></i></div><small>Stock <strong>${p.stock}</strong> · ~<strong>${pd.toFixed(pd<5?1:0).replace(".",",")} / jour</strong></small>${pd>0?`<small>${rel<=7?"⚠️":"🧘"} Rupture vers le <strong>${fd(days)}</strong> (${days} j de stock)</small>`:""}${pd>0?(rel>7?"":`<small>📦 Pour 3 mois de stock : <strong>${P.q3.toLocaleString("fr-FR")} ex.</strong>${+p.cout>0?` · ≈ ${eur(P.q3*(+p.cout))}`:""}</small>`):""}${el.id!=="sk-books"?"":`<div class="ri-cout"><span>Coût d'impression : <strong>${+p.cout>0?eur2(+p.cout)+" / livre":"—"}</strong>${p.coutQte?` <em>(${(+p.coutTotal).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})} € pour ${(+p.coutQte).toLocaleString("fr-FR")} ex.)</em>`:""}</span><button data-cout="${esc(p.__id)}">${IC.edit} Modifier</button></div>`}</div>`}).join("")}
 document.addEventListener("change",async e=>{if(!e.target.classList||!e.target.classList.contains("ri-pic"))return;try{const v=e.target.value||"";await write("settings/global",{finPic:v});S.settings.finPic=v;renderReimp();toast(v?"Fin du pic enregistrée":"Pic retiré")}catch(_){}});
 document.addEventListener("change",async e=>{if(!e.target.classList||!e.target.classList.contains("ri-delai"))return;const n=parseInt(e.target.value,10);if(!(n>0))return;try{await write("settings/global",{delaiImpression:n});S.settings.delaiImpression=n;renderReimp();toast("Délai enregistré")}catch(_){}});
 function todayStrip(p){const n=p.slides.length;return `<div class="seq td-seq">${p.slides.map((s,i)=>{const u=safeUrl(s.url);return `<div class="sl${p.kind==="carousel"||p.kind==="post"?" wide":""}">${u?(s.video||/\.(mp4|mov|webm)(\?|$)/i.test(s.url||"")?`<video src="${esc(u)}"${s.poster&&safeUrl(s.poster)?` poster="${esc(safeUrl(s.poster))}"`:""} muted loop playsinline autoplay controls preload="metadata" style="width:100%;display:block;border-radius:10px"></video>`:`<img src="${esc(u)}" alt="" loading="lazy" data-zoom="${esc(u)}">`):""}${n>1?`<div class="sn">${i+1}/${n}</div>`:""}</div>`}).join("")}</div>`}
@@ -1926,7 +1936,10 @@ const PT_SENT=["En attente de vidéo","Terminé"];
 const ptBooks=e=>PT_PROD.reduce((t,p)=>t+(+((e||{})[p.k])||0)*p.b,0);
 const ptWeight=e=>PT_PROD.reduce((t,p)=>t+(+((e||{})[p.k])||0)*p.w,0);
 const ptPortAuto=kg=>kg<=0?0:kg<=.5?3.46:kg<=1?3.88:kg<=2?4.71:5.54;
-function ptCost(p){const e=p.envoi||{};const prod=PT_PROD.reduce((t,x)=>t+(+e[x.k]||0)*x.c,0);const nb=ptBooks(e);const kg=ptWeight(e);const port=ptPortAuto(kg);const emb=nb>0?0.80:0;
+const BOOK_RE={lea1:/Léa - Tome 1$/,lea2:/Léa - Tome 2$/,marie1:/Marie - Tome 1$/,fest:/festival$/i};
+function coutLivre(k){const re=BOOK_RE[k];if(re){const p=(S.products||[]).find(x=>re.test(x.titre||""));if(p&&+p.cout>0)return +p.cout}
+ if(k==="integ")return ["lea1","lea2","marie1","fest"].reduce((t,x)=>t+coutLivre(x),0);const d=PT_PROD.find(x=>x.k===k);return d?d.c:0}
+function ptCost(p){const e=p.envoi||{};const prod=PT_PROD.reduce((t,x)=>t+(+e[x.k]||0)*coutLivre(x.k),0);const nb=ptBooks(e);const kg=ptWeight(e);const port=ptPortAuto(kg);const emb=nb>0?0.80:0;
  return{prod,port,emb,kg,autres:+p.autresFrais||0,nb,total:prod+port+emb+(+p.autresFrais||0)}}
 const ptSuivi=p=>{const v=String(p.suivi||"").trim();if(!v)return"";return /^https:\/\//.test(v)?v:"https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition="+encodeURIComponent(v)};
 const ptSentDate=p=>PT_SENT.includes(ptSt(p))?(p.dateEnvoi||(p.maj||p.le||"").slice(0,10)):null;
@@ -2161,9 +2174,18 @@ $("#ck-save").onclick=async()=>{const nom=$("#ck-nom").value.trim();if(!nom){toa
   if(CK_ED)await write("cartons/"+CK_ED,d);else{d.le=d.maj;await addDoc("cartons",d)}ckClose();toast("Carton enregistré")}catch(err){toast(err&&err.message?err.message:"Enregistrement impossible.")}
  b.disabled=false;b.textContent="Enregistrer"};
 $("#ck-del").onclick=async e=>{const b=e.currentTarget;if(!CK_ED)return;if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Touche encore pour confirmer";setTimeout(()=>{delete b.dataset.sure;b.textContent="Supprimer ce carton"},3000);return}try{await db.doc("cartons/"+CK_ED).delete();ckClose();toast("Carton supprimé.")}catch(_){toast("Suppression impossible.")}};
+let COUT=null;
+function coutCalc(){const t=parseFloat(String($("#cout-tot").value).replace(",",".")),q=parseInt($("#cout-qte").value,10);$("#cout-r").innerHTML=t>0&&q>0?`= <b>${eur2(t/q)}</b> le livre`:"—";return t>0&&q>0?{t,q}:null}
+function coutOpen(id){const p=(S.products||[]).find(x=>x.__id===id);if(!p)return;COUT=id;$("#cout-t").textContent=(p.titre||"").replace(/^Le coupable n'est pas /,"");$("#cout-tot").value=p.coutTotal||"";$("#cout-qte").value=p.coutQte||"";coutCalc();const cm=$("#cout-modal");if(cm.parentNode!==document.body)document.body.appendChild(cm);cm.hidden=false;document.body.style.overflow="hidden";setTimeout(()=>$("#cout-tot").focus(),50)}
+const coutClose=()=>{$("#cout-modal").hidden=true;document.body.style.overflow="";COUT=null};
+$("#cout-x").onclick=coutClose;$("#cout-modal").onclick=e=>{if(e.target.id==="cout-modal")coutClose()};$("#cout-tot").oninput=coutCalc;$("#cout-qte").oninput=coutCalc;
+$("#cout-ok").onclick=async()=>{const v=coutCalc();if(!v){toast("Indique le prix et le nombre d'exemplaires.");return}const p=(S.products||[]).find(x=>x.__id===COUT)||{};
+ const hist=Array.isArray(p.coutHist)?p.coutHist.slice():[];if(+p.cout>0)hist.push({cout:+p.cout,total:p.coutTotal||null,qte:p.coutQte||null,le:p.coutLe||null});
+ try{await write("products/"+COUT,{cout:Math.round(v.t/v.q*10000)/10000,coutTotal:Math.round(v.t*100)/100,coutQte:v.q,coutLe:todayStr(),coutSource:"facture",coutHist:hist.slice(-12)});coutClose();toast("Coût enregistré")}catch(_){toast("Enregistrement impossible.")}};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cout]");if(b){e.stopPropagation();coutOpen(b.dataset.cout)}});
 let CKR=null;
 function ckrOpen(id){const c=(S.cartons||[]).find(x=>x.__id===id);if(!c)return;CKR=id;const days=ckDays(),since=c.compteLe?days.filter(x=>x.d>c.compteLe):[];const left=Math.max(0,(+c.qte||0)-(c.pour==="Autre"?0:ckUse(c.pour,since)));
- $("#ckr-t").textContent=c.nom||"Carton";$("#ckr-ph").innerHTML=c.photoId?`<img src="/_blob/${esc(c.photoId)}" alt="">`:"📦";$("#ckr-q").value=c.qte!=null?left:"";$("#ckr-modal").hidden=false;document.body.style.overflow="hidden";setTimeout(()=>{const q=$("#ckr-q");q.focus();q.select()},50)}
+ $("#ckr-t").textContent=c.nom||"Carton";$("#ckr-ph").innerHTML=c.photoId?`<img src="/_blob/${esc(c.photoId)}" alt="">`:"📦";$("#ckr-q").value=c.qte!=null?left:"";{const m=$("#ckr-modal");if(m.parentNode!==document.body)document.body.appendChild(m);m.hidden=false}document.body.style.overflow="hidden";setTimeout(()=>{const q=$("#ckr-q");q.focus();q.select()},50)}
 const ckrClose=()=>{$("#ckr-modal").hidden=true;document.body.style.overflow="";CKR=null};
 $("#ckr-x").onclick=ckrClose;document.addEventListener("click",e=>{const d=e.target.closest&&e.target.closest("[data-ckrd]");if(!d)return;const q=$("#ckr-q");q.value=Math.max(0,(parseInt(q.value,10)||0)+(+d.dataset.ckrd))});$("#ckr-modal").onclick=e=>{if(e.target.id==="ckr-modal")ckrClose()};
 $("#ckr-ok").onclick=async()=>{const n=parseInt($("#ckr-q").value,10);if(!(n>=0)){toast("Indique le nombre de cartons.");return}const id=CKR;try{await write("cartons/"+id,{qte:n,compteLe:todayStr(),maj:new Date().toISOString()});ckrClose();toast("Stock mis à jour")}catch(_){toast("Enregistrement impossible.")}};
