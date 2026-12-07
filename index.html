@@ -203,7 +203,27 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 .ml-h{font-family:var(--font-d);font-weight:400;font-size:26px;margin:2px 0 2px}
 .ml-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.ml-chip{font:600 12.5px var(--font);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.ml-chip.on{background:var(--nav);color:#fff;border-color:var(--nav)}.ml-chip i{font-style:normal;color:#d92020;font-weight:700}
 .ml-card{-webkit-tap-highlight-color:rgba(0,0,0,.05);background:var(--card);border-radius:16px;padding:12px 13px;margin-bottom:10px;border:1px solid var(--line);border-left:5px solid var(--mc);cursor:pointer}.ml-card.done{opacity:.6}
-.ml-r1{display:flex;justify-content:space-between;align-items:center;gap:8px}.ml-ty{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;color:var(--mc);background:color-mix(in srgb,var(--mc) 12%,transparent)}
+.ml-r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sv{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--tint)}
+.sv-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 12px var(--font);letter-spacing:.6px;text-transform:uppercase;color:var(--ink2)}
+.sv-p{font:700 11.5px var(--font);padding:4px 9px;border-radius:999px;text-transform:none;letter-spacing:0;white-space:nowrap}
+.sv-p.o{background:rgba(180,95,6,.14);color:#b45f06}.sv-p.g{background:rgba(31,122,69,.13);color:#1f7a45}.sv-p.b{background:rgba(37,99,235,.12);color:#2563EB}.sv-p.r{background:rgba(192,38,30,.12);color:#c0261e}
+.sv-s{display:flex;flex-direction:column;margin-top:9px}
+.sv-s div{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.35;padding-bottom:8px;position:relative}
+.sv-s div:not(:last-child)::after{content:"";position:absolute;left:6px;top:15px;bottom:0;width:2px;background:var(--line)}
+.sv-s i{flex:none;width:14px;height:14px;border-radius:50%;margin-top:2px;background:#1f7a45;position:relative;z-index:1;box-sizing:border-box}
+.sv-s i.n{background:var(--card);border:2px solid #cfc8bb}
+.sv-s small{color:var(--ink2);display:block;font-size:11.5px}.sv-s .off{color:var(--ink2)}
+.ml-cs{flex:none;border:0;background:#fff4d6;border-radius:50%;width:32px;height:32px;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 0 2px #ffe3a3}
+#mlc-modal{align-items:center!important;padding:20px}
+.mlc-box{background:var(--card);border-radius:22px;width:100%;max-width:360px;max-height:82vh;overflow:auto;padding:20px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.25);box-sizing:border-box}
+.mlc-h{display:flex;align-items:flex-start;gap:10px}.mlc-h b{font:700 17px/1.3 var(--font);flex:1}.mlc-h .pdel{flex:none}
+.mlc-t{font-size:14px;line-height:1.5;margin:10px 0 0;color:var(--ink)}
+.mlc-st{margin:12px 0 0;padding:0;list-style:none;counter-reset:s}
+.mlc-st li{counter-increment:s;display:flex;gap:10px;font-size:13.5px;line-height:1.45;padding:8px 0;border-top:1px solid var(--line)}
+.mlc-st li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:#15120d;color:#fff;font:700 12px/22px var(--font);text-align:center}
+.mlc-w{margin-top:10px;font-size:12.5px;color:var(--ink2);background:var(--tint);border-radius:10px;padding:8px 10px}
+.mlc-ok{width:100%;margin-top:14px;border:0;border-radius:12px;padding:12px;background:#15120d;color:#fff;font:700 14px var(--font);cursor:pointer}.ml-ty{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;color:var(--mc);background:color-mix(in srgb,var(--mc) 12%,transparent)}
 .ml-d{font-size:11.5px;color:var(--ink2)}.ml-nm{font-size:15px;font-weight:700;margin:7px 0 2px}.ml-nm span{color:var(--ink2);font-weight:600;font-size:13px}.ml-cmd{display:inline-block;font-size:13px;background:#f4efe7;border-radius:8px;padding:4px 9px;margin:2px 0 6px}.ml-cmd b{font-size:14px}.ml-cmd span{color:var(--ink2)}
 .ml-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.ml-sort{display:inline-flex;align-items:center;gap:5px;font:600 12px var(--font);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 11px;cursor:pointer}.ml-sort small{font-size:12px}
 .ml-src{font-size:10.5px;font-weight:700;color:#5c6ac4;background:rgba(92,106,196,.12);border-radius:999px;padding:3px 7px}
@@ -379,6 +399,7 @@ button{font-family:var(--font);cursor:pointer}
   <div class="ml-chips" id="ml-chips"></div>
   <div id="ml-list"></div>
   <div class="pt-modal" id="ml-modal" hidden><div class="pt-sheet" id="ml-sheet"></div></div>
+  <div class="pt-modal" id="mlc-modal" hidden><div class="mlc-box" id="mlc-box"></div></div>
 </section>
 
 <section class="view" id="v-planning">
@@ -2262,9 +2283,14 @@ function mlPh(m,big){const P=(m.photos||[]).filter(x=>x&&safeUrl(x.url));return 
 function mlAtt(m){return (m.pieces||[]).filter(x=>x&&x.url).map(x=>/^\/_blob\//.test(x.url)?`<button class="ml-att" data-dl="${esc(x.url)}" data-fn="${esc(x.nom||"piece")}">📄 ${esc(x.nom||"Pièce jointe")}</button>`:`<a class="ml-att" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">📄 ${esc(x.nom||"Pièce jointe")}</a>`).join("")}
 function mlBtns(m,det){const sh=safeUrl(m.commandeUrl),gm=safeUrl(m.threadUrl),su=safeUrl(m.expedition&&m.expedition.suiviUrl);
  return `<div class="ml-bt">${sh?`<a class="k" href="${esc(sh)}" target="_blank" rel="noopener">Commande Shopify ↗</a>`:""}${(gm||m.commande||m.email)?`<button data-mlgm="${esc(m.__id)}">Ouvrir dans Gmail ↗</button>`:""}${det?"":`<button class="t" data-mltr="${esc(m.__id)}">${m.traite?"↩︎ À traiter":IC.ok+" Traité"}</button>`}</div>${det?`<div class="ml-bt">${su?`<a href="${esc(su)}" target="_blank" rel="noopener">Suivi du colis ↗</a>`:""}<button class="t" data-mltr="${esc(m.__id)}">${m.traite?"↩︎ Remettre à traiter":IC.ok+" Marquer traité"}</button></div>`:""}`}
-function mlCard(m){const t=mlT(m);return `<div class="ml-card${m.traite?" done":""}" style="--mc:${t[1]}" data-mlo="${esc(m.__id)}"><div class="ml-r1"><span class="ml-ty">${esc(t[0])}</span>${m.source==="shopify"?`<span class="ml-src">via Shopify</span>`:""}<span class="ml-d" style="margin-left:auto">${esc(mlWhen(m.recu))}</span></div>
+function mlSv(m){const v=m.suivi;if(!v||!Array.isArray(v.etapes)||!v.etapes.length)return"";const P={a_faire:["b","À faire"],cree:["o","Bordereau créé"],en_route:["o","En route"],livre:["g","Livré"],recu:["g","Reçu"],probleme:["r","Problème"]}[v.statut]||["o",""];
+ return `<div class="sv"><div class="sv-h">${v.type==="retour"?"🔄 Retour du livre":"📦 Renvoi du livre"}${P[1]?`<span class="sv-p ${P[0]}">${esc(P[1])}</span>`:""}</div><div class="sv-s">${v.etapes.map(x=>`<div><i class="${x.ok===false?"n":""}"></i><span class="${x.ok===false?"off":""}">${esc(x.texte||"")}${x.detail?`<small>${esc(x.detail)}</small>`:""}</span></div>`).join("")}</div></div>`}
+function mlCsB(m){const c=m.conseil;return c&&(c.texte||(c.etapes||[]).length)?`<button class="ml-cs" data-mlcs="${esc(m.__id)}" title="La meilleure solution" aria-label="La meilleure solution">💡</button>`:""}
+function mlCs(id){const m=(S.mails||[]).find(x=>x.__id===id);if(!m||!m.conseil)return;const c=m.conseil;const md=$("#mlc-modal");if(md.parentNode!==document.body)document.body.appendChild(md);
+ $("#mlc-box").innerHTML=`<div class="mlc-h"><b>💡 ${esc(c.titre||"La meilleure solution")}</b><button class="pdel" data-mlcx="1" title="Fermer">✕</button></div>${c.texte?`<p class="mlc-t">${esc(c.texte)}</p>`:""}${(c.etapes||[]).length?`<ol class="mlc-st">${c.etapes.map(x=>`<li><span>${esc(x)}</span></li>`).join("")}</ol>`:""}${c.attention?`<div class="mlc-w">⚠️ ${esc(c.attention)}</div>`:""}<button class="mlc-ok" data-mlcx="1">Compris</button>`;md.hidden=false}
+function mlCard(m){const t=mlT(m);return `<div class="ml-card${m.traite?" done":""}" style="--mc:${t[1]}" data-mlo="${esc(m.__id)}"><div class="ml-r1"><span class="ml-ty">${esc(t[0])}</span>${m.source==="shopify"?`<span class="ml-src">via Shopify</span>`:""}<span class="ml-d" style="margin-left:auto">${esc(mlWhen(m.recu))}</span>${m.traite?"":mlCsB(m)}</div>
  <div class="ml-nm">${esc(m.client||"Client")}</div><div class="ml-cmd">${m.commande?`Commande <b>${esc(m.commande)}</b>`:`<span>Commande introuvable</span>`}</div>${m.resume?`<div class="ml-rs">${esc(m.resume)}</div>`:""}
- ${mlPh(m)}${mlAtt(m)}${m.traite?mlDone(m):mlAl(m)}${mlBtns(m)}</div>`}
+ ${mlPh(m)}${mlAtt(m)}${m.traite?mlDone(m):mlAl(m)}${mlSv(m)}${mlBtns(m)}</div>`}
 function mlDone(m){return `<div class="ml-al green">${IC.ok} ${m.traitePar?esc(m.traitePar):"Marqué traité"}${m.traiteLe?` · ${esc(mlWhen(m.traiteLe))}`:""}</div>`}
 function renderMails(){const el=$("#ml-list");const lim=new Date(Date.now()-61*864e5).toISOString();const L=(S.mails||[]).filter(m=>!m.recu||String(m.recu)>=lim);const todo=L.filter(m=>!m.traite);
  const b=$("#bdg-mails");if(b){b.textContent=todo.length;b.hidden=!todo.length}
@@ -2281,7 +2307,7 @@ function mlOpen(id){const m=(S.mails||[]).find(x=>x.__id===id);const md=$("#ml-m
  const tl=(m.historique||[]).map(x=>`<div><i class="${x.ok===false?"g":""}"></i><span>${esc(x.texte||"")}</span></div>`).join("");
  $("#ml-sheet").innerHTML=`<div class="pt-sh"><span class="ml-ty" style="--mc:${t[1]}">${esc(t[0])}</span><button class="pdel" data-mlx="1" title="Fermer">✕</button></div>
  <div class="ml-nm" style="font-size:18px">${esc(m.client||"Client")}</div><div class="ml-cmd">${m.commande?`Commande <b>${esc(m.commande)}</b>${m.detailCommande?` · ${esc(m.detailCommande)}`:""}`:`<span>Commande introuvable</span>`}</div><div class="ml-d" style="margin-bottom:4px">${esc(mlWhen(m.recu))}${m.email?" · "+esc(m.email):""}</div>
- ${m.traite?mlDone(m):""}${mlAl(m)}
+ ${m.traite?mlDone(m):""}${mlAl(m)}${m.traite?"":(mlCsB(m)?`<div style="margin-top:8px;display:flex;align-items:center;gap:8px;font:700 13px var(--font);color:#8a5a00">${mlCsB(m)} La meilleure solution</div>`:"")}${mlSv(m)}
  ${m.citation||m.resume?`<div class="ml-sec">CE QUE ${m.genre==="m"?"IL":"ELLE"} DIT</div><div class="ml-q">${esc(m.citation||m.resume)}</div>`:""}
  ${(m.photos||[]).length||(m.pieces||[]).length?`<div class="ml-sec">PHOTOS ET PIÈCES JOINTES</div>${mlPh(m,true)}${mlAtt(m)}`:""}
  ${tl?`<div class="ml-sec">LA COMMANDE</div><div class="ml-tl">${tl}</div>`:""}
@@ -2289,6 +2315,8 @@ function mlOpen(id){const m=(S.mails||[]).find(x=>x.__id===id);const md=$("#ml-m
 document.addEventListener("click",async e=>{if(!e.target.closest)return;
  const f=e.target.closest("[data-mlf]");if(f){ML_F=f.dataset.mlf;renderMails();return}
  const so=e.target.closest("[data-mls]");if(so){ML_S=ML_S==="ancien"?"recent":"ancien";try{localStorage.setItem("mlSort",ML_S)}catch(err){}renderMails();return}
+ const csb=e.target.closest("[data-mlcs]");if(csb){e.stopPropagation();mlCs(csb.dataset.mlcs);return}
+ if(e.target.closest("[data-mlcx]")||e.target.id==="mlc-modal"){$("#mlc-modal").hidden=true;return}
  const gmb=e.target.closest("[data-mlgm]");if(gmb){e.stopPropagation();const m=(S.mails||[]).find(x=>x.__id===gmb.dataset.mlgm);if(!m)return;
   const q=m.commande?String(m.commande).split("·")[0].trim():(m.email||"");const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   if(!ios){const u=safeUrl(m.threadUrl);if(u){window.open(u,"_blank","noopener");return}}
