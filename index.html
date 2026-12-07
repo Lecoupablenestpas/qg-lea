@@ -1796,7 +1796,7 @@ let blNav={month:null,id:null};
 const MOIS_FR=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 function moisLabel(k){const p=k.split("-");return (MOIS_FR[+p[1]-1]||"")+" "+p[0]}
 function blMonth(b){const p=String(b.periode||"");if(b.type==="semaine"&&/^\d{4}-\d{2}-\d{2}$/.test(p))return addDays(p,6).slice(0,7);return p.slice(0,7)}
-function renderArchive(){const el=$("#bl-report");if(!el)return;const bs=[...S.bilans];
+function renderArchive(){const el=$("#bl-report");if(!el)return;const bs=[...S.bilans].filter(b=>!b.masque);
  if(SUB.bilan!=="archives"){blNav.id=null;blNav.month=null;blNav.year=false}
  if(blNav.year){el.innerHTML=`<button class="btn sm ghost" data-bk="root">← Archives</button>`+yearHTML();bindArch(el);return}
  if(blNav.id){const d=bs.find(b=>b.__id===blNav.id);
