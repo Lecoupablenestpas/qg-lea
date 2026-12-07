@@ -182,6 +182,13 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 .cp{display:inline-flex!important;align-items:center;justify-content:center;width:32px;height:32px;padding:0!important;border:1px solid var(--line)!important;background:var(--tint)!important;color:var(--ink)!important;border-radius:9px!important;cursor:pointer;flex:none;vertical-align:middle}.cp.done{background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important}.flab .cp{width:28px;height:28px;margin-left:8px}
 .cpl{display:inline-flex!important;align-items:center;gap:7px;width:auto!important;height:auto!important;padding:8px 12px!important;border:1px solid var(--line)!important;background:var(--tint)!important;color:var(--ink)!important;border-radius:10px!important;font:700 13px var(--font)!important;cursor:pointer}.cpl.done{background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important}
 .td-pub{margin-top:10px}
+#ckr-modal{align-items:center!important;align-items:center;padding:20px}.ckx-box{background:var(--card);border-radius:22px;width:100%;max-width:340px;padding:22px 20px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.ckx-ph{width:64px;height:64px;margin:0 auto 10px;border-radius:16px;background:#f4efe7;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden}.ckx-ph img{width:100%;height:100%;object-fit:cover}
+.ckx-n{font-family:var(--font-d);font-size:20px;letter-spacing:.3px}.ckx-s{font-size:13px;color:var(--ink2);margin:4px 0 14px}
+.ckx-step{display:flex;align-items:center;gap:8px;justify-content:center}.ckx-step button{width:52px;height:48px;border-radius:12px;border:1px solid var(--line);background:#f4efe7;font:700 14px var(--font);color:var(--ink);cursor:pointer}
+.ckx-step input{width:110px;height:48px;box-sizing:border-box;text-align:center;font-family:var(--font-d);font-size:26px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none;-moz-appearance:textfield}
+.ckx-step input::-webkit-outer-spin-button,.ckx-step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ckx-b{display:flex;gap:8px;margin-top:18px}.ckx-b button{flex:1;height:46px;border-radius:12px;font:700 14px var(--font);cursor:pointer}.ckx-b .no{background:none;border:1px solid var(--line);color:var(--ink)}.ckx-b .ok{background:#15120d;border:0;color:#fff}
 .ri2{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:12px;padding:11px 12px;margin-bottom:8px}
 .ri2 .ri-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.ri2 .ri-h b{font-size:14.5px;font-weight:600}
 .ri2 .ri-c{font-size:11px;font-weight:600;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:3px 8px;white-space:nowrap}
@@ -777,10 +784,12 @@ table.months tr:last-child td{border-bottom:none}
   <div class="pst"><div class="pt">LES CARTONS</div>
    <button class="pbtn" id="ck-add" style="margin:0 0 12px">+ Ajouter un carton</button>
    <div id="ck-list"></div></div>
-  <div class="pt-modal" id="ckr-modal" hidden><div class="pt-sheet" style="max-width:100vw;box-sizing:border-box">
-   <div class="pt-sh"><b id="ckr-t">Recompter</b><button class="pdel" id="ckr-x" title="Fermer">✕</button></div>
-   <div class="pt-form"><label class="pt-wide">Combien en as-tu maintenant ?<input id="ckr-q" type="number" inputmode="numeric" min="0" step="1"></label></div>
-   <div class="pt-fa"><button class="pt-save" id="ckr-ok">Enregistrer</button></div>
+  <div class="pt-modal ckr-m" id="ckr-modal" hidden><div class="ckx-box">
+   <div class="ckx-ph" id="ckr-ph"></div>
+   <div class="ckx-n" id="ckr-t">Carton</div>
+   <div class="ckx-s">Combien en as-tu maintenant ?</div>
+   <div class="ckx-step"><button type="button" data-ckrd="-10">−10</button><input id="ckr-q" type="number" inputmode="numeric" min="0" step="1"><button type="button" data-ckrd="10">+10</button></div>
+   <div class="ckx-b"><button type="button" class="no" id="ckr-x">Annuler</button><button type="button" class="ok" id="ckr-ok">Enregistrer</button></div>
   </div></div>
   <div class="pt-modal" id="ck-modal" hidden><div class="pt-sheet">
    <div class="pt-sh"><b id="ck-mt">Nouveau carton</b><button class="pdel" id="ck-x" title="Fermer">✕</button></div>
@@ -2146,9 +2155,9 @@ $("#ck-save").onclick=async()=>{const nom=$("#ck-nom").value.trim();if(!nom){toa
 $("#ck-del").onclick=async e=>{const b=e.currentTarget;if(!CK_ED)return;if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Touche encore pour confirmer";setTimeout(()=>{delete b.dataset.sure;b.textContent="Supprimer ce carton"},3000);return}try{await db.doc("cartons/"+CK_ED).delete();ckClose();toast("Carton supprimé.")}catch(_){toast("Suppression impossible.")}};
 let CKR=null;
 function ckrOpen(id){const c=(S.cartons||[]).find(x=>x.__id===id);if(!c)return;CKR=id;const days=ckDays(),since=c.compteLe?days.filter(x=>x.d>c.compteLe):[];const left=Math.max(0,(+c.qte||0)-(c.pour==="Autre"?0:ckUse(c.pour,since)));
- $("#ckr-t").textContent="Recompter · "+(c.nom||"Carton");$("#ckr-q").value=c.qte!=null?left:"";$("#ckr-modal").hidden=false;document.body.style.overflow="hidden";setTimeout(()=>{const q=$("#ckr-q");q.focus();q.select()},50)}
+ $("#ckr-t").textContent=c.nom||"Carton";$("#ckr-ph").innerHTML=c.photoId?`<img src="/_blob/${esc(c.photoId)}" alt="">`:"📦";$("#ckr-q").value=c.qte!=null?left:"";$("#ckr-modal").hidden=false;document.body.style.overflow="hidden";setTimeout(()=>{const q=$("#ckr-q");q.focus();q.select()},50)}
 const ckrClose=()=>{$("#ckr-modal").hidden=true;document.body.style.overflow="";CKR=null};
-$("#ckr-x").onclick=ckrClose;$("#ckr-modal").onclick=e=>{if(e.target.id==="ckr-modal")ckrClose()};
+$("#ckr-x").onclick=ckrClose;document.addEventListener("click",e=>{const d=e.target.closest&&e.target.closest("[data-ckrd]");if(!d)return;const q=$("#ckr-q");q.value=Math.max(0,(parseInt(q.value,10)||0)+(+d.dataset.ckrd))});$("#ckr-modal").onclick=e=>{if(e.target.id==="ckr-modal")ckrClose()};
 $("#ckr-ok").onclick=async()=>{const n=parseInt($("#ckr-q").value,10);if(!(n>=0)){toast("Indique le nombre de cartons.");return}const id=CKR;try{await write("cartons/"+id,{qte:n,compteLe:todayStr(),maj:new Date().toISOString()});ckrClose();toast("Stock mis à jour")}catch(_){toast("Enregistrement impossible.")}};
 $("#ck-list").onclick=async e=>{const re=e.target.closest("[data-ckre]");if(re){ckrOpen(re.dataset.ckre);return}
  const ed=e.target.closest("[data-ckopen2]");if(ed){ckOpen(ed.dataset.ckopen2);return}
