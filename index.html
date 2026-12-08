@@ -1803,15 +1803,24 @@ function clubMail(p,apres){const pr=(p.prenom||"").trim();const f=p.formule||"";
   :`Bonjour${pr?" "+pr:""},\n\nVotre abonnement au Club des Enquêteurs${f?" (formule "+f+")":""} se termine bientôt : votre dernière enquête est déjà dans l'appli.\n\nPour ne pas manquer les prochaines, vous pouvez reprendre un abonnement ici (la formule 1 an revient la moins chère par mois) :\n${CLUB_URL}\n\nÀ très vite,\nZoé`;
  return {sub,body}}
 function mailtoHref(to,sub,body,bcc){return "mailto:"+(to?encodeURIComponent(to):"")+"?"+(bcc?"bcc="+encodeURIComponent(bcc)+"&":"")+"subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body)}
+function clubNouveaux(c){/* nouveaux abonnés du mois : le bilan du jour le plus récent du mois (à jour chaque nuit) prime sur le relevé hebdo */
+ let n=c.nouveaux?+c.nouveaux.n||0:0,gain=+(c.nouveaux&&c.nouveaux.gainHT)||0;
+ const js=(S.bilans||[]).filter(b=>b.type==="jour"&&String(b.periode||"").slice(0,7)===c.mois).sort((a,b)=>a.periode<b.periode?1:-1);
+ for(const b of js){const t=[].concat(...(b.sections||[]).map(x=>x.tiles||[])).find(t=>/^abonnés club en/i.test(t.label||""));if(!t)continue;
+  const m=parseInt(String(t.value||"").replace(/[^\d]/g,""),10);if(!(m>=0))continue;
+  const f=String(t.note||"").split("·").map(x=>parseInt(x.replace(/[^\d]/g,""),10));
+  if(m>=n){if(f.length>=3&&f.slice(0,3).every(x=>x>=0)&&f[0]+f[1]+f[2]===m)gain=(f[0]*11.99+f[1]*10.99+f[2]*9.99)/1.2;else if(n>0)gain=gain/n*m;n=m}
+  break}
+ return{n,gain}}
 function clubFinsHTML(inner){const c=S.clubFins;if(!c||!c.mois)return"";
  const fins=c.fins||[],rep=fins.filter(p=>p.repris).length,att=fins.filter(p=>!p.repris);
- const perte=+c.perteHT||0,gain=+(c.nouveaux&&c.nouveaux.gainHT)||0,net=gain-perte;
+ const nv=clubNouveaux(c);const perte=+c.perteHT||0,gain=nv.gain,net=gain-perte;
  const term=(c.termines||[]).filter(p=>!p.repris);
  const row=(p,apres)=>{const m=clubMail(p,apres);return `<div class="cf-li"><div><b>${esc(p.prenom||"—")}</b> <small>· ${esc(p.formule||"")}${p.commande?" · "+esc(p.commande):""}</small></div>${p.repris?`<span class="cf-ok">${IC.ok} a repris</span>`:p.email?`<a class="cf-mail" href="${esc(mailtoHref(p.email,m.sub,m.body))}">✉️ Écrire</a>`:""}</div>`};
  const allBcc=att.map(p=>p.email).filter(Boolean).join(","),gm=clubMail({},false);
  return `${inner?`<div class="cf-sub">Fins d'abonnement</div>`:`<div class="fsec"><div class="fh"><b>LE CLUB · FINS D'ABONNEMENT</b><em>✦</em></div>`}
  <div class="cf-sum"><div class="cf-box"><div class="cf-l">Se terminent ${esc(c.moisLabel||c.mois)}</div><div class="cf-v num">${c.nFins!=null?c.nFins:fins.length}</div><div class="cf-s">font perdre − ${eur(perte)} HT / mois</div><div class="cf-rep">${fins.length?`<b>${rep}</b> ${rep>1?"ont":"a"} déjà repris`:"Ont repris : liste en attente"}</div></div>
- <div class="cf-box"><div class="cf-l">Nouveaux abonnés depuis le 1er ${esc(c.moisCourantLabel||"")}</div><div class="cf-v num">${c.nouveaux?c.nouveaux.n:0}</div><div class="cf-s">rapportent + ${eur(gain)} HT / mois</div></div></div>
+ <div class="cf-box"><div class="cf-l">Nouveaux abonnés depuis le 1er ${esc(c.moisCourantLabel||"")}</div><div class="cf-v num">${nv.n}</div><div class="cf-s">rapportent + ${eur(gain)} HT / mois</div></div></div>
  <div class="cf-f" style="padding:8px 14px 0">On compare ce que les départs font perdre chaque mois à ce que les nouveaux abonnés rapportent chaque mois.</div>
  <div class="cf-net ${net>=0?"ok":"ko"}">${net>=0?`${IC.ok} Pas de perte : les nouveaux abonnés compensent (+ ${eur(net)} HT / mois)`:`Il manque ${eur(-net)} HT / mois pour compenser les départs de ${esc(c.moisLabel||"")}`}</div>
  ${!fins.length&&c.nFins?`<div class="cf-f" style="padding-top:0">La liste nominative (prénoms, e-mails, « a repris ») arrive avec la prochaine mise à jour.</div>`:""}
