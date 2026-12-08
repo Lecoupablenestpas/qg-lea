@@ -330,6 +330,7 @@ button{font-family:var(--font);cursor:pointer}
     <a href="#bilan" data-v="bilan">Bilan</a>
     <a href="#stock" data-v="stock">Stock</a>
     <a href="#mails" data-v="mails">Mails urgents <span class="bdg num" id="bdg-mails" hidden>0</span></a>
+    <a href="#autres" data-v="autres">Autres mails <span class="bdg num" id="bdg-autres" hidden>0</span></a>
   </nav>
 </div></header>
 
@@ -400,7 +401,7 @@ button{font-family:var(--font);cursor:pointer}
 .pl-item.late{border-color:var(--crit)}
 </style>
 <section class="view" id="v-mails">
-  <div class="ml-top"><h2 class="ml-h">MAILS URGENTS</h2><button class="ml-sort" id="ml-sort" data-mls="1" title="Trier" aria-label="Trier"></button></div><div class="note" style="margin-bottom:12px">Annulations, remboursements, colis abîmés, erreurs… relevés toutes les heures dans ta boîte mail. Rien n'est répondu à ta place.</div>
+  <div class="ml-top"><h2 class="ml-h" id="ml-h">MAILS URGENTS</h2><button class="ml-sort" id="ml-sort" data-mls="1" title="Trier" aria-label="Trier"></button></div><div class="note" id="ml-note" style="margin-bottom:12px">Annulations, remboursements, colis abîmés, erreurs… relevés toutes les heures dans ta boîte mail. Rien n'est répondu à ta place.</div>
   <div class="ml-qw"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="ml-q" type="search" placeholder="N° de commande, mail, prénom ou nom" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button id="ml-qx" type="button" aria-label="Effacer" hidden>×</button></div>
   <div class="ml-chips" id="ml-chips"></div>
   <div id="ml-list"></div>
@@ -967,9 +968,10 @@ const SUB={rsview:"props",reseaux:"story",emailing:"tout",boutique:"tout",planni
 let S={settings:{seuilJours:21,seuilRouge:10,driveFolder:""},products:[],alerts:[],proposals:[],metrics:[],decisions:[],charte:[],journal:"",partners:[],veille:[],biblio:[],reports:{},bilans:[],pubs:[]};
 
 /* ---------- nav + sous-onglets ---------- */
-const VIEWS=["aujourdhui","mails","planning","reseaux","emailing","bilan","stock","partenariats"];
+const VIEWS=["aujourdhui","mails","autres","planning","reseaux","emailing","bilan","stock","partenariats"];
 function route(){let h=(location.hash||"#aujourdhui").slice(1);if(!VIEWS.includes(h))h="aujourdhui";
- VIEWS.forEach(v=>$("#v-"+v).classList.toggle("on",v===h));
+ VIEWS.forEach(v=>{if(v!=="autres")$("#v-"+v).classList.toggle("on",v===h||(v==="mails"&&h==="autres"))});
+ {const md=h==="autres"?"moins":"urgent";if(typeof ML_MODE!=="undefined"&&ML_MODE!==md){ML_MODE=md;ML_F="tout";try{renderMails()}catch(e){}}}
  document.querySelectorAll("nav.main a").forEach(a=>a.classList.toggle("on",a.dataset.v===h));
  const on=document.querySelector("nav.main a.on");if(on&&on.scrollIntoView)try{on.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}}
 window.addEventListener("hashchange",()=>{route();try{renderBilan()}catch(e){}});
@@ -1488,7 +1490,7 @@ function scriptCard(p,j,n){const kept=p.statut==="valide";
   <div class="cacts">${kept?`<button class="btn" data-act="pub">🎙 Enregistré</button>`:`<button class="btn ok" data-act="valide">${IC.ok} Je le garde</button><button class="btn" data-act="a_corriger">${IC.edit} Corriger</button><button class="btn" data-act="refuse" style="color:var(--crit)">${IC.no} Pas pour moi</button>`}</div>
  </div>`}
 function rsTriGrid(){if(typeof triList!=="function"||!triList().length)return "";const T=triList();const triNew=p=>!p.versionDe;const thumb=p=>{const sl=(p.slides||[]).filter(x=>x&&x.url);const f=sl[0];const vid=f&&(f.video||/\.(mp4|mov|webm)$/i.test(f.url));
-   return `<button class="tri-th${p.statut==="a_corriger"?" fix":""}" data-tri1="${esc(p.__id)}">${f?(vid?(f.poster?`<img src="${esc(f.poster)}" alt="" loading="lazy">`:`<video src="${esc(f.url)}" muted playsinline preload="metadata"></video>`):`<img src="${esc(f.url)}" alt="" loading="lazy">`):`<span class="tri-thx">${esc(p.hook||p.titre||"")}</span>`}${sl.length>1?`<i class="tri-nb">${sl.length}</i>`:""}${vid?`<i class="tri-pl">▶</i>`:""}${p.statut==="a_corriger"?`<i class="tri-new tri-fix">À corriger</i>`:p.versionDe?`<i class="tri-new tri-mod">Modifié</i>`:p.commande?`<i class="tri-new tri-cmd">Commande</i>`:triNew(p)?`<i class="tri-new">Nouveau</i>`:""}</button>`};
+   return `<button class="tri-th${p.statut==="a_corriger"?" fix":""}" data-tri1="${esc(p.__id)}">${f?(vid?(f.poster?`<img src="${esc(f.poster)}" alt="" loading="lazy">`:`<video src="${esc(f.url)}" muted playsinline preload="metadata"></video>`):`<img src="${esc(f.url)}" alt="" loading="lazy">`):`<span class="tri-thx">${esc(p.hook||p.titre||"")}</span>`}${sl.length>1?`<i class="tri-nb">${sl.length}</i>`:""}${vid?`<i class="tri-pl">▶</i>`:""}${(()=>{const w=triManque(p).length?"⚠️ ":"";return p.statut==="a_corriger"?`<i class="tri-new tri-fix">${w}À corriger</i>`:p.versionDe?`<i class="tri-new tri-mod">${w}Modifié</i>`:p.commande?`<i class="tri-new tri-cmd">${w}Commande</i>`:triNew(p)?`<i class="tri-new">${w}Nouveau</i>`:w?`<i class="tri-new tri-mod">⚠️ Il manque</i>`:""})()}</button>`};
    const grids=SUB.reseaux==="reel"?[["🎬 réel","🎬 réels",T.filter(p=>p.kind!=="script")],["🎙 script voix off","🎙 scripts voix off",T.filter(p=>p.kind==="script")]]:[[...(TRI_N[SUB.reseaux]||["proposition","propositions"]),T]];
    return grids.filter(g=>g[2].length).map(([a1,a2,L])=>`<div class="tri-lb">${L.length} ${L.length>1?a2:a1} à trier</div><div class="tri-grid">${L.map(thumb).join("")}</div>`).join("")}
 function renderReseaux(){try{triBtn()}catch(e){}try{const T={story:"#b50f0f",reel:"#7a4fb0",carousel:"#0f7c8c",pin:"#0f7c8c",archives:"#8a8075"};document.getElementById("v-reseaux").style.setProperty("--tab",T[SUB.reseaux]||"#b50f0f");const ct={story:"story",reel:"reel",carousel:"carousel"}[SUB.reseaux];if(ct&&typeof CMD_T!=="undefined"&&!window.__cmdTouched){CMD_T=ct;document.querySelectorAll("#cmd-types button").forEach(b=>b.classList.toggle("on",b.dataset.t===ct))}document.getElementById("cmd-box").style.display=SUB.reseaux==="archives"?"none":""}catch(e){}const soc=S.proposals.filter(p=>p.kind!=="email");
@@ -1601,7 +1603,7 @@ function renderEmails(){const all=S.proposals.filter(p=>p.kind==="email"&&p.stat
  {const now=new Date(),mo=now.toISOString().slice(0,7);const sent=all.filter(p=>p.statut==="publie"&&String(p.pubLe||p.scheduledFor||"").slice(0,7)===mo).length;const used=sent*2500;$("#em-q").textContent=Math.max(0,Math.floor((9000-used)/2500));$("#em-quota").innerHTML=`Quota Brevo : <strong>${used.toLocaleString("fr-FR")} / 9 000</strong> e-mails ce mois-ci · ≈ 2 500 abonnés → <strong>${Math.max(0,Math.floor((9000-used)/2500))}</strong> envoi(s) à toute la liste possible(s) d'ici la fin du mois.`}
  const tri=all.filter(p=>p.statut==="a_valider");const rest=list.filter(p=>p.statut!=="a_valider");
  const g=(f==="tout"||f==="atraiter")&&tri.length?`<div class="tri-lb" style="--tab:#0f7c8c">${tri.length} e-mail${tri.length>1?"s":""} à trier</div><div class="em-grid">${tri.map(p=>{const im=EM_IMG[p.__id];const ty=p.type==="saisonnier"?"🎄 Saisonnier":p.type==="produit"?"📦 Produit":"";
-  return `<button class="em-th" data-tri1="${esc(p.__id)}"><div class="em-im" data-emh="${esc(p.__id)}">${p.versionDe?`<i class="tri-new tri-mod" style="z-index:3">Modifié</i>`:p.commande?`<i class="tri-new tri-cmd" style="z-index:3">Commande</i>`:`<i class="tri-new" style="z-index:3">Nouveau</i>`}${EM_H[p.__id]?"":`<span>✉️</span>`}${ty?`<i>${esc(ty)}</i>`:""}</div><b>${esc(p.hook||p.titre||"")}</b>${p.hook&&p.titre&&p.titre!==p.hook?`<small>${esc(p.titre)}</small>`:""}</button>`}).join("")}</div>`:"";
+  return `<button class="em-th" data-tri1="${esc(p.__id)}"><div class="em-im" data-emh="${esc(p.__id)}">${(()=>{const w=triManque(p).length?"⚠️ ":"";return p.versionDe?`<i class="tri-new tri-mod" style="z-index:3">${w}Modifié</i>`:p.commande?`<i class="tri-new tri-cmd" style="z-index:3">${w}Commande</i>`:`<i class="tri-new" style="z-index:3">${w}Nouveau</i>`})()}${EM_H[p.__id]?"":`<span>✉️</span>`}${ty?`<i>${esc(ty)}</i>`:""}</div><b>${esc(p.hook||p.titre||"")}</b>${p.hook&&p.titre&&p.titre!==p.hook?`<small>${esc(p.titre)}</small>`:""}</button>`}).join("")}</div>`:"";
  $("#em-list").innerHTML=g+(rest.length?rest.map(emailCard).join(""):(g?"":`<div class="empty">Rien ici pour l'instant.</div>`));
  bindCards($("#em-list"));emImgs(tri)}
 const EM_IMG={},EM_H={};let EM_BUSY=false;
@@ -2332,7 +2334,8 @@ $("#vs-modal").addEventListener("click",e=>{if(e.target.id==="vs-modal"||e.targe
  document.addEventListener("click",e=>{const sl=e.target.closest(".sl[data-lp]");if(sl){delete sl.dataset.lp;e.stopPropagation();e.preventDefault()}},true);
  document.addEventListener("contextmenu",e=>{if(e.target.closest(".ccard .seq .sl[data-si]"))e.preventDefault()})})();
 /* ---------- MAILS URGENTS ---------- */
-const ML_T={annulation:["Annulation","#d92020"],remboursement:["Remboursement","#EC4899"],retour:["Retour demandé","#0EA5E9"],abime:["Colis abîmé","#F97316"],erreur:["Erreur de commande","#8B5CF6"],nonrecu:["Pas reçu","#3B82F6"],adresse:["Adresse","#10B981"],autre:["Autre","#6B7280"]};
+var ML_MODE=location.hash==="#autres"?"moins":"urgent";
+const ML_T={annulation:["Annulation","#d92020"],remboursement:["Remboursement","#EC4899"],retour:["Retour demandé","#0EA5E9"],abime:["Colis abîmé","#F97316"],erreur:["Erreur de commande","#8B5CF6"],nonrecu:["Pas reçu","#3B82F6"],adresse:["Adresse","#10B981"],question:["Question","#14B8A6"],abonnement:["Abonnement","#A855F7"],partenariat:["Partenariat","#F59E0B"],autre:["Autre","#6B7280"]};
 let ML_Q="",ML_F="tout",ML_OPEN=null,ML_S="recent";try{ML_S=localStorage.getItem("mlSort")||"recent"}catch(e){}
 if(ML_S!=="ancien")ML_S="recent";
 const mlT=m=>ML_T[m.type]||ML_T.autre;
@@ -2376,13 +2379,15 @@ function mlThen(m){const v=m.suivi;const L=(v.aRenvoyer||[]).filter(Boolean),pr=
  if(v.ensuite)it.push(esc(v.ensuite));
  return it.length?`<div class="ml-then"><i>${v.statut==="dispo"||(v.nonRetire&&v.statut!=="recu"&&!v.choix)?"Ensuite":"À faire"}</i>${it.map(z=>`<div>${z}</div>`).join("")}</div>`:""}
 function mlCard(m){const t=mlT(m);const P=mlPrio(m);if(P&&ML_F!=="traites")return mlCardP(m,P);return `<div data-mid="${esc(m.__id)}" class="ml-card${ML_SEL===m.__id?" sel":""}${m.traite?" done":""}${P?" prio "+P:""}" style="--mc:${t[1]}" data-mlo="${esc(m.__id)}">${P?`<div class="ml-prio ${P}">${mlPrioTxt(m)}</div>`:""}<div class="ml-r1"><span class="ml-ty">${esc(t[0])}</span>${m.source==="shopify"?`<span class="ml-src">via Shopify</span>`:""}<span class="ml-d" style="margin-left:auto">${esc(mlWhen(m.recu))}</span>${m.traite?"":mlCsB(m)}</div>
- <div class="ml-nm">${esc(m.client||"Client")}</div><div class="ml-cmd">${m.commande?`Commande <b>${esc(m.commande)}</b>`:`<span>Commande introuvable</span>`}</div>${m.resume?`<div class="ml-rs">${esc(m.resume)}</div>`:""}
+ <div class="ml-nm">${esc(m.client||"Client")}</div>${m.commande||m.niveau!=="moins"?`<div class="ml-cmd">${m.commande?`Commande <b>${esc(m.commande)}</b>`:`<span>Commande introuvable</span>`}</div>`:""}${m.resume?`<div class="ml-rs">${esc(m.resume)}</div>`:""}
  ${mlPR(m)}${mlPh(m)}${mlAtt(m)}${m.traite?mlDone(m):mlAl(m)}${mlSv(m)}${mlBtns(m)}</div>`}
 function mlDone(m){return `<div class="ml-al green">${IC.ok} ${m.traitePar?esc(m.traitePar):"Marqué traité"}${m.traiteLe?` · ${esc(mlWhen(m.traiteLe))}`:""}</div>`}
 function mlNorm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/#/g,"")}
 function mlHay(m){return mlNorm([m.commande,m.email,m.emailCommande,m.emailsCommande,m.nomComplet,m.client].join(" "))}
-function renderMails(){const el=$("#ml-list");const lim=new Date(Date.now()-61*864e5).toISOString();const L=(S.mails||[]).filter(m=>!m.recu||String(m.recu)>=lim);const todo=L.filter(m=>!m.traite);
- const b=$("#bdg-mails");if(b){b.textContent=todo.length;b.hidden=!todo.length}
+function triManque(p){const m=p&&p.manque;return Array.isArray(m)?m.filter(Boolean).map(String):m?[String(m)]:[]}
+function renderMails(){const el=$("#ml-list");const lim=new Date(Date.now()-61*864e5).toISOString();const L0=(S.mails||[]).filter(m=>!m.recu||String(m.recu)>=lim);const mo=m=>m.niveau==="moins";const L=L0.filter(m=>ML_MODE==="moins"?mo(m):!mo(m));const todo=L.filter(m=>!m.traite);
+ {const nU=L0.filter(m=>!m.traite&&!mo(m)).length,nM=L0.filter(m=>!m.traite&&mo(m)).length;const b=$("#bdg-mails");if(b){b.textContent=nU;b.hidden=!nU}const b2=$("#bdg-autres");if(b2){b2.textContent=nM;b2.hidden=!nM}}
+ {const H=$("#ml-h"),N=$("#ml-note");if(H)H.textContent=ML_MODE==="moins"?"AUTRES MAILS":"MAILS URGENTS";if(N)N.textContent=ML_MODE==="moins"?"Questions, abonnements, partenariats… les mails clients moins pressés, relevés toutes les heures. Rien n'est répondu à ta place.":"Annulations, remboursements, colis abîmés, erreurs… relevés toutes les heures dans ta boîte mail. Rien n'est répondu à ta place."}
  if(!el)return;
  const cnt=k=>todo.filter(m=>(ML_T[m.type]?m.type:"autre")===k).length;
  $("#ml-sort").innerHTML=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ML_S==="ancien"?'<path d="M3 8l4-4 4 4"/><path d="M7 4v16"/>':'<path d="M3 16l4 4 4-4"/><path d="M7 20V4"/>'}<path d="M13 6h8"/><path d="M13 12h6"/><path d="M13 18h4"/></svg><small>${ML_S==="ancien"?"Plus ancien":"Plus récent"}</small>`;
@@ -2393,7 +2398,7 @@ function renderMails(){const el=$("#ml-list");const lim=new Date(Date.now()-61*8
  if(ML_F!=="traites"){V=V.filter(m=>mlPrio(m)==="r").concat(V.filter(m=>mlPrio(m)==="o"),V.filter(m=>!mlPrio(m)))}
  const qt=mlNorm(ML_Q).split(/\s+/).filter(Boolean);$("#ml-chips").style.display=qt.length?"none":"";
  if(qt.length){V=L.filter(m=>{const h=mlHay(m);return qt.every(t=>h.includes(t))}).sort(rec);el.innerHTML=`<div class="ml-qn">${V.length?V.length+(V.length>1?" fiches trouvées":" fiche trouvée")+" (traitées comprises)":""}</div>`+(V.length?V.map(mlCard).join(""):`<div class="empty">Aucune fiche pour « ${esc(ML_Q.trim())} ».</div>`);if(ML_OPEN)mlOpen(ML_OPEN);return}
- el.innerHTML=V.length?V.map(mlCard).join(""):`<div class="empty">${ML_F==="traites"?"Rien de traité pour l'instant.":L.length?"Rien d'urgent dans cette catégorie 🎉":"Les mails urgents arrivent au prochain relevé (toutes les heures)."}</div>`;
+ el.innerHTML=V.length?V.map(mlCard).join(""):`<div class="empty">${ML_F==="traites"?"Rien de traité pour l'instant.":L.length?(ML_MODE==="moins"?"Rien dans cette catégorie 🎉":"Rien d'urgent dans cette catégorie 🎉"):(ML_MODE==="moins"?"Les autres mails arrivent au prochain relevé (toutes les heures).":"Les mails urgents arrivent au prochain relevé (toutes les heures).")}</div>`;
  if(ML_OPEN)mlOpen(ML_OPEN)}
 function mlOpen(id){const m=(S.mails||[]).find(x=>x.__id===id);const md=$("#ml-modal");if(!m){md.hidden=true;ML_OPEN=null;return}ML_OPEN=id;const t=mlT(m),e=m.expedition||{};
  const tl=(m.historique||[]).map(x=>`<div><i class="${x.ok===false?"g":""}"></i><span>${esc(x.texte||"")}</span></div>`).join("");
@@ -2654,6 +2659,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
 .tri-th small{position:absolute;left:0;right:0;bottom:0;padding:14px 5px 4px;font-size:9.5px;font-weight:700;color:#fff;text-align:left;line-height:1.2;background:linear-gradient(transparent,rgba(0,0,0,.75));max-height:44px;overflow:hidden}
 .tri-nb{position:absolute;top:5px;right:5px;min-width:18px;height:18px;border-radius:9px;background:rgba(0,0,0,.65);color:#fff;font:700 10.5px/18px var(--font);font-style:normal;text-align:center;padding:0 4px}
 .td-kind{display:inline-block;color:#fff;font:700 11.5px/1 var(--font);padding:5px 10px;border-radius:999px;margin-bottom:10px}
+.tri-manq{margin-top:6px;padding:7px 9px;border-radius:9px;background:#FEF3C7;color:#78350F}.tri-manq ul{margin:3px 0 0;padding-left:18px}
 .tri-new.tri-mod{background:#2563EB!important;color:#fff!important}.tri-new.tri-cmd{background:#15120d!important;color:#fff!important}.tri-cmdb{margin:10px 14px 0;padding:10px 12px;border-radius:12px;background:rgba(21,18,13,.06);border:1px solid rgba(21,18,13,.18);font-size:12.5px;line-height:1.5}.tri-cmdb b{display:inline-block;background:#15120d;color:#fff;border-radius:999px;padding:3px 9px;font-size:11px;margin-bottom:5px}.tri-modb{margin:10px 14px 0;padding:10px 12px;border-radius:12px;background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.25);font-size:12.5px;line-height:1.5}.tri-modb b{display:flex;align-items:center;gap:6px;color:#2563EB;margin-bottom:4px}.tri-modb small{color:var(--ink2)}.tri-modb ul{margin:2px 0 0;padding-left:18px}
 .tri-new{position:absolute;top:5px;left:5px;z-index:2;font-style:normal;background:#d92020;color:#fff;font:700 10px/1 var(--font);padding:4px 7px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .tri-fix{background:#b45f06!important}
@@ -2745,7 +2751,7 @@ function triRender(){let ov=document.getElementById("tri-ov");if(!ov){ov=documen
  ${TRI.dq===TRI.k?`<div class="tri-dq"><b>Supprimer cette slide uniquement ?</b><small>Les autres slides restent telles quelles.</small><div><button data-tri="dqno">Annuler</button><button class="y" data-tri="dqyes">Oui, supprimer</button></div></div>`:TRI.st[TRI.k]==="drop"?`<div class="tri-dn">${IC.trash} Cette slide sera supprimée.</div>`:""}<div class="tri-why" id="tri-why" style="display:${TRI.st[TRI.k]==="ko"?"block":"none"}"><textarea id="tri-wi" rows="3" placeholder="Pourquoi pas cette slide ? Explique-moi ce qui ne va pas, je la refais.">${esc(TRI.why[TRI.k]||"")}</textarea></div>
  ${TRI.ask?`<div class="tri-ask"><b>${TRI.ask==="no"?"Pourquoi tu n'en veux pas ? (facultatif)":"Qu'est-ce que je change ?"}</b><textarea id="tri-aw" rows="5" placeholder="${TRI.ask==="no"?"Tu peux laisser vide. Si tu dis pourquoi, je m'en sers pour les prochaines.":"Explique autant que tu veux : ce qui ne va pas, ce que tu aurais préféré… Je m'en sers pour les prochaines."}">${esc(TRI.askTxt||"")}</textarea><div class="tri-ask-b"><button data-tri="askno">Annuler</button><button class="yes" data-tri="askok">${TRI.ask==="no"?IC.no+" Refuser":IC.edit+" Envoyer"}</button></div></div>`:""}
  ${p.commande?`<div class="tri-cmdb"><b>Commande</b>${p.base?`<div>Tu avais demandé : « ${esc(String(p.base).replace(/^Commande du [^:]*:\s*/,"").trim())} »</div>`:""}</div>`:""}
- ${p.versionDe?`<div class="tri-modb"><b>${IC.edit} Modifié</b>${p.corrigeSelon?`<div><small>Tu avais demandé :</small> « ${esc(String(p.corrigeSelon).replace(/\s*·\s*Garder telles quelles[^.]*\.?/,"").trim())} »</div>`:""}${(Array.isArray(p.modifs)&&p.modifs.length)?`<div><small>Ce que j'ai changé :</small><ul>${p.modifs.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:p.modifs?`<div><small>Ce que j'ai changé :</small> ${esc(p.modifs)}</div>`:""}</div>`:""}
+ ${(p.versionDe||triManque(p).length)?`<div class="tri-modb"><b>${p.versionDe?IC.edit+" Modifié":"⚠️ À savoir"}</b>${p.versionDe?`${p.corrigeSelon?`<div><small>Tu avais demandé :</small> « ${esc(String(p.corrigeSelon).replace(/\s*·\s*Garder telles quelles[^.]*\.?/,"").trim())} »</div>`:""}${(Array.isArray(p.modifs)&&p.modifs.length)?`<div><small>Ce que j'ai changé :</small><ul>${p.modifs.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:p.modifs?`<div><small>Ce que j'ai changé :</small> ${esc(p.modifs)}</div>`:""}`:""}${triManque(p).length?`<div class="tri-manq"><small>⚠️ Il me manque :</small><ul>${triManque(p).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}</div>`:""}
  <div class="tri-txt">${p.kind==="email"?`<h3>${esc(p.titre||"")}</h3>`:""}<p>${esc(p.hook||p.legende||"")}</p></div>
  <div class="tri-hint">${!all?`👆 Touche l'image pour voir la suite (${TRI.seen.size}/${n})`:ko?`${ko} slide${ko>1?"s":""} à refaire · les autres sont gardées`:(TRI.one?"Décide avec les boutons":"‹ › ou glisse pour changer de proposition · décide avec les boutons")}</div>
  ${p.kind==="script"?(TRI.sdq?`<div class="tri-dq" style="margin:8px 14px 0"><b>Supprimer ce script ?</b><small>Il ne sera pas remplacé.</small><div><button data-tri="sdqno">Annuler</button><button class="y" data-tri="sdqyes">Oui, supprimer</button></div></div>`:`<div style="text-align:center;margin-top:8px"><button class="tri-sdel" data-tri="sdel">${IC.trash} Supprimer ce script</button></div>`):""}
