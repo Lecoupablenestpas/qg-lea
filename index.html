@@ -200,6 +200,7 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 .ri-g small{display:block;font-size:9.5px;color:var(--ink2);white-space:nowrap;letter-spacing:.2px}.ri-g b{display:block;font-size:13.5px;font-weight:700;margin-top:2px;white-space:nowrap}
 .ri-g .hot b{color:var(--c)}.ri-g .q{background:#f7f3ec}.ri-g .q b{font-size:15px}
 .splan{font-size:12px;margin-top:5px;padding:5px 8px;border-radius:8px;background:rgba(31,122,69,.08);color:#1f6b3e;line-height:1.4}.splan.warn{background:rgba(214,152,36,.13);color:#8a5a00}.splan.crit{background:rgba(217,32,32,.08);color:#a3141a}
+.ml-mode{display:flex;gap:6px;margin:4px 0 10px}.ml-mode a{flex:1;text-align:center;text-decoration:none;font-weight:700;font-size:14px;padding:10px 8px;border-radius:12px;background:#fff;color:#15120d;border:1px solid rgba(21,18,13,.12)}.ml-mode a.on{background:#15120d;color:#fff;border-color:#15120d}.ml-mode a i{font-style:normal;margin-left:4px;color:#d92020}.ml-mode a.on i{color:#ff8a8a}.ml-mode a i:empty{display:none}
 .ml-h{font-family:var(--font-d);font-weight:400;font-size:26px;margin:2px 0 2px}
 .ml-qw{position:relative;display:flex;align-items:center;margin-bottom:10px}.ml-qw svg{position:absolute;left:12px;color:var(--mute,#8a8478);pointer-events:none}.ml-qw input{width:100%;font:500 15px var(--font);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 36px 11px 36px;outline:none;-webkit-appearance:none;appearance:none}.ml-qw input:focus{border-color:var(--nav)}.ml-qw input::-webkit-search-cancel-button{display:none}.ml-qw button{position:absolute;right:6px;border:0;background:none;font:400 22px var(--font);color:var(--mute,#8a8478);width:30px;height:30px;cursor:pointer}.ml-qn{font:600 12.5px var(--font);color:var(--mute,#8a8478);margin:0 2px 10px}
 .ml-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.ml-chip{font:600 12.5px var(--font);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.ml-chip.on{background:var(--nav);color:#fff;border-color:var(--nav)}.ml-chip i{font-style:normal;color:#d92020;font-weight:700}
@@ -329,8 +330,7 @@ button{font-family:var(--font);cursor:pointer}
     <a href="#partenariats" data-v="partenariats">Partenariats</a>
     <a href="#bilan" data-v="bilan">Bilan</a>
     <a href="#stock" data-v="stock">Stock</a>
-    <a href="#mails" data-v="mails">Mails urgents <span class="bdg num" id="bdg-mails" hidden>0</span></a>
-    <a href="#autres" data-v="autres">Autres mails <span class="bdg num" id="bdg-autres" hidden>0</span></a>
+    <a href="#mails" data-v="mails">Mails <span class="bdg num" id="bdg-mails" hidden>0</span></a>
   </nav>
 </div></header>
 
@@ -401,7 +401,7 @@ button{font-family:var(--font);cursor:pointer}
 .pl-item.late{border-color:var(--crit)}
 </style>
 <section class="view" id="v-mails">
-  <div class="ml-top"><h2 class="ml-h" id="ml-h">MAILS URGENTS</h2><button class="ml-sort" id="ml-sort" data-mls="1" title="Trier" aria-label="Trier"></button></div><div class="note" id="ml-note" style="margin-bottom:12px">Annulations, remboursements, colis abîmés, erreurs… relevés toutes les heures dans ta boîte mail. Rien n'est répondu à ta place.</div>
+  <div class="ml-top"><h2 class="ml-h" id="ml-h">MAILS</h2><button class="ml-sort" id="ml-sort" data-mls="1" title="Trier" aria-label="Trier"></button></div><div class="ml-mode" id="ml-mode"><a href="#mails" data-mlm="urgent">🚨 Urgents <i id="bdg-urg"></i></a><a href="#autres" data-mlm="moins">✉️ Autres <i id="bdg-autres"></i></a></div><div class="note" id="ml-note" style="margin-bottom:12px">Annulations, remboursements, colis abîmés, erreurs… relevés toutes les heures dans ta boîte mail. Rien n'est répondu à ta place.</div>
   <div class="ml-qw"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="ml-q" type="search" placeholder="N° de commande, mail, prénom ou nom" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button id="ml-qx" type="button" aria-label="Effacer" hidden>×</button></div>
   <div class="ml-chips" id="ml-chips"></div>
   <div id="ml-list"></div>
@@ -972,7 +972,7 @@ const VIEWS=["aujourdhui","mails","autres","planning","reseaux","emailing","bila
 function route(){let h=(location.hash||"#aujourdhui").slice(1);if(!VIEWS.includes(h))h="aujourdhui";
  VIEWS.forEach(v=>{if(v!=="autres")$("#v-"+v).classList.toggle("on",v===h||(v==="mails"&&h==="autres"))});
  {const md=h==="autres"?"moins":"urgent";if(typeof ML_MODE!=="undefined"&&ML_MODE!==md){ML_MODE=md;ML_F="tout";try{renderMails()}catch(e){}}}
- document.querySelectorAll("nav.main a").forEach(a=>a.classList.toggle("on",a.dataset.v===h));
+ document.querySelectorAll("nav.main a").forEach(a=>a.classList.toggle("on",a.dataset.v===(h==="autres"?"mails":h)));
  const on=document.querySelector("nav.main a.on");if(on&&on.scrollIntoView)try{on.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}}
 window.addEventListener("hashchange",()=>{route();try{renderBilan()}catch(e){}});
 document.querySelectorAll("[data-sub]").forEach(row=>{row.querySelectorAll(".pill").forEach(b=>b.onclick=()=>{
@@ -2386,8 +2386,8 @@ function mlNorm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/
 function mlHay(m){return mlNorm([m.commande,m.email,m.emailCommande,m.emailsCommande,m.nomComplet,m.client].join(" "))}
 function triManque(p){const m=p&&p.manque;return Array.isArray(m)?m.filter(Boolean).map(String):m?[String(m)]:[]}
 function renderMails(){const el=$("#ml-list");const lim=new Date(Date.now()-61*864e5).toISOString();const L0=(S.mails||[]).filter(m=>!m.recu||String(m.recu)>=lim);const mo=m=>m.niveau==="moins";const L=L0.filter(m=>ML_MODE==="moins"?mo(m):!mo(m));const todo=L.filter(m=>!m.traite);
- {const nU=L0.filter(m=>!m.traite&&!mo(m)).length,nM=L0.filter(m=>!m.traite&&mo(m)).length;const b=$("#bdg-mails");if(b){b.textContent=nU;b.hidden=!nU}const b2=$("#bdg-autres");if(b2){b2.textContent=nM;b2.hidden=!nM}}
- {const H=$("#ml-h"),N=$("#ml-note");if(H)H.textContent=ML_MODE==="moins"?"AUTRES MAILS":"MAILS URGENTS";if(N)N.textContent=ML_MODE==="moins"?"Questions, abonnements, partenariats… les mails clients moins pressés, relevés toutes les heures. Rien n'est répondu à ta place.":"Annulations, remboursements, colis abîmés, erreurs… relevés toutes les heures dans ta boîte mail. Rien n'est répondu à ta place."}
+ {const nU=L0.filter(m=>!m.traite&&!mo(m)).length,nM=L0.filter(m=>!m.traite&&mo(m)).length;const b=$("#bdg-mails");if(b){b.textContent=nU;b.hidden=!nU}const b1=$("#bdg-urg");if(b1)b1.textContent=nU||"";const b2=$("#bdg-autres");if(b2)b2.textContent=nM||"";document.querySelectorAll("#ml-mode [data-mlm]").forEach(a=>a.classList.toggle("on",a.dataset.mlm===ML_MODE))}
+ {const H=$("#ml-h"),N=$("#ml-note");if(H)H.textContent="MAILS";if(N)N.textContent=ML_MODE==="moins"?"Questions, abonnements, partenariats… les mails clients moins pressés, relevés toutes les heures. Rien n'est répondu à ta place.":"Annulations, remboursements, colis abîmés, erreurs… relevés toutes les heures dans ta boîte mail. Rien n'est répondu à ta place."}
  if(!el)return;
  const cnt=k=>todo.filter(m=>(ML_T[m.type]?m.type:"autre")===k).length;
  $("#ml-sort").innerHTML=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ML_S==="ancien"?'<path d="M3 8l4-4 4 4"/><path d="M7 4v16"/>':'<path d="M3 16l4 4 4-4"/><path d="M7 20V4"/>'}<path d="M13 6h8"/><path d="M13 12h6"/><path d="M13 18h4"/></svg><small>${ML_S==="ancien"?"Plus ancien":"Plus récent"}</small>`;
