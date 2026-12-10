@@ -18,7 +18,6 @@ Ce dépôt est **public**. N'y mets jamais de clé, de mot de passe, de donnée 
   - Les photos clients sont chiffrées en AES-GCM avant d'aller sur la branche publique `medias`.
 - **Réglages clés** :
   - `settings/global` : règles d'emballage `achatsEmballages` et indices de Lola `indicesLola`, qui restent confidentiels.
-  - `settings/mailsRefresh` : bouton « Actualiser maintenant » des mails, champs `demandeLe` et `lanceLe`.
 - **Collections utiles** : `mailsUrgents`, `proposals` (planning et contenus), `cartons` (stock d'emballages), bilans.
 
 ## Tâches programmées (heure de Paris)
@@ -26,7 +25,6 @@ Ce dépôt est **public**. N'y mets jamais de clé, de mot de passe, de donnée 
 | Tâche | Id | Rythme | Modèle |
 |---|---|---|---|
 | Mails urgents (relevé toutes les 3 h) | trig_01AFWupbtYhyGGn8ZcNdyTn8 | 10h29, 13h29, 16h29, 19h29, 22h29 | Opus |
-| Actualisation mails à la demande | trig_01VrS6FwzA9ivWBNjHTkcv4G | xx:52 de 10h à 22h ; lance le relevé si `demandeLe > lanceLe` | Haiku |
 | Commandes de contenu | trig_015sxJMEGpe7Btc5MJ8EtBV3 | 4 fois par jour | Opus |
 | Ventes du jour | trig_014u71nSLeVVBBx9toiQ4DrA | quotidien | Sonnet |
 | Bilan du jour | trig_012k1HgSUNUktYMb1wDtfc4j | quotidien | — |
