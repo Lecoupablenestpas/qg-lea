@@ -2875,9 +2875,9 @@ function triRender(){let ov=document.getElementById("tri-ov");if(!ov){ov=documen
 function triSwipe(){const el=document.getElementById("tri-pop");let x0=null,dx=0;
  if(TRI.enter){const d=TRI.enter;TRI.enter=0;el.style.transition="none";el.style.transform=`translateX(${d>0?110:-110}%)`;el.style.opacity="0";requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition="transform .22s,opacity .22s";el.style.transform="";el.style.opacity=""}))}
  el.onpointerdown=e=>{if(e.target.closest("button,input,textarea,iframe,.tri-ask"))return;x0=e.clientX;dx=0;try{el.setPointerCapture(e.pointerId)}catch(_){}};el.ondragstart=e=>e.preventDefault();
- el.onpointermove=e=>{if(x0==null)return;dx=e.clientX-x0;if(Math.abs(dx)<12)return;el.style.transition="none";el.style.transform=`translateX(${dx*0.6}px)`;el.style.opacity=String(1-Math.min(.5,Math.abs(dx)/600))};
+ el.onpointermove=e=>{if(x0==null)return;dx=e.clientX-x0;if(Math.abs(dx)<12||TRI.sl.length>1)return;el.style.transition="none";el.style.transform=`translateX(${dx*0.6}px)`;el.style.opacity=String(1-Math.min(.5,Math.abs(dx)/600))};
  el.onpointerup=el.onpointercancel=e=>{if(x0==null)return;const d=dx;x0=null;const n=TRI.sl.length;
-  if(Math.abs(d)>60&&n>1){el.style.transition="transform .2s,opacity .2s";el.style.transform="";el.style.opacity="";TRI.noTap=true;setTimeout(()=>TRI.noTap=false,50);const k2=Math.max(0,Math.min(n-1,TRI.k+(d<0?1:-1)));if(k2!==TRI.k){TRI.k=k2;TRI.seen.add(k2);triRender()}return}
+  if(Math.abs(d)>40&&n>1){TRI.noTap=true;setTimeout(()=>TRI.noTap=false,50);const k2=Math.max(0,Math.min(n-1,TRI.k+(d<0?1:-1)));if(k2!==TRI.k){TRI.k=k2;TRI.seen.add(k2);triRender()}return}
   if(Math.abs(d)>90&&TRI.L.length>1){TRI.noTap=true;setTimeout(()=>TRI.noTap=false,50);triGo(d<0?1:-1)}else{el.style.transition="transform .2s,opacity .2s";el.style.transform="";el.style.opacity=""}}}
 function triGo(dir){const el=document.getElementById("tri-pop");if(el){el.style.transition="transform .18s,opacity .18s";el.style.transform=`translateX(${dir>0?-110:110}%)`;el.style.opacity="0"}
  setTimeout(()=>{TRI.i=(TRI.i+dir+TRI.L.length)%TRI.L.length;TRI.enter=dir;triLoad()},180)}
