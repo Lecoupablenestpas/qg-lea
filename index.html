@@ -1702,7 +1702,7 @@ function emMinis(){document.querySelectorAll("[data-emh]").forEach(box=>{const h
  const f=document.createElement("iframe");f.setAttribute("sandbox","");f.setAttribute("scrolling","no");f.tabIndex=-1;f.srcdoc=h;box.insertBefore(f,box.firstChild);box.style.setProperty("--k",box.clientWidth/600)})}
 addEventListener("resize",()=>document.querySelectorAll("[data-emh]").forEach(b=>b.style.setProperty("--k",b.clientWidth/600)));
 async function emImgs(L){emMinis();if(EM_BUSY)return;const todo=L.filter(p=>!(p.__id in EM_H)&&(p.html||p.htmlUrl));if(!todo.length)return;EM_BUSY=true;
- for(const p of todo){try{EM_H[p.__id]=p.html?await emSignBlobs(p.html):await getHtml(p)}catch(_){EM_H[p.__id]=""}}
+ await Promise.all(todo.map(async p=>{try{EM_H[p.__id]=p.html?await emSignBlobs(p.html):await getHtml(p)}catch(_){EM_H[p.__id]=""}try{emMinis()}catch(_){}}));
  EM_BUSY=false;emMinis()}
 
 function renderProds(){const f=SUB.boutique;
