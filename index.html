@@ -2327,8 +2327,10 @@ function renderCartons(){const el=$("#ck-list");if(!el)return;const order=["1 et
  const days=ckDays(),last7=days.slice(-7);const fd=n=>new Date(Date.now()+n*864e5).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
  el.innerHTML=L.map(c=>{const base=+c.qte||0,since=c.compteLe?days.filter(x=>x.d>c.compteLe):[];const used=c.pour==="Autre"?0:ckUse(c.pour,since);const inc=+c.aRecevoir||0;const left=Math.max(0,base-used)+inc;
   const perDay=last7.length&&c.pour!=="Autre"?ckUse(c.pour,last7)/last7.length:0;
-  /* même saisonnalité que les livres : rythme du pic jusqu'à la fin du pic, puis rythme normal (rapport normal/pic des livres) */
-  const BK=(S.products||[]).filter(p=>p.tracked&&+p.rate>0&&+p.rateBase>0);const fac=BK.length?BK.reduce((t,p)=>t+(+p.rateBase),0)/BK.reduce((t,p)=>t+(+p.rate),0):1;
+  /* saisonnalité d'après tes propres bilans : rythme calme (jours hors 15 nov – 26 déc) vs rythme des 7 derniers jours ; après la fin du pic, on compte au rythme calme */
+  const calm=days.filter(x=>{const m2=x.d.slice(5);return m2<"11-15"||m2>"12-26"}).slice(-30);
+  const calmRate=calm.length>=5&&c.pour!=="Autre"?ckUse(c.pour,calm)/calm.length:0;
+  const fac=(perDay>0&&calmRate>0)?Math.min(1,calmRate/perDay):1;
   const enPic=fac<1/1.5;const t0=todayStr(),md=t0.slice(5);const fp=enPic?((md>="11-15"&&md<="12-22")?t0.slice(0,4)+"-12-22":addDays(t0,7)):"";
   const rAt=k=>(!enPic||addDays(t0,k)<=fp)?perDay:perDay*fac;
   let dleft=null;if(perDay>0){let st=left,k=0;while(st>0&&k<730){const q=rAt(k);if(st>=q){st-=q;k++}else{k+=st/q;st=0}}dleft=Math.floor(k)}
@@ -2336,7 +2338,7 @@ function renderCartons(){const el=$("#ck-list");if(!el)return;const order=["1 et
   const seuil=(+(S.settings.delaiCartons??7))+(+(S.settings.stockAvance??15));const rel=dleft==null?null:dleft-seuil;
   const col=dleft==null?"#8a8075":rel<=0?"#c0261e":rel<=7?"#b45f06":"#1f7a45";const pc=ckPiece(c);const pct=base?Math.max(3,Math.round(left/base*100)):0;
   const chip=left<=0?"Épuisé":dleft==null?"OK":rel<=0?"Racheter maintenant":"Avant le "+fd(rel);
-  const rach=dleft==null?"":`<small>${rel<=7?"⚠️":"🧘"} ${rel<=0?"Racheter <strong>maintenant</strong>":"Racheter avant le <strong>"+fd(rel)+"</strong>"} (${dleft} j de stock)</small>${rel<=7&&perDay>0?`<small>📦 Pour 3 mois : <strong>${q3.toLocaleString("fr-FR")} cartons</strong></small>`:""}`;
+  const rach=dleft==null?"":`<small>${rel<=7?"⚠️":"🧘"} ${rel<=0?"Racheter <strong>maintenant</strong>":"Racheter avant le <strong>"+fd(rel)+"</strong>"} (${dleft} j de stock)</small>${rel<=7&&perDay>0?`<small>📦 Pour 3 mois : <strong>${q3.toLocaleString("fr-FR")} cartons</strong>${enPic?` · compté à ~${(perDay*fac).toFixed(perDay*fac<10?1:0).replace(".",",")} / j après le ${fd((new Date(fp+"T12:00")-Date.now())/864e5|0)}`:""}</small>`:""}`;
   return `<div class="ri ckr" style="--c:${col}" data-ckopen="${esc(c.__id)}"><div class="ri-h"><span class="ckr-n">${c.photoId?`<img src="/_blob/${esc(c.photoId)}" alt="">`:`<button class="ckr-ph" data-ckopen2="${esc(c.__id)}" data-stop="1" title="Ajouter une photo">📷</button>`}<b>${esc(c.nom||"Carton")}</b></span><span class="ri-c">${chip}</span></div><div class="ri-b"><i style="width:${pct}%"></i></div>
   <small>Stock <strong>≈ ${left}</strong>${inc?` <span class="ck-inc">dont ${inc} à recevoir${c.arrivee?" le "+esc(new Date(c.arrivee+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"})):""}</span>`:""}${perDay>0?` · ~<strong>${perDay.toFixed(perDay<10?1:0).replace(".",",")} / jour</strong> · épuisé vers le <strong>${fd(Math.max(0,dleft))}</strong>`:""}</small>${rach}
   <small>Pour <strong>${esc((c.pour||"").toLowerCase())}</strong>${pc!=null?` · ${eur2(pc)} pièce`:""}${c.dim?" · "+esc(c.dim):""} · ${base} en main${c.compteLe?" le "+esc(new Date(c.compteLe+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"})):""}</small>
