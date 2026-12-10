@@ -1351,7 +1351,9 @@ function cardToday(p){const tf=p.legende?"legende":(p.kind==="script"&&p.corps?"
  </div></div>`}
 function renderContentToday(){const el=$("#td-content");if(!el)return;const t=todayStr();
  const items=S.proposals.filter(p=>p.scheduledFor&&p.scheduledFor.slice(0,10)===t&&p.statut!=="refuse").sort((a,b)=>a.scheduledFor<b.scheduledFor?-1:1);
- if(items.length){const nf=items.flatMap(calMedia).length;el.innerHTML=(nf?`<button class="td-dl" id="td-dl">${DLI} Tout télécharger (${nf} fichier${nf>1?"s":""})</button>`:"")+items.map(cardToday).join("");bindCards(el);return}
+ if(items.length){const GRP=[["story","📱 Stories"],["reel","🎬 Réels"],["post","🖼 Posts"],["autre","📎 Autres"]];
+  const btns=GRP.map(([g,lb])=>{const n=items.filter(p=>tdGrp(p)===g).flatMap(calMedia).length;return n?`<button class="td-dl" data-tddl="${g}">${DLI} ${lb} (${n})</button>`:""}).join("");
+  el.innerHTML=(btns?`<div class="td-dls">${btns}</div>`:"")+items.map(cardToday).join("");bindCards(el);return}
  const now=new Date().toISOString().slice(0,16);
  const next=S.proposals.filter(p=>p.scheduledFor&&p.scheduledFor>now&&p.statut!=="refuse"&&p.statut!=="publie").sort((a,b)=>a.scheduledFor<b.scheduledFor?-1:1)[0];
  el.innerHTML=`<div class="empty">Rien à publier aujourd'hui.${next?`<br><span style="color:var(--ink)">Prochain : <b>${esc(fmtDay(next.scheduledFor.slice(0,10)))}${fmtHr(next.scheduledFor)?" · "+esc(fmtHr(next.scheduledFor)):""}</b> — ${esc(next.titre||"")}</span>`:""}</div>`}
@@ -2975,12 +2977,13 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="tri-ov"){triCl
 }
 @media (min-width:1300px){.tri-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 </style>
-<style>.td-dl{display:block;width:100%;margin:0 0 12px;background:var(--ink);color:var(--card);border:0;border-radius:12px;padding:12px;font-weight:700;font-size:14.5px;cursor:pointer}</style>
+<style>.td-dl{display:block;width:100%;margin:0 0 12px;background:var(--ink);color:var(--card);border:0;border-radius:12px;padding:12px;font-weight:700;font-size:14.5px;cursor:pointer}.td-dls{display:flex;gap:8px;margin:0 0 12px}.td-dls .td-dl{margin:0;flex:1;padding:12px 6px;font-size:13px;white-space:nowrap}</style>
 <script>
-document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("#td-dl");if(!b)return;const t=todayStr();
- const items=S.proposals.filter(p=>p.scheduledFor&&p.scheduledFor.slice(0,10)===t&&p.statut!=="refuse").sort((a,c)=>a.scheduledFor<c.scheduledFor?-1:1);
+window.tdGrp=p=>p.kind==="story"?"story":(p.kind==="script"||p.kind==="reel")?"reel":(p.kind==="carousel"||p.kind==="post")?"post":"autre";
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-tddl]");if(!b)return;const t=todayStr();
+ const items=S.proposals.filter(p=>p.scheduledFor&&p.scheduledFor.slice(0,10)===t&&p.statut!=="refuse"&&tdGrp(p)===b.dataset.tddl).sort((a,c)=>a.scheduledFor<c.scheduledFor?-1:1);
  const all=items.flatMap(calMedia);if(!all.length)return;const old=b.textContent;b.disabled=true;b.textContent="Préparation…";
- try{const files=[];for(const m of all){try{const r=await fetch(m.u);const bl=await r.blob();files.push(new File([bl],m.fn,{type:bl.type||"application/octet-stream"}))}catch(_){}}
+ try{const files=[];for(const m of all){try{const bl=await blobOf(m.u,m.parts,m.type);files.push(new File([bl],m.fn,{type:bl.type||"application/octet-stream"}))}catch(_){}}
   if(!files.length){toast("Rien à télécharger.");return}
   if(navigator.canShare&&navigator.canShare({files})&&/iphone|ipad|android/i.test(navigator.userAgent)){try{await navigator.share({files});toast("Choisis « Enregistrer » pour tout mettre dans tes photos");return}catch(err){if(err&&err.name==="AbortError")return}}
   const D=await claude.use("downloads");let n=0;for(const f of files){try{await D.save({filename:f.name,data:f});n++;await new Promise(r=>setTimeout(r,250))}catch(_){}}
