@@ -24,7 +24,7 @@ Ce dépôt est **public**. N'y mets jamais de clé, de mot de passe, de donnée 
 
 | Tâche | Id | Rythme | Modèle |
 |---|---|---|---|
-| Mails urgents (relevé toutes les 3 h) | trig_01AFWupbtYhyGGn8ZcNdyTn8 | 10h29, 13h29, 16h29, 19h29, 22h29 | Opus |
+| Mails urgents | trig_01AFWupbtYhyGGn8ZcNdyTn8 | 10h29, 15h29, 20h29 | Opus |
 | Commandes de contenu | trig_015sxJMEGpe7Btc5MJ8EtBV3 | 1 fois par jour (23h55) | Opus |
 | Ventes du jour | trig_014u71nSLeVVBBx9toiQ4DrA | toutes les heures de 11h à 23h (xx:15) | Sonnet |
 | Bilan du jour | trig_012k1HgSUNUktYMb1wDtfc4j | quotidien | — |
