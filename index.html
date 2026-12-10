@@ -1365,9 +1365,9 @@ function renderPile(){const list=S.proposals.filter(p=>(p.statut==="a_valider"||
 let CAL_M=null;
 let CAL_F="tout";const calType=k=>({reel:"reel",ad:"reel",carousel:"post",post:"post",pin:"post",story:"story",email:"email"})[k]||"post";const CAL_LB={story:"Story",reel:"Réel",post:"Post",email:"E-mail"};
 const calCol=k=>({story:"var(--k-story)",reel:"var(--k-reel)",ad:"var(--k-reel)",carousel:"var(--k-post)",post:"var(--k-post)",pin:"var(--k-post)",email:"var(--k-mail)"})[k]||"#8a8075";
-const LIVRE_LB={lea:"Léa 1",lea2:"Léa 2",marie:"Marie 1",festival:"Festival",lola:"Lola",club:"Abo. numérique",integrale:"Intégrale",manoir:"Manoir"};
-const LIVRE_COL={lea:"#d92020",lea2:"#7c3aed",marie:"#2563eb",festival:"#d69824",lola:"#0e8a7a",club:"#15100b",integrale:"#b45f06",manoir:"#5b4d3b"};
-const livreCol=l=>LIVRE_COL[l]||"#8a8075";const CAL_PL={story:["story","stories"],reel:["réel","réels"],post:["post","posts"],email:["e-mail","e-mails"]};
+const LIVRE_LB={lea:"Léa 1",lea2:"Léa 2",marie:"Marie 1",festival:"Marie 2",lola:"Lola",club:"Enq. numérique",integrale:"Intégrale"};
+const LIVRE_COL={lea:"#d92020",lea2:"#0c8a5c",marie:"#2563eb",festival:"#7c3aed",lola:"#1d9bd8",club:"#d69824",integrale:"#b45f06"};
+const livreNorm=l=>l==="manoir"?"club":l;const livreCol=l=>LIVRE_COL[livreNorm(l)]||"#8a8075";const CAL_PL={story:["story","stories"],reel:["réel","réels"],post:["post","posts"],email:["e-mail","e-mails"]};
 function calKeyDates(y,mo){const K={};const add=(m,d,l)=>{if(m===mo)K[`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`]=l};
  add(1,1,"Jour de l'an");add(2,14,"Saint-Valentin");add(10,31,"Halloween");add(12,24,"Réveillon de Noël");add(12,25,"Noël");add(12,31,"Réveillon du Nouvel An");
  const lastSun=(m)=>{const d=new Date(y,m,0);return d.getDate()-d.getDay()};const md=lastSun(5);const pent=(()=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);const em=Math.floor((h+l-7*m+114)/31),ed=((h+l-7*m+114)%31)+1;const P=new Date(y,em-1,ed+49);return P})();
@@ -1394,7 +1394,7 @@ function renderPlanning(){const t=todayStr();if(!CAL_M)CAL_M=t.slice(0,7);
  const ML=calItems().filter(p=>p.scheduledFor.slice(0,7)===CAL_M);const nr=ML.filter(p=>p.kind==="reel"||p.kind==="ad").length,ns=ML.filter(p=>p.kind==="story").length;
  if(CAL_F==="tout"){$("#cal-sum").innerHTML=`<span>${ML.length} publication${ML.length>1?"s":""}</span>${ns?`<span data-cfs="story"><i style="background:var(--k-story)"></i>${ns} stor${ns>1?"ies":"y"} ›</span>`:""}${nr?`<span data-cfs="reel"><i style="background:var(--k-reel)"></i>${nr} réel${nr>1?"s":""} ›</span>`:""}${ML.length-nr-ns?`<span><i style="background:#8a8075"></i>${ML.length-nr-ns} autre${ML.length-nr-ns>1?"s":""}</span>`:""}`}
  else{const MF=ML.filter(p=>calType(p.kind)===CAL_F);const CORE=["marie","festival","lea","lea2","lola","club"];
-  const cnt={};MF.forEach(p=>{const l=LIVRE_LB[p.livre]?p.livre:"autre";cnt[l]=(cnt[l]||0)+1});
+  const cnt={};MF.forEach(p=>{const l0=livreNorm(p.livre);const l=LIVRE_LB[l0]?l0:"autre";cnt[l]=(cnt[l]||0)+1});
   const keys=[...CORE,...Object.keys(cnt).filter(k=>!CORE.includes(k)).sort()];
   const pl=CAL_PL[CAL_F]||["contenu","contenus"];
   $("#cal-sum").innerHTML=`<span data-cfs="tout">✕ ${MF.length} ${MF.length>1?pl[1]:pl[0]} ce mois-ci</span>`+keys.map(l=>`<span${cnt[l]?"":' style="opacity:.45"'}><i style="background:${l==="autre"?"#8a8075":livreCol(l)}"></i>${esc(l==="autre"?"Sans livre":LIVRE_LB[l])} <b class="num">${cnt[l]||0}</b></span>`).join("")}
