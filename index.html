@@ -2330,7 +2330,11 @@ function renderCartons(){const el=$("#ck-list");if(!el)return;const order=["1 et
   /* saisonnalité d'après tes propres bilans : rythme calme (jours hors 15 nov – 26 déc) vs rythme des 7 derniers jours ; après la fin du pic, on compte au rythme calme */
   const calm=days.filter(x=>{const m2=x.d.slice(5);return m2<"11-15"||m2>"12-26"}).slice(-30);
   const calmRate=calm.length>=5&&c.pour!=="Autre"?ckUse(c.pour,calm)/calm.length:0;
-  const fac=(perDay>0&&calmRate>0)?Math.min(1,calmRate/perDay):1;
+  /* repli si les bilans n'ont pas de journée calme : rapport commandes calmes / commandes actuelles d'après metrics */
+  let fac=(perDay>0&&calmRate>0)?Math.min(1,calmRate/perDay):1;
+  if(fac===1&&perDay>0&&!calmRate){const M=(S.metrics||[]).filter(m=>m.date&&+m.orders>0);const mc=M.filter(m=>{const m2=m.date.slice(5);return m2<"11-15"||m2>"12-26"});const mr=[...M].sort((a,b)=>a.date<b.date?-1:1).slice(-7);
+   const a=mc.length>=5?mc.reduce((t,m)=>t+(+m.orders),0)/mc.length:0,b=mr.length?mr.reduce((t,m)=>t+(+m.orders),0)/mr.length:0;
+   if(a>0&&b>0)fac=Math.min(1,a/b)}
   const enPic=fac<1/1.5;const t0=todayStr(),md=t0.slice(5);const fp=enPic?((md>="11-15"&&md<="12-22")?t0.slice(0,4)+"-12-22":addDays(t0,7)):"";
   const rAt=k=>(!enPic||addDays(t0,k)<=fp)?perDay:perDay*fac;
   let dleft=null;if(perDay>0){let st=left,k=0;while(st>0&&k<730){const q=rAt(k);if(st>=q){st-=q;k++}else{k+=st/q;st=0}}dleft=Math.floor(k)}
