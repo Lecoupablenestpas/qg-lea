@@ -2485,11 +2485,8 @@ function mlDone(m){return `<div class="ml-al green">${IC.ok} ${m.traitePar?esc(m
 function mlNorm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/#/g,"")}
 function mlHay(m){return mlNorm([m.commande,m.email,m.emailCommande,m.emailsCommande,m.nomComplet,m.client].join(" "))}
 function triManque(p){const m=p&&p.manque;return Array.isArray(m)?m.filter(Boolean).map(String):m?[String(m)]:[]}
-let MLREF=null;
-function mlRefRender(){const el=document.getElementById("ml-ref");if(!el)return;const r=MLREF||{};const t=x=>{if(!x)return"";const d=new Date(x);return isNaN(d)?"":d.toLocaleString("fr-FR",{weekday:"short",hour:"2-digit",minute:"2-digit"})};
- const dem=r.demandeLe&&(!r.lanceLe||r.demandeLe>r.lanceLe);const enc=!dem&&r.lanceLe&&(Date.now()-new Date(r.lanceLe))<30*60e3;
- el.innerHTML=`<button id="ml-refbtn"${dem||enc?" disabled":""}>🔄 Actualiser maintenant</button><span>${dem?"Demandé "+t(r.demandeLe)+" · le relevé part dans l'heure":enc?"Relevé lancé "+t(r.lanceLe)+" · les fiches arrivent d'ici quelques minutes":"Prochain relevé automatique à "+mlNextSlot()}</span>`;
- document.getElementById("ml-refbtn").onclick=async()=>{try{await write("settings/mailsRefresh",{demandeLe:new Date().toISOString(),par:me||""});toast("Demandé : le relevé des mails part dans l'heure")}catch(_){toast("Impossible pour l'instant.")}}}
+function mlRefRender(){const el=document.getElementById("ml-ref");if(!el)return;
+ el.innerHTML=`<span>Prochain relevé automatique à ${mlNextSlot()}</span>`}
 function mlNextSlot(){const H=[10,13,16,19,22];const n=new Date();const h=+n.toLocaleString("fr-FR",{hour:"2-digit",hour12:false,timeZone:"Europe/Paris"});const m=n.getMinutes();const nx=H.find(x=>x>h||(x===h&&m<29));return nx!=null?nx+"h30":"10h30 demain"}
 function renderMails(){mlRefRender();const el=$("#ml-list");const lim=new Date(Date.now()-61*864e5).toISOString();const L0=(S.mails||[]).filter(m=>!m.recu||String(m.recu)>=lim);const mo=m=>m.niveau==="moins";const L=L0.filter(m=>ML_MODE==="moins"?mo(m):!mo(m));const todo=L.filter(m=>!m.traite||mlPrio(m));
  {const nU=L0.filter(m=>(!m.traite||mlPrio(m))&&!mo(m)).length,nM=L0.filter(m=>(!m.traite||mlPrio(m))&&mo(m)).length;const b=$("#bdg-mails");if(b){b.textContent=nU;b.hidden=!nU}const b1=$("#bdg-urg");if(b1)b1.textContent=nU||"";const b2=$("#bdg-autres");if(b2)b2.textContent=nM||"";document.querySelectorAll("#ml-mode [data-mlm]").forEach(a=>a.classList.toggle("on",a.dataset.mlm===ML_MODE))}
@@ -2504,7 +2501,7 @@ function renderMails(){mlRefRender();const el=$("#ml-list");const lim=new Date(D
  if(ML_F!=="traites"){V=V.filter(m=>mlPrio(m)==="r").concat(V.filter(m=>mlPrio(m)==="o"),V.filter(m=>!mlPrio(m)))}
  const qt=mlNorm(ML_Q).split(/\s+/).filter(Boolean);$("#ml-chips").style.display=qt.length?"none":"";
  if(qt.length){V=L.filter(m=>{const h=mlHay(m);return qt.every(t=>h.includes(t))}).sort(rec);el.innerHTML=`<div class="ml-qn">${V.length?V.length+(V.length>1?" fiches trouvées":" fiche trouvée")+" (traitées comprises)":""}</div>`+(V.length?V.map(mlCard).join(""):`<div class="empty">Aucune fiche pour « ${esc(ML_Q.trim())} ».</div>`);if(ML_OPEN)mlOpen(ML_OPEN);return}
- el.innerHTML=V.length?V.map(mlCard).join(""):`<div class="empty">${ML_F==="traites"?"Rien de traité pour l'instant.":L.length?(ML_MODE==="moins"?"Rien dans cette catégorie 🎉":"Rien d'urgent dans cette catégorie 🎉"):(ML_MODE==="moins"?"Les autres mails arrivent au prochain relevé (10h, 13h, 16h, 19h, 22h, ou avec « Actualiser maintenant »).":"Les mails urgents arrivent au prochain relevé (10h, 13h, 16h, 19h, 22h, ou avec « Actualiser maintenant »).")}</div>`;
+ el.innerHTML=V.length?V.map(mlCard).join(""):`<div class="empty">${ML_F==="traites"?"Rien de traité pour l'instant.":L.length?(ML_MODE==="moins"?"Rien dans cette catégorie 🎉":"Rien d'urgent dans cette catégorie 🎉"):(ML_MODE==="moins"?"Les autres mails arrivent au prochain relevé (10h, 13h, 16h, 19h et 22h).":"Les mails urgents arrivent au prochain relevé (10h, 13h, 16h, 19h et 22h).")}</div>`;
  if(ML_OPEN)mlOpen(ML_OPEN)}
 function mlOpen(id){const m=(S.mails||[]).find(x=>x.__id===id);const md=$("#ml-modal");if(!m){md.hidden=true;ML_OPEN=null;return}ML_OPEN=id;const t=mlT(m),e=m.expedition||{};
  const tl=(m.historique||[]).map(x=>`<div><i class="${x.ok===false?"g":""}"></i><span>${esc(x.texte||"")}</span></div>`).join("");
@@ -2596,7 +2593,6 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
  db.collection("decisions").onSnapshot(s=>{S.decisions=docsOf(s).sort((a,b)=>(b.le||"")<(a.le||"")?-1:1);renderAll()});
  db.collection("partners").onSnapshot(s=>{S.partners=docsOf(s);renderPartners();renderBilan()});
  db.doc("settings/igstories").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;IGST=v||null;igDataRefresh()});
- db.doc("settings/mailsRefresh").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;MLREF=v||null;mlRefRender()});
   db.doc("settings/live").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;if(!mcp&&v&&Array.isArray(v.rows)){let R=v.rows.map(r=>Array.isArray(r)?r:[r.hour,r.sales_channel||"",r.total_sales,r.orders]).filter(r=>r[0]);
   if(R.length){const t0=Math.min(...R.map(r=>Date.parse(r[0]))),have=new Set(R.map(r=>Date.parse(r[0])));const d0=new Date(t0);d0.setHours(0,0,0,0);const start=d0.getTime();for(let t=start;t<start+48*3600e3;t+=3600e3)if(!have.has(t))R.push([new Date(t).toISOString().replace(".000Z","Z"),"",0,0]);R=R.filter(r=>Date.parse(r[0])>=start&&Date.parse(r[0])<start+48*3600e3).map(r=>[new Date(Date.parse(r[0])).toISOString(),r[1],r[2],r[3]])}
   LIVE.rows=R;LIVE.err=null;LIVE.at=Date.parse(String(v.at||"").replace(" ","T").replace(/\+00(:00)?$/,"Z"))||Date.now();renderMoneyToday()}});
