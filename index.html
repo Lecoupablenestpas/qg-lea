@@ -134,6 +134,42 @@ select.fs-done{display:none!important}
 .igs-n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font:700 11px/22px var(--font);text-align:center}
 .igs-r p{margin:0;flex:1;min-width:0}.igs-r p span{display:block;color:var(--ink2);font-size:11.5px;margin-top:1px}
 .igs-more{background:none;border:0;color:var(--ink2);font:600 12px var(--font);padding:6px 0 0;cursor:pointer}
+/* --- Bilans réseaux : nouveau design --- */
+.bl-h2{font-family:var(--font-d);font-weight:400;font-size:24px;margin:2px 0 0}
+.bl-sub{color:var(--ink2);font-size:12px;margin:1px 0 12px}
+.bl-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px}
+.bl-verdict{border-left:5px solid var(--ok)}
+.bl-verdict.w{border-left-color:var(--warn)}
+.bl-verdict .vt{display:inline-block;background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok);font-weight:800;font-size:11.5px;border-radius:99px;padding:4px 10px;margin-bottom:7px}
+.bl-verdict.w .vt{background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn)}
+.bl-verdict p{margin:0;font-size:14.5px;font-weight:600;line-height:1.4}
+.bl-verdict small{display:block;margin-top:4px;color:var(--ink2);font-weight:500;font-size:12px}
+.bl-sect{font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--ink2);margin:16px 2px 7px}
+.bl-f{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.bl-f:first-child{padding-top:1px}.bl-f:last-child{border-bottom:0;padding-bottom:1px}
+.bl-f .ic2{flex:none;font-size:16px;line-height:1.45}
+.bl-f .bx{flex:1;min-width:0}
+.bl-f p{margin:0;font-size:13px;line-height:1.45}
+.bl-f .vs{display:block;color:var(--ink2);font-size:11.5px;margin-top:1px}
+.bl-f .vs .up{color:var(--ok);font-weight:700}.bl-f .vs .dn{color:var(--warn);font-weight:700}
+.bl-bar{height:7px;border-radius:99px;background:var(--tint);margin-top:6px;overflow:hidden}.bl-bar i{display:block;height:100%;border-radius:99px;background:var(--pink)}.bl-bar.b2 i{background:#d9cfc4}
+.bl-bl{margin-top:5px;font-size:11.5px;color:var(--ink2)}.bl-bl b{color:var(--ink)}
+.bl-top{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.bl-top:first-child{padding-top:1px}.bl-top:last-child{border-bottom:0;padding-bottom:1px}
+.bl-rg{flex:none;width:24px;height:24px;border-radius:99px;background:var(--tint);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--ink2)}
+.bl-rg.or{background:var(--pink);border-color:var(--pink);color:#fff}
+.bl-ti{min-width:0;flex:1}.bl-ti>b{font-size:13.5px}
+.bl-tag{font-size:10px;font-weight:700;color:var(--ink2);background:var(--tint);border:1px solid var(--line);border-radius:99px;padding:2px 6px;vertical-align:1px;margin-left:4px;white-space:nowrap}
+.bl-tm{display:block;color:var(--ink2);font-size:11.5px;margin-top:1px}
+.bl-why{display:block;font-size:12px;margin-top:5px;background:var(--tint);border-radius:9px;padding:7px 9px;line-height:1.4}
+.bl-mix{display:flex;height:9px;border-radius:99px;overflow:hidden;margin-top:7px;gap:2px}.bl-mix i{display:block;height:100%}
+.bl-ml{display:flex;flex-wrap:wrap;gap:3px 11px;margin-top:6px;font-size:11px;color:var(--ink2)}
+.bl-ml span{display:flex;align-items:center;gap:4px}.bl-ml span:before{content:"";width:7px;height:7px;border-radius:99px;background:var(--cc)}
+.bl-todo{border-left:5px solid var(--pink)}
+.bl-todo .tt{font-weight:800;color:var(--pink);font-size:11px;letter-spacing:.4px;text-transform:uppercase;display:block;margin-bottom:6px}
+.bl-todo p{margin:0 0 7px;font-size:13px;line-height:1.45}.bl-todo p:last-child{margin:0}
+.bl-more{width:100%;border:1px solid var(--line);background:var(--tint);border-radius:12px;padding:11px;font:700 12.5px var(--font);color:var(--ink2);cursor:pointer;margin:2px 0 10px}
+
 .ri{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:var(--card)}.ri-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.ri-h b{font-size:14px}
 .ri-c{font:700 11px var(--font);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-radius:99px;padding:3px 8px;white-space:nowrap}
 .ri-b{height:6px;border-radius:4px;background:var(--line);margin:8px 0 6px;overflow:hidden}.ri-b i{display:block;height:100%;background:var(--c)}
@@ -440,7 +476,7 @@ button{font-family:var(--font);cursor:pointer}
     <button class="pill on" data-f="story">Stories <span class="bdg2 num" id="rc-story"></span></button>
     <button class="pill" data-f="reel">Réels <span class="bdg2 num" id="rc-reel"></span></button>
     <button class="pill" data-f="carousel">Posts <span class="bdg2 num" id="rc-carousel"></span></button>
-    <button class="pill" data-f="archives"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/></svg> Archives</button>
+    <button class="pill" data-f="archives"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/></svg> Bilans</button>
   </div>
   <div id="rs-stats"></div>
   <div class="seg2" data-sub="rsview">
@@ -1514,7 +1550,7 @@ function rsTriGrid(){if(typeof triList!=="function"||!triList().length)return ""
    return grids.filter(g=>g[2].length).map(([a1,a2,L])=>`<div class="tri-lb">${L.length} ${L.length>1?a2:a1} à trier</div><div class="tri-grid">${L.map(thumb).join("")}</div>`).join("")}
 function renderReseaux(){try{triBtn()}catch(e){}try{const T={story:"#b50f0f",reel:"#7a4fb0",carousel:"#0f7c8c",pin:"#0f7c8c",archives:"#8a8075"};document.getElementById("v-reseaux").style.setProperty("--tab",T[SUB.reseaux]||"#b50f0f");const ct={story:"story",reel:"reel",carousel:"carousel"}[SUB.reseaux];if(ct&&typeof CMD_T!=="undefined"&&!window.__cmdTouched){CMD_T=ct;document.querySelectorAll("#cmd-types button").forEach(b=>b.classList.toggle("on",b.dataset.t===ct))}document.getElementById("cmd-box").style.display=SUB.reseaux==="archives"?"none":""}catch(e){}const soc=S.proposals.filter(p=>p.kind!=="email");
  if(SUB.reseaux==="archives"){document.querySelector('[data-sub="rsview"]').style.display="none";$("#rs-stats").innerHTML="";const el=$("#rs-list");el.innerHTML=renderIgArchives();
-  el.querySelectorAll("[data-igam]").forEach(b=>b.onclick=()=>{IGA_M=b.dataset.igam;renderReseaux()});const bk=$("#iga-back");if(bk)bk.onclick=()=>{IGA_M=null;renderReseaux()};igBindTabs(el,renderReseaux);renderCharte();return}
+  el.querySelectorAll("[data-igam]").forEach(b=>b.onclick=()=>{IGA_M=b.dataset.igam;IGD_OPEN=false;renderReseaux()});const bk=$("#iga-back");if(bk)bk.onclick=()=>{IGA_M=null;IGD_OPEN=false;renderReseaux()};const dt=$("#igd-tg");if(dt)dt.onclick=()=>{IGD_OPEN=!IGD_OPEN;renderReseaux()};renderCharte();return}
  {const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);if($("#rs-kpis"))$("#rs-kpis").innerHTML=[["À valider",soc.filter(p=>p.statut==="a_valider"||p.statut==="a_corriger").length],["Validés",soc.filter(p=>p.statut==="valide").length],["Programmés",soc.filter(p=>p.statut==="programme").length],["Publiés 7 j",soc.filter(p=>p.statut==="publie"&&(p.pubLe||p.scheduledFor||"").slice(0,10)>=wk).length]].map(k=>`<div class="pt-kpi"><b class="num">${k[1]}</b><small>${k[0]}</small></div>`).join("")}
  const isProp=p=>p.statut==="a_valider"||p.statut==="a_corriger",isProg=p=>p.statut==="valide"||p.statut==="programme",isPub=p=>p.statut==="publie";
  Object.keys(KGROUP).forEach(g=>{const e=$("#rc-"+g);if(e){const n=soc.filter(p=>KGROUP[g].includes(p.kind)&&isProp(p)).length;e.textContent=n||""}});
@@ -1556,62 +1592,97 @@ function igFol(M){const F=(IGS||{}).followers||{},gj=F.gains||{},sn=F.snaps||{};
  if(!gd.length)return null;const best=gd.reduce((a,d)=>(+gj[d]||0)>(+gj[a]||0)?d:a,gd[0]);const jd=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
  const html=`<div class="igsub">👥 Abonnés</div><div class="igtip">${M===curM()&&F.total?`<b>${Number(F.total).toLocaleString("fr-FR")}</b> abonnés aujourd'hui · `:""}<b>+${gain.toLocaleString("fr-FR")}</b> nouveaux${gd.length<28&&M!==curM()?` (du ${jd(gd[0])} au ${jd(gd[gd.length-1])})`:""}${lost!==null?` · <b>−${lost.toLocaleString("fr-FR")}</b> désabonnés`:""}</div><div class="igtip">📈 Meilleur jour : <b>${jd(best)}</b> · +${gj[best]}</div>${lost===null&&M===curM()?`<div class="igtip" style="font-size:11px">Les désabonnements s'afficheront dès 2 relevés du total dans le mois.</div>`:""}`;
  return{gain,html}}
-let IGT={};
-function igBlock(g,M,full){const st=g==="story";const L=igAll(g).filter(x=>String(x.date||"").slice(0,7)===M);
- const cats=(IGS||{}).cats||{},courts=(IGS||{}).courts||{},why=(IGS||{}).pourquoi||{};const CAT={confie:["Te confie l'enquête","#c0392b"],joue:["Fait jouer","#e0a526"],vend:["Vend","#d9cfc4"],presente:["Présente","#d9cfc4"]};
- const sum=k=>L.reduce((a,x)=>a+(+x[k]||0),0),avg=k=>L.length?sum(k)/L.length:0,sec=ms=>(ms/1000).toFixed(1).replace(".",",")+" s",pc=n=>Math.round(n*100)+" %";
- const quit=x=>(+x.views?(+x.exits||0)/x.views:0);
- const nm=x=>st?(x.titre||new Date(x.date).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).replace(","," ·").replace(" à "," · ")):(courts[x.id]||String(x.titre||"").replace(/[«»]/g,"").trim());
- const dash="–";const row=!L.length?[["eye",dash],[st?"reply":g==="reel"?"time":"reach",dash],[st?"share":"save",dash],[st?"exit":"share",dash]]
-  :st?[["eye",igFmt(avg("views"))],["reply",igFmt(sum("replies"))],["share",igFmt(sum("shares"))],["exit",pc(sum("exits")/Math.max(1,sum("views")))]]
-  :g==="reel"?[["eye",igFmt(avg("views"))],["time",sec(avg("watch"))],["save",igFmt(avg("saved"))],["share",igFmt(avg("shares"))]]
-  :[["eye",igFmt(avg("views"))],["reach",igFmt(avg("reach"))],["save",igFmt(avg("saved"))],["share",igFmt(avg("shares"))]];
- const unit=st?"stories":g==="reel"?"réels":"posts",one=st?"story":g==="reel"?"réel":"post";let body="";
- if(L.length){
-  const tiles=st?[[igFmt(sum("replies")),"réponses"],[igFmt(sum("shares")),"partages"],[pc(sum("exits")/Math.max(1,sum("views"))),"sorties"]]:g==="reel"?[[sec(avg("watch")),"regardé"],[igFmt(avg("saved")),"enregistr."],[igFmt(avg("shares")),"partages"]]:[[igFmt(avg("reach")),"portée"],[igFmt(avg("saved")),"enregistr."],[igFmt(avg("shares")),"partages"]];
-  body+=`<div class="ighero"><b class="num">${igFmt(avg("views"))}</b><small>vues en moyenne par ${one} · ${L.length} ${unit}</small></div><div class="igg3">${tiles.map(t=>`<div><b class="num">${t[0]}</b><small>${t[1]}</small></div>`).join("")}</div>`;
-  const S2=[...L].sort((a,b)=>(b.views||0)-(a.views||0));const mx=S2[0].views||1;const shown=full&&IGS_OPEN?S2:S2.slice(0,4);
-  const col=x=>st?(quit(x)>0.15?"#d9cfc4":"#d6336c"):(CAT[cats[x.id]]||CAT.presente)[1];
-  body+=`<div class="igsec">Top ${Math.min(4,S2.length)}</div>`+shown.map(x=>`<a class="igb" ${x.lien?`href="${esc(x.lien)}" target="_blank" rel="noopener"`:""}><span>${esc(nm(x))}</span><u><i style="width:${Math.max(6,Math.round((x.views||0)/mx*100))}%;background:${col(x)}"></i></u><em>${igFmt(x.views)}</em></a>`).join("");
-  if(full&&S2.length>4)body+=`<button class="igs-more" id="igs-more">${IGS_OPEN?"Réduire ▴":"Voir les "+S2.length+" ▾"}</button>`;
-  if(st)body+=`<div class="igleg"><span style="--c:#d6336c">On reste</span><span style="--c:#d9cfc4">Plus de 15 % quittent</span></div>`;
-  else{const u=[...new Set(shown.map(x=>cats[x.id]||"presente"))].filter(c=>CAT[c]);body+=`<div class="igleg">${u.map(c=>`<span style="--c:${CAT[c][1]}">${CAT[c][0]}</span>`).join("")}</div>`}
-  const by=(k,f)=>[...L].sort((a,b)=>(f?f(b):(+b[k]||0))-(f?f(a):(+a[k]||0)))[0];
-  const T=st?[["👁","La plus vue",by("views"),x=>igFmt(x.views)+" vues"],["💬","La plus répondue",by("replies"),x=>igFmt(x.replies)+" réponses"],["🚪","La plus quittée",by(0,quit),x=>pc(quit(x))+" de sorties"]]
-   :g==="reel"?[["👁","La plus vue",by("views"),x=>igFmt(x.views)+" vues"],["✈️","La plus partagée",by("shares"),x=>igFmt(x.shares)+" partages"],["🔖","La plus enregistrée",by("saved"),x=>igFmt(x.saved)+" enregistr."],["⏱️","Regardée le plus longtemps",by("watch"),x=>sec(x.watch)+" en moyenne"]]
-   :[["👁","Le plus vu",by("views"),x=>igFmt(x.views)+" vues"],["🔖","Le plus enregistré",by("saved"),x=>igFmt(x.saved)+" enregistr."],["✈️","Le plus partagé",by("shares"),x=>igFmt(x.shares)+" partages"]];
-  const key=g+M;const ti=Math.min(IGT[key]||0,T.length-1);const t=T[ti],x=t[2];
-  const meta=st?`${igFmt(x.views)} vues · ${igFmt(x.replies||0)} réponses · ${pc(quit(x))} de sorties`:`${igFmt(x.views)} vues · ${igFmt(x.saved)} enregistr. · ${igFmt(x.shares)} partages${x.watch?" · "+sec(x.watch):""}`;
-  const auto=()=>{const r=(k)=>{const m=avg(k);return m?(+x[k]||0)/m:0};const k={"La plus vue":"views","Le plus vu":"views","La plus partagée":"shares","Le plus partagé":"shares","La plus enregistrée":"saved","Le plus enregistré":"saved","Regardée le plus longtemps":"watch","La plus répondue":"replies"}[t[1]];
-   const c=cats[x.id];return(k?`${r(k).toFixed(1).replace(".",",")}× la moyenne du mois. `:"")+(c==="confie"?"Elle te parle direct et te confie l'enquête.":c==="joue"?"Elle fait jouer : on veut tester, répondre, comparer.":c==="vend"?"Elle vend : ça touche surtout tes abonnés déjà convaincus.":"")};
-  body+=`<div class="igsec">Les meilleurs du mois</div><div class="igtabs">${T.map((u,i)=>`<button data-igt="${key}|${i}" class="${i===ti?"on":""}">${u[0]} ${u[1]}</button>`).join("")}</div>
-  <div class="igtab"><b>${esc(nm(x))}</b><div class="igtip" style="margin-top:1px"><b style="color:var(--ink)">${t[3](x)}</b>${/vues$/.test(t[3](x))?"":" · "+igFmt(x.views)+" vues"}</div><div class="igwhy"><b>Pourquoi ?</b> ${esc(why[x.id+"|"+ti]||why[x.id]||auto())}</div>${x.lien?`<a class="iglink" href="${esc(x.lien)}" target="_blank" rel="noopener">Voir sur Instagram ↗</a>`:""}</div>`;
- }
- const ret=(((IGS||{}).retenir||{})[M]||{})[g];
- if(L.length&&ret)body+=`<div class="igsec">À retenir</div>${ret.refais?`<div class="igrc g"><b>✅ Refais</b><p>${esc(ret.refais)}</p></div>`:""}${ret.evite?`<div class="igrc r"><b>❌ Évite</b><p>${esc(ret.evite)}</p></div>`:""}`;
- const rc=(((IGS||{}).recaps||{})[M]||{})[g];
- if(rc&&M!==curM()){const sx=(t,a,cl)=>a&&a.length?`<div class="igrc ${cl}"><b>${t}</b>${a.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`:"";body+=`<div class="igsec">${IC.doc} Récap du mois</div>${sx("✅ Ce qui a marché",rc.marche,"g")}${sx("❌ Ce qui a moins marché",rc.moins,"r")}${sx("👉 Le mois suivant",rc.afaire,"y")}`}
- return{n:L.length,row,body}}
-function igBindTabs(el,rer){el.querySelectorAll("[data-igt]").forEach(b=>b.onclick=e=>{e.preventDefault();const[k,i]=b.dataset.igt.split("|");IGT[k]=+i;rer()})}
-function renderIgStats(){const el=$("#rs-stats");if(!el)return;const g=SUB.reseaux;
- if(!["reel","carousel","story"].includes(g)){el.innerHTML="";return}
- const M=curM();let B=igBlock(g,M,true);const F=igFol(M);const row=[...B.row];if(F)row.unshift(["fol","+"+igFmt(F.gain)]);
- if(!B.n){const prev=[...new Set(igAll(g).map(x=>String(x.date||"").slice(0,7)))].filter(m=>m<M).sort().pop();if(prev){const P=igBlock(g,prev,true);B={...B,body:`<div class="igtip" style="margin:8px 0 2px">Pas encore de ${g==="story"?"story":g==="reel"?"réel":"post"} en ${moisNom(M)} : voici ${moisNom(prev)} en attendant.</div>`+P.body.replace(/<div class="igsec">📅 Récap[\s\S]*$/,"")}}}
- let body="";if(IGS_ST){body=B.body+(F?`<div class="igfol">👤+ <b>+${F.gain.toLocaleString("fr-FR")}</b> abonnés en ${moisNom(M)}${(IGS.followers||{}).total?` · ${Number(IGS.followers.total).toLocaleString("fr-FR")} au total`:""}</div>`:"");
-  body+=`<div class="igtip" style="margin-top:8px;font-size:11px">Le bilan complet du mois arrive le 1er du mois prochain dans ${IC.folder} Archives.</div>`;body=`<div class="igs-in">${body}</div>`}
- el.innerHTML=`<div class="igs"><button class="igs-tg" id="igs-tg"><b>📊 Statistiques</b><small>${moisNom(M)}</small><em>${IGS_ST?"▴":"▾"}</em></button>${igRow(row)}${body}</div>`;
- $("#igs-tg").onclick=()=>{IGS_ST=!IGS_ST;renderIgStats()};const m=$("#igs-more");if(m)m.onclick=()=>{IGS_OPEN=!IGS_OPEN;renderIgStats()};igBindTabs(el,renderIgStats)}
-let IGA_M=null;
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+function igPrevM(M){const[y,m]=M.split("-").map(Number);const d=new Date(Date.UTC(y,m-2,15));return d.toISOString().slice(0,7)}
+function igItemsM(M){const it=((IGS||{}).items||[]).filter(x=>String(x.date||"").slice(0,7)===M);
+ const st=(((IGST||{}).items)||[]).filter(x=>(+x.views||0)>0&&String(x.date||"").slice(0,7)===M);
+ return{reels:it.filter(x=>x.type==="reel"),posts:it.filter(x=>x.type!=="reel"),stories:st}}
+function igNm(x,g){const courts=(IGS||{}).courts||{};
+ return g==="story"?(x.titre||new Date(x.date).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).replace(","," ·").replace(" à "," · ")):(courts[x.id]||String(x.titre||"").replace(/[«»]/g,"").trim())}
+const igSum=(L,k)=>L.reduce((a,x)=>a+(+x[k]||0),0),igAvg=(L,k)=>L.length?igSum(L,k)/L.length:0;
+const igSec=ms=>(ms/1000).toFixed(1).replace(".",",")+" s";
+function renderIgStats(){const el=$("#rs-stats");if(el)el.innerHTML=""}
+function igDataRefresh(){try{renderIgStats()}catch(_){}try{if(SUB.reseaux==="archives")renderReseaux()}catch(_){}}
+let IGA_M=null,IGD_OPEN=false;
+function igBilanHTML(M){
+ const cur=M===curM(),pM=igPrevM(M),mn=moisNom(M),pn=moisNom(pM);
+ const I=igItemsM(M),P=igItemsM(pM);
+ const RP=[...I.reels,...I.posts],RPp=[...P.reels,...P.posts];
+ const nAll=RP.length+I.stories.length;
+ const F=igFol(M),Fp=igFol(pM);
+ const cats=(IGS||{}).cats||{},why=(IGS||{}).pourquoi||{};
+ const CATL={joue:["Fait jouer","#e0a526"],confie:["Confie l'enquête","#c0392b"],vend:["Vend","#d9cfc4"],presente:["Présente","#b5ab9e"]};
+ const CATP={confie:"Elle te parle direct et te confie l'enquête.",joue:"Elle fait jouer : on veut tester, répondre, comparer.",vend:"Elle vend : ça touche surtout tes abonnés déjà convaincus."};
+ if(!nAll&&!F)return`<div class="empty">Rien à analyser pour ${mn} pour l'instant.</div>`;
+ let h="";
+ const vNow=RP.length?igAvg(RP,"views"):null,vPrev=RPp.length?igAvg(RPp,"views"):null;
+ const sig=[];if(F&&Fp)sig.push(F.gain>=Fp.gain);if(vNow!=null&&vPrev!=null)sig.push(vNow>=vPrev);
+ if(sig.length){const up=sig.filter(Boolean).length,good=up===sig.length,bad=up===0;
+  const parts=[];if(F&&Fp)parts.push(F.gain>=Fp.gain?`tu gagnes plus d'abonnés qu'en ${pn}`:`tu gagnes moins d'abonnés qu'en ${pn}`);
+  if(vNow!=null&&vPrev!=null)parts.push(vNow>=vPrev?"tes vues moyennes montent":"tes vues moyennes baissent");
+  let ph=parts.join(" et ");ph=ph.charAt(0).toUpperCase()+ph.slice(1)+".";
+  h+=`<div class="bl-card bl-verdict${good?"":" w"}"><span class="vt">${good?"✅ Bon mois":bad?"🌙 Mois plus calme":"🙂 Mois correct"}</span><p>${ph}</p><small>${good?"En clair : continue sur cette lancée.":bad?"En clair : ça arrive. Le top du mois te dit quoi refaire.":"En clair : rien d'inquiétant — regarde le top pour voir quoi refaire."}</small></div>`}
+ else{h+=`<div class="bl-card bl-verdict"><span class="vt">📒 Début du suivi</span><p>${[F?`+${F.gain.toLocaleString("fr-FR")} abonnés`:"",nAll?`${nAll} contenu${nAll>1?"s":""} publié${nAll>1?"s":""}`:""].filter(Boolean).join(" et ")} en ${mn}.</p><small>En clair : dès qu'il y aura un mois de comparaison, je te dirai si ça monte.</small></div>`}
+ let f="";
+ if(F){f+=`<div class="bl-f"><span class="ic2">👥</span><div class="bx"><p><b class="num">+${F.gain.toLocaleString("fr-FR")} abonnés</b> ${cur?"depuis le 1er":"en"} ${mn}${(cur&&((IGS||{}).followers||{}).total)?` · ${Number(IGS.followers.total).toLocaleString("fr-FR")} au total`:""}</p>${Fp?`<span class="vs">${pn} : +${Fp.gain.toLocaleString("fr-FR")} → <span class="${F.gain>=Fp.gain?"up":"dn"}">${F.gain>=Fp.gain?"tu accélères":"tu ralentis"}</span></span>`:""}</div></div>`}
+ if(I.reels.length&&I.posts.length){const ar=igAvg(I.reels,"views"),ap=igAvg(I.posts,"views");const win=ar>=ap,hi=Math.max(ar,ap),lo=Math.max(1,Math.min(ar,ap)),r=hi/lo;
+  f+=`<div class="bl-f"><span class="ic2">🎬</span><div class="bx"><p>Tes <b>${win?"réels":"posts"}</b> font <b>${r.toFixed(1).replace(".",",")}× plus de vues</b> que tes ${win?"posts":"réels"}</p><div class="bl-bar"><i style="width:92%"></i></div><div class="bl-bl">${win?"réels":"posts"} · <b class="num">${igFmt(hi)} vues</b> en moyenne</div><div class="bl-bar b2"><i style="width:${Math.max(8,Math.round(lo/hi*92))}%"></i></div><div class="bl-bl">${win?"posts":"réels"} · <b class="num">${igFmt(Math.min(ar,ap))} vues</b> en moyenne</div></div></div>`}
+ else if(RP.length){const g=I.reels.length?"réels":"posts";f+=`<div class="bl-f"><span class="ic2">🎬</span><div class="bx"><p>Tes <b>${g}</b> font <b class="num">${igFmt(igAvg(RP,"views"))} vues</b> en moyenne (${RP.length} publié${RP.length>1?"s":""})</p></div></div>`}
+ if(I.stories.length){const pct=Math.round(igSum(I.stories,"exits")/Math.max(1,igSum(I.stories,"views"))*100);
+  const j=pct<=15?["up","c'est très bien : elles tiennent les gens"]:pct<=25?["up","c'est correct"]:["dn","c'est beaucoup : accroche plus tôt ou raccourcis"];
+  f+=`<div class="bl-f"><span class="ic2">📱</span><div class="bx"><p><b class="num">${pct} %</b> des gens quittent tes stories en route</p><span class="vs"><span class="${j[0]}">${j[1]}</span> · ${I.stories.length} stories</span></div></div>`}
+ if(f)h+=`<div class="bl-sect">À savoir</div><div class="bl-card">${f}</div>`;
+ const all=[...I.reels.map(x=>({...x,g:"reel"})),...I.posts.map(x=>({...x,g:"carousel"})),...I.stories.map(x=>({...x,g:"story"}))].sort((a,b)=>(+b.views||0)-(+a.views||0)).slice(0,3);
+ if(all.length){const TAG={reel:"🎬 réel",carousel:"🖼 post",story:"📱 story"};
+  h+=`<div class="bl-sect">Le top du mois</div><div class="bl-card">`+all.map((x,i)=>{
+   const m2=x.g==="story"?(+x.replies?`${igFmt(x.replies)} réponses`:`${igFmt(x.shares||0)} partages`):(+x.shares?`${igFmt(x.shares)} partages`:`${igFmt(x.saved||0)} enregistrements`);
+   const w=i===0?(why[x.id]||why[x.id+"|0"]||CATP[cats[x.id]]||""):"";
+   return`<div class="bl-top"><span class="bl-rg${i===0?" or":""}">${i+1}</span><div class="bl-ti"><b>${esc(igNm(x,x.g))} <span class="bl-tag">${TAG[x.g]}</span></b><span class="bl-tm num">${igFmt(x.views)} vues · ${m2}</span>${w?`<span class="bl-why"><b>Pourquoi ?</b> ${esc(w)}</span>`:""}${x.lien?`<a class="iglink" href="${esc(x.lien)}" target="_blank" rel="noopener">Voir sur Instagram ↗</a>`:""}</div></div>`}).join("")+`</div>`}
+ let o="";
+ const rw=I.reels.filter(x=>+x.watch),rwp=P.reels.filter(x=>+x.watch);
+ if(rw.length){const a=igAvg(rw,"watch"),b=rwp.length?igAvg(rwp,"watch"):null;
+  o+=`<div class="bl-f"><span class="ic2">⏱</span><div class="bx"><p>${b!=null?`<b>Ton accroche ${a>=b?"tient":"faiblit"}.</b> `:""}Tes réels sont regardés <b class="num">${igSec(a)}</b> en moyenne</p>${b!=null?`<span class="vs">${pn} : ${igSec(b)} → <span class="${a>=b?"up":"dn"}">les gens restent ${a>=b?"plus":"moins"} longtemps</span></span>`:""}</div></div>`}
+ {const sh=igSum(RP,"shares")+igSum(I.stories,"shares"),sv=igSum(RP,"saved");
+  if(sh||sv){const shp=igSum(RPp,"shares")+igSum(P.stories,"shares"),svp=igSum(RPp,"saved");const hasP=(RPp.length+P.stories.length)>0;
+  o+=`<div class="bl-f"><span class="ic2">✈️</span><div class="bx"><p><b class="num">${igFmt(sh)} partages</b> et <b class="num">${igFmt(sv)} enregistrements</b> ${cur?"ce mois-ci":"en "+mn}</p><span class="vs">c'est ça qui fait tourner tes contenus chez les inconnus${hasP?` · <span class="${(sh+sv)>=(shp+svp)?"up":"dn"}">${(sh+sv)>=(shp+svp)?"en hausse":"en baisse"}</span> vs ${pn}`:""}</span></div></div>`}}
+ {const C=RP.filter(x=>cats[x.id]);if(C.length>=3){const cnt={};C.forEach(x=>{const c=cats[x.id];cnt[c]=(cnt[c]||0)+1});
+  const pcts=["joue","confie","vend","presente"].filter(c=>cnt[c]).map(c=>[c,Math.round(cnt[c]/C.length*100)]);
+  const vendP=Math.round((cnt.vend||0)/C.length*100),growP=Math.round(((cnt.joue||0)+(cnt.confie||0))/C.length*100);
+  const ti=vendP>50?["Trop de vente ce mois-ci","ça touche surtout les convaincus — remets du jeu pour grandir"]:growP>=50?["Bon mix de contenus","assez de jeu pour grandir"+(cnt.vend?", assez de vente pour vendre":"")]:["Mix de contenus","un peu plus de jeu ferait grandir le compte"];
+  o+=`<div class="bl-f"><span class="ic2">⚖️</span><div class="bx"><p><b>${ti[0]}</b></p><div class="bl-mix">${pcts.map(([c,p])=>`<i style="width:${Math.max(4,p)}%;background:${CATL[c][1]}"></i>`).join("")}</div><div class="bl-ml">${pcts.map(([c,p])=>`<span style="--cc:${CATL[c][1]}">${CATL[c][0]} ${p} %</span>`).join("")}</div><span class="vs" style="margin-top:4px">${ti[1]}</span></div></div>`}}
+ {const pool=((IGS||{}).items||[]).filter(x=>x.date&&+x.views);
+  if(pool.length>=15){const by={};pool.forEach(x=>{const d=new Date(x.date+(String(x.date).length<=10?"T12:00":""));const j=d.getDay();(by[j]=by[j]||[]).push(+x.views)});
+   const rk=Object.entries(by).filter(([,v])=>v.length>=2).map(([j,v])=>[j,v.reduce((a,b)=>a+b,0)/v.length]).sort((a,b)=>b[1]-a[1]);
+   if(rk.length>=2)o+=`<div class="bl-f"><span class="ic2">📅</span><div class="bx"><p><b>Tes meilleurs créneaux : ${JOURS[rk[0][0]]} et ${JOURS[rk[1][0]]}</b></p><span class="vs">d'après ${pool.length} publications, tous mois confondus</span></div></div>`}
+  else o+=`<div class="bl-f"><span class="ic2">📅</span><div class="bx"><p><b>Meilleurs créneaux :</b> pas encore assez de publications pour être fiable</p><span class="vs">ça se précisera dans 2-3 mois</span></div></div>`}
+ if(o)h+=`<div class="bl-sect">L'œil du pro</div><div class="bl-card">${o}</div>`;
+ let td="";const ret=((IGS||{}).retenir||{})[M]||{};
+ ["reel","carousel","story"].forEach(g=>{const r=ret[g];if(!r)return;if(r.refais)td+=`<p><b>✅ Refais</b> — ${esc(r.refais)}</p>`;if(r.evite)td+=`<p><b>❌ Évite</b> — ${esc(r.evite)}</p>`});
+ if(!td&&all.length){const b=all[0];td+=`<p><b>Refais un${b.g==="story"?"e story":b.g==="reel"?" réel":" post"}</b> dans le style de « ${esc(igNm(b,b.g))} » : c'est ton record du mois.</p>`;
+  const V=RP.filter(x=>cats[x.id]==="vend"),A=RP.filter(x=>cats[x.id]&&cats[x.id]!=="vend");
+  if(V.length>=2&&A.length){const rv=igAvg(V,"views"),ra=igAvg(A,"views");if(rv&&ra/rv>=1.8)td+=`<p><b>Espace les contenus « vente »</b> : ils font ${(ra/rv).toFixed(1).replace(".",",")}× moins de vues que le reste ${cur?"ce mois-ci":"en "+mn}.</p>`}}
+ if(td)h+=`<div class="bl-sect">Et donc ?</div><div class="bl-card bl-todo"><span class="tt">👉 À faire</span>${td}</div>`;
+ if(!cur){const rc=((IGS||{}).recaps||{})[M]||{};const sx=(t,a,cl)=>a&&a.length?`<div class="igrc ${cl}"><b>${t}</b>${a.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`:"";
+  [["reel","🎬 Réels"],["carousel","🖼 Posts"],["story","📱 Stories"]].forEach(([g,t])=>{const r=rc[g];if(!r)return;const sec=sx("✅ Ce qui a marché",r.marche,"g")+sx("❌ Ce qui a moins marché",r.moins,"r")+sx("👉 Le mois suivant",r.afaire,"y");if(sec)h+=`<div class="bl-sect">Récap ${t}</div>${sec}`});
+  if(rc.note)h+=`<div class="igtip" style="font-size:11px;margin-top:8px">${esc(rc.note)}</div>`}
+ if(nAll){h+=`<button class="bl-more" id="igd-tg">${IGD_OPEN?"Masquer les chiffres détaillés ▴":"Voir tous les chiffres ▾"}</button>`;if(IGD_OPEN)h+=igDetailsHTML(I)}
+ return h}
+function igDetailsHTML(I){return[["🎬 Réels",I.reels,"reel"],["🖼 Posts",I.posts,"carousel"],["📱 Stories",I.stories,"story"]].map(([t,L,g])=>{if(!L.length)return"";const st=g==="story";
+ const lw=L.filter(x=>+x.watch);
+ const cells=st?[[igFmt(igAvg(L,"views")),"vues moy."],[igFmt(igSum(L,"replies")),"réponses"],[igFmt(igSum(L,"shares")),"partages"],[Math.round(igSum(L,"exits")/Math.max(1,igSum(L,"views"))*100)+" %","sorties"]]
+  :g==="reel"?[[igFmt(igAvg(L,"views")),"vues moy."],[lw.length?igSec(igAvg(lw,"watch")):"–","regardé"],[igFmt(igAvg(L,"saved")),"enreg. moy."],[igFmt(igAvg(L,"shares")),"part. moy."]]
+  :[[igFmt(igAvg(L,"views")),"vues moy."],[igFmt(igAvg(L,"reach")),"portée moy."],[igFmt(igAvg(L,"saved")),"enreg. moy."],[igFmt(igAvg(L,"shares")),"part. moy."]];
+ const S2=[...L].sort((a,b)=>(+b.views||0)-(+a.views||0));const mx=+S2[0].views||1;
+ return`<div class="igs"><div class="igs-h"><b>${t}</b><small>${L.length}</small></div><div class="igs-k">${cells.map(c=>`<div><b class="num">${c[0]}</b><small>${c[1]}</small></div>`).join("")}</div>${S2.map(x=>`<a class="igb" ${x.lien?`href="${esc(x.lien)}" target="_blank" rel="noopener"`:""}><span>${esc(igNm(x,g))}</span><u><i style="width:${Math.max(6,Math.round((+x.views||0)/mx*100))}%;background:var(--pink)"></i></u><em>${igFmt(x.views)}</em></a>`).join("")}</div>`}).join("")}
 function renderIgArchives(){const cur=curM();const recs=(IGS||{}).recaps||{};
- const ms=[...new Set([...["reel","carousel","story"].flatMap(g=>igAll(g).map(x=>String(x.date||"").slice(0,7))),...Object.keys(recs)].filter(m=>/^\d{4}-\d{2}$/.test(m)&&m<cur))].sort().reverse();
  const T=m=>{const n=moisNom(m);return n.charAt(0).toUpperCase()+n.slice(1)};
- if(IGA_M){const M=IGA_M;const F=igFol(M);const note=(recs[M]||{}).note;
-  const parts=[["reel","🎬 Réels"],["carousel","🖼 Posts"],["story","📱 Stories"]].map(([g,t])=>{const B=igBlock(g,M,false);if(!B.n&&!(recs[M]||{})[g])return"";return`<div class="igs"><div class="iga-t">${t}</div><div class="igs-in">${B.body}</div></div>`}).join("");
-  return`<button class="btn sm ghost" id="iga-back">← Archives</button><h3 style="font-family:var(--font-d);font-weight:400;font-size:24px;margin:10px 0 12px">${IC.folder} ${esc(T(M))}</h3>${F?`<div class="igfol" style="margin:0 0 12px">👤+ <b>+${F.gain.toLocaleString("fr-FR")}</b> abonnés gagnés</div>`:""}${parts||`<div class="empty">Rien pour ce mois.</div>`}${note?`<div class="igtip" style="font-size:11px">${esc(note)}</div>`:""}`}
- if(!ms.length)return`<div class="empty">Aucun mois terminé pour l'instant. Le premier bilan arrive le 1er du mois prochain.</div>`;
- return`<div class="folders">${ms.map(m=>{const n=["reel","carousel","story"].map(g=>igAll(g).filter(x=>String(x.date||"").slice(0,7)===m).length);const F=igFol(m);
+ if(IGA_M)return`<button class="btn sm ghost" id="iga-back">← Bilans</button><h3 class="bl-h2" style="margin:10px 0 2px">${IC.folder} ${esc(T(IGA_M))}</h3><div class="bl-sub">mois terminé</div>`+igBilanHTML(IGA_M);
+ const ms=[...new Set([...["reel","carousel","story"].flatMap(g=>igAll(g).map(x=>String(x.date||"").slice(0,7))),...Object.keys(recs)].filter(m=>/^\d{4}-\d{2}$/.test(m)&&m<cur))].sort().reverse();
+ let h=`<h3 class="bl-h2">Ce mois sur Insta</h3><div class="bl-sub">${moisNom(cur)} · mis à jour chaque nuit</div>`+igBilanHTML(cur);
+ if(ms.length)h+=`<div class="bl-sect">Mois terminés</div><div class="folders">${ms.map(m=>{const n=["reel","carousel","story"].map(g=>igAll(g).filter(x=>String(x.date||"").slice(0,7)===m).length);const F=igFol(m);
   const parts=[n[0]?n[0]+" réels":"",n[1]?n[1]+" posts":"",n[2]?n[2]+" stories":""].filter(Boolean).join(" · ");
-  return`<div class="folder" data-igam="${m}"><div class="fname">${esc(T(m))}</div><div class="fcount">${parts||"—"}${F?`<br>+${F.gain.toLocaleString("fr-FR")} abonnés`:""}</div></div>`}).join("")}</div>`}
+  return`<div class="folder" data-igam="${m}"><div class="fname">${esc(T(m))}</div><div class="fcount">${parts||"—"}${F?`<br>+${F.gain.toLocaleString("fr-FR")} abonnés`:""}</div></div>`}).join("")}</div>`;
+ return h}
 function renderCharte(){ $("#charte-regles").innerHTML=S.charte.length?S.charte.map(r=>`<li>${esc(r)}</li>`).join(""):`<li class="note">Encore vide — elle se remplit à chaque décision accompagnée d'une raison.</li>`;
  $("#decisions").innerHTML=S.decisions.slice(0,2).map(d=>{const vv=d.action==="valide"?["ok","Validé"]:d.action==="refuse"?["crit","Refusé"]:["vio","À corriger"];
   return`<div style="font-size:12.5px;border-left:3px solid var(--line);padding-left:9px;margin-bottom:7px"><strong style="color:var(--${vv[0]})">${vv[1]}</strong> — ${esc(d.titre||"")}${d.raison?` · <em>« ${esc(d.raison)} »</em>`:""}</div>`}).join("")||`<div class="note">Aucune décision pour l'instant.</div>`}
@@ -2524,13 +2595,13 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
  db.doc("club/fins").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;S.clubFins=v||null;renderClub()});
  db.collection("decisions").onSnapshot(s=>{S.decisions=docsOf(s).sort((a,b)=>(b.le||"")<(a.le||"")?-1:1);renderAll()});
  db.collection("partners").onSnapshot(s=>{S.partners=docsOf(s);renderPartners();renderBilan()});
- db.doc("settings/igstories").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;IGST=v||null;renderIgStats()});
+ db.doc("settings/igstories").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;IGST=v||null;igDataRefresh()});
  db.doc("settings/mailsRefresh").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;MLREF=v||null;mlRefRender()});
   db.doc("settings/live").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;if(!mcp&&v&&Array.isArray(v.rows)){let R=v.rows.map(r=>Array.isArray(r)?r:[r.hour,r.sales_channel||"",r.total_sales,r.orders]).filter(r=>r[0]);
   if(R.length){const t0=Math.min(...R.map(r=>Date.parse(r[0]))),have=new Set(R.map(r=>Date.parse(r[0])));const d0=new Date(t0);d0.setHours(0,0,0,0);const start=d0.getTime();for(let t=start;t<start+48*3600e3;t+=3600e3)if(!have.has(t))R.push([new Date(t).toISOString().replace(".000Z","Z"),"",0,0]);R=R.filter(r=>Date.parse(r[0])>=start&&Date.parse(r[0])<start+48*3600e3).map(r=>[new Date(Date.parse(r[0])).toISOString(),r[1],r[2],r[3]])}
   LIVE.rows=R;LIVE.err=null;LIVE.at=Date.parse(String(v.at||"").replace(" ","T").replace(/\+00(:00)?$/,"Z"))||Date.now();renderMoneyToday()}});
  db.doc("settings/igday").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;IGD=v||null;renderTodayIg()});
- db.doc("settings/igstats").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;IGS=v||null;renderIgStats()});
+ db.doc("settings/igstats").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;IGS=v||null;igDataRefresh()});
  db.doc("settings/memo").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;MEMO=v||null;if(!$("#memo-modal").hidden&&$("#memo-ed").hidden)memoShow()});
  db.doc("settings/kit").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;const k=$("#pt-kit");if(k&&v&&v.url&&/^\/_blob\//.test(v.url)){k.dataset.dl=v.url;k.dataset.fn=v.nom||"Kit média.pdf";k.hidden=false}});
  db.collection("veille").onSnapshot(s=>{S.veille=docsOf(s);renderVeille()});
