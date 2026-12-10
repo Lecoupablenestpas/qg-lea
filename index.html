@@ -55,7 +55,7 @@ select.fs-done{display:none!important}
 .cal-d.today{background:var(--pink);box-shadow:0 4px 12px color-mix(in srgb,var(--pink) 35%,transparent)}.cal-d.today .dn{color:#fff}.cal-d.today .dots i{box-shadow:0 0 0 1.5px #fff}
 .cal-d.key{border-color:#e0a526;background:#fdf6e3}
 .dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;min-height:8px}.dots i{width:8px;height:8px;border-radius:50%;display:block}.dots b{font-size:9px;font-weight:800;color:var(--ink2);line-height:8px}
-.cal-sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.cal-sum span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:700}.cal-sum i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.cal-sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.cal-sum span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:700}.cal-sum span[data-cfs]{cursor:pointer;border-color:#d9cfc4}.cal-sum i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .cal-key{margin-top:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}.cal-key:empty{display:none}.cal-key div{display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:15px;font-weight:700}.cal-key div+div{border-top:1px solid var(--line)}.cal-key b{min-width:34px;text-align:center;border:2px solid #e0a526;background:#fdf6e3;border-radius:10px;padding:2px 6px;font-size:14px}
 #cal-dl-all{padding:10px 16px 0}#cal-dl-all button{width:100%;border:0;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px;font:700 14px var(--font);cursor:pointer}
 .cp-it{padding:14px 16px;border-bottom:1px solid var(--line)}.cp-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.cp-h b{flex:1;font-size:14px}.cp-h .hr{font-weight:800;font-size:13px}
@@ -1392,12 +1392,12 @@ function renderPlanning(){const t=todayStr();if(!CAL_M)CAL_M=t.slice(0,7);
   const tags=LF.slice(0,2).map(p=>{const cv=CAL_F==="tout"?calCol(p.kind):livreCol(p.livre);return `<span class="tg${p.statut==="publie"?" done":""}${p.suggestionDate?" sg":""}"${p.statut!=="publie"&&ds>=t?` data-pid="${esc(p.__id)}"`:""} style="color:${cv};background:color-mix(in srgb,${cv} 16%,transparent)">${esc(CAL_LB[calType(p.kind)])}</span>`}).join("")+(LF.length>2?`<span class="tgm">+${LF.length-2}</span>`:"");
   const EV=evOf(ds);h+=`<button class="cal-d${inM?"":" out"}${ds===t?" today":ds<t&&inM?" past":""}${inM&&KEY[ds]&&ds!==t?" key":""}${inM&&EV.length?" evd":""}" ${inM&&EV.length?`style="--evc:${evCol(EV[0])}"`:""} ${inM?`data-cal="${ds}"`:"disabled"}><span class="dn">${d.getDate()}</span>${inM?tags:""}${inM&&EV.length?`<i class="evb" title="${esc(EV.map(e=>e.titre).join(", "))}"></i>`:""}</button>`}
  const ML=calItems().filter(p=>p.scheduledFor.slice(0,7)===CAL_M);const nr=ML.filter(p=>p.kind==="reel"||p.kind==="ad").length,ns=ML.filter(p=>p.kind==="story").length;
- if(CAL_F==="tout"){$("#cal-sum").innerHTML=`<span>${ML.length} publication${ML.length>1?"s":""}</span>${ns?`<span><i style="background:var(--k-story)"></i>${ns} stor${ns>1?"ies":"y"}</span>`:""}${nr?`<span><i style="background:var(--k-reel)"></i>${nr} réel${nr>1?"s":""}</span>`:""}${ML.length-nr-ns?`<span><i style="background:#8a8075"></i>${ML.length-nr-ns} autre${ML.length-nr-ns>1?"s":""}</span>`:""}`}
+ if(CAL_F==="tout"){$("#cal-sum").innerHTML=`<span>${ML.length} publication${ML.length>1?"s":""}</span>${ns?`<span data-cfs="story"><i style="background:var(--k-story)"></i>${ns} stor${ns>1?"ies":"y"} ›</span>`:""}${nr?`<span data-cfs="reel"><i style="background:var(--k-reel)"></i>${nr} réel${nr>1?"s":""} ›</span>`:""}${ML.length-nr-ns?`<span><i style="background:#8a8075"></i>${ML.length-nr-ns} autre${ML.length-nr-ns>1?"s":""}</span>`:""}`}
  else{const MF=ML.filter(p=>calType(p.kind)===CAL_F);const CORE=["marie","festival","lea","lea2","lola","club"];
   const cnt={};MF.forEach(p=>{const l=LIVRE_LB[p.livre]?p.livre:"autre";cnt[l]=(cnt[l]||0)+1});
   const keys=[...CORE,...Object.keys(cnt).filter(k=>!CORE.includes(k)).sort()];
   const pl=CAL_PL[CAL_F]||["contenu","contenus"];
-  $("#cal-sum").innerHTML=`<span>${MF.length} ${MF.length>1?pl[1]:pl[0]} ce mois-ci</span>`+keys.map(l=>`<span${cnt[l]?"":' style="opacity:.45"'}><i style="background:${l==="autre"?"#8a8075":livreCol(l)}"></i>${esc(l==="autre"?"Sans livre":LIVRE_LB[l])} <b class="num">${cnt[l]||0}</b></span>`).join("")}
+  $("#cal-sum").innerHTML=`<span data-cfs="tout">✕ ${MF.length} ${MF.length>1?pl[1]:pl[0]} ce mois-ci</span>`+keys.map(l=>`<span${cnt[l]?"":' style="opacity:.45"'}><i style="background:${l==="autre"?"#8a8075":livreCol(l)}"></i>${esc(l==="autre"?"Sans livre":LIVRE_LB[l])} <b class="num">${cnt[l]||0}</b></span>`).join("")}
  $("#cal-key").innerHTML=Object.keys(KEY).sort().map(k=>`<div><b>${+k.slice(8)}</b>${esc(KEY[k])}</div>`).join("");
  $("#cal-g").innerHTML=h;
  renderEv(y,mo);
@@ -1515,6 +1515,7 @@ window.calOpenReal=ds=>calOpen(ds);function calOpen(ds){if(CAL_D!==ds){CAL_SW=nu
   :`<div class="empty" style="margin:16px">Aucun contenu de ce type prévu ce jour-là.</div>`;
  $("#cal-modal").hidden=false;document.body.style.overflow="hidden"}
 $("#cal-seg").onclick=e=>{const b=e.target.closest("[data-cf]");if(!b)return;CAL_F=b.dataset.cf;$("#cal-seg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderPlanning()};
+$("#cal-sum").onclick=e=>{const b=e.target.closest("[data-cfs]");if(!b)return;CAL_F=b.dataset.cfs;$("#cal-seg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.cf===CAL_F));renderPlanning()};
 $("#cal-g").onclick=e=>{const b=e.target.closest("[data-cal]");if(b)calOpen(b.dataset.cal)};
 $("#cal-prev").onclick=()=>{const [y,m]=CAL_M.split("-").map(Number);const d=new Date(y,m-2,15);CAL_M=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");renderPlanning()};
 $("#cal-next").onclick=()=>{const [y,m]=CAL_M.split("-").map(Number);const d=new Date(y,m,15);CAL_M=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");renderPlanning()};
