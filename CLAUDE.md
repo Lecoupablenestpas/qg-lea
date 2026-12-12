@@ -27,7 +27,9 @@ Ce dépôt est **public**. N'y mets jamais de clé, de mot de passe, de donnée 
 | Mails urgents | trig_01AFWupbtYhyGGn8ZcNdyTn8 | 10h29, 15h29, 20h29 | Opus |
 | Commandes de contenu | trig_015sxJMEGpe7Btc5MJ8EtBV3 | 1 fois par jour (23h55) | Opus |
 | Ventes du jour | trig_014u71nSLeVVBBx9toiQ4DrA | toutes les heures de 11h à 23h (xx:15) | Sonnet |
-| Bilan du jour | trig_012k1HgSUNUktYMb1wDtfc4j | quotidien | — |
+| Bilan du jour | trig_012k1HgSUNUktYMb1wDtfc4j | quotidien | Sonnet |
+| Bilan semaine | trig_01VzkWtME73Qs6e32bV6dMnj | lundi 0h01 | Sonnet |
+| Bilan mois | trig_01VTp3JToZH3jzz4y5pAKMgy | le 1er, 0h02 | Sonnet |
 | Stats Insta | trig_01Po4fQzbp3Co4kFnTsXb9o8 | 23h30 | Sonnet |
 | Veille stock | trig_015cW8F16Dtedu8WPT18bfup | 0h35 | Sonnet |
 | Traiter les mails (skill) | trig_01MRXkhnQja5vzaicn7pcABs | — | — |
