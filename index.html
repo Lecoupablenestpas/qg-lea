@@ -1943,7 +1943,7 @@ function clubFinsHTML(inner){const c=S.clubFins;if(!c||!c.mois)return"";
  <div class="cf-sum"><div class="cf-box"><div class="cf-l">Se terminent ${esc(c.moisLabel||c.mois)}</div><div class="cf-v num">${c.nFins!=null?c.nFins:fins.length}</div><div class="cf-s">font perdre − ${eur(perte)} HT / mois</div><div class="cf-rep">${fins.length?`<b>${rep}</b> ${rep>1?"ont":"a"} déjà repris`:"Ont repris : liste en attente"}</div></div>
  <div class="cf-box"><div class="cf-l">Nouveaux abonnés depuis le 1er ${esc(c.moisCourantLabel||"")}</div><div class="cf-v num">${nv.n}</div><div class="cf-s">rapportent + ${eur(gain)} HT / mois</div></div></div>
  <div class="cf-f" style="padding:8px 14px 0">On compare ce que les départs font perdre chaque mois à ce que les nouveaux abonnés rapportent chaque mois.</div>
- <div class="cf-net ${net>=0?"ok":"ko"}">${net>=0?`${IC.ok} Pas de perte : les nouveaux abonnés compensent (+ ${eur(net)} HT / mois)`:`Il manque ${eur(-net)} HT / mois pour compenser les départs de ${esc(c.moisLabel||"")}`}</div>
+ <div class="cf-net ${net>=0?"ok":"ko"}">${net>=0?`${IC.ok} Pas de perte : les nouveaux abonnés compensent (+ ${eur(net)} HT / mois)`:(()=>{const un=Math.ceil((-net)/(9.99/1.2));return `Il manque ${eur(-net)} HT / mois pour compenser les départs de ${esc(c.moisLabel||"")} — soit ${un} abonnement${un>1?"s":""} 1 an à ramener`})()}</div>
  ${!fins.length&&c.nFins?`<div class="cf-f" style="padding-top:0">La liste nominative (prénoms, e-mails, « a repris ») arrive avec la prochaine mise à jour.</div>`:""}
  <div class="cf-f">Mis à jour ${c.majLe?esc(fmtDay(String(c.majLe).slice(0,10))):"—"}</div>${inner?"":"</div>"}`}
 
