@@ -280,6 +280,14 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 .clband b{font-size:11px;letter-spacing:1.4px;font-weight:800;color:var(--ink2);text-transform:uppercase}.clband span{color:var(--ink2);opacity:.75;font-size:11px}
 .clpoche{margin:12px;border:1.5px solid rgba(31,122,69,.3);background:rgba(31,122,69,.07);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .clpoche .l{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;font-weight:800;color:var(--ok)}.clpoche .s{font-size:11px;color:var(--ink2);margin-top:3px}.clpoche .v{font-family:var(--font-d);font-size:26px;color:var(--ok);white-space:nowrap}
+.clobj{margin:10px 12px 12px;border:1.5px solid var(--line);background:rgba(0,0,0,.025);border-radius:14px;padding:13px 15px}
+.clobj .ol{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;gap:10px}
+.clobj .ol b{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:var(--ink2)}.clobj .ol span{font-family:var(--font-d);font-size:16px;white-space:nowrap}
+.clbar{height:13px;border-radius:999px;background:rgba(0,0,0,.08);overflow:hidden;position:relative}
+.clbar i{display:block;height:100%;background:var(--ok);border-radius:999px}
+.clbar em{position:absolute;right:8px;top:0;font-style:normal;font-weight:800;font-size:10px;line-height:13px;color:var(--ink2)}
+.clobj .cls{font-size:12px;color:var(--ink2);margin-top:7px}.clobj .cls b{color:var(--ink)}
+.clobj .clr{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px;font-size:12px;color:var(--ink2);line-height:1.6}.clobj .clr b{color:var(--ink)}.clobj .clr small{opacity:.8}
 #ret-modal{align-items:center;padding:18px}#ret-modal .pt-sheet{border-radius:20px;max-width:430px}#ret-modal #ret-in{font-size:16px;padding:13px 14px}#ret-modal #ret-ok{display:inline-flex;align-items:center;width:auto;flex:0 0 auto;margin-top:0;padding:13px 22px}
 .ml-src{font-size:10.5px;font-weight:700;color:#5c6ac4;background:rgba(92,106,196,.12);border-radius:999px;padding:3px 7px}
 .ml-rs{font-size:13px;line-height:1.45}
@@ -1933,6 +1941,16 @@ function clubNouveaux(c){/* nouveaux abonnés du mois : le bilan du jour le plus
   if(m>=n){if(f.length>=3&&f.slice(0,3).every(x=>x>=0)&&f[0]+f[1]+f[2]===m)gain=(f[0]*11.99+f[1]*10.99+f[2]*9.99)/1.2;else if(n>0)gain=gain/n*m;n=m}
   break}
  return{n,gain}}
+function clubObjHTML(poVal,periode){const OBJ=+((S.settings||{}).clubObjectif)||1600;const po=parseEuro(poVal);if(po==null)return"";
+ const jn=+String(periode||"").slice(8,10)||null;const pct=Math.max(0,Math.min(100,Math.round(po/OBJ*100)));const reste=OBJ-po;
+ let rythme="";if(jn&&po>0){const rr=po/jn;if(reste>0){const d=Math.ceil(reste/rr);const t=addDays(String(periode),d);rythme=t.slice(0,7)===String(periode).slice(0,7)?`au rythme du mois (≈ ${eur(Math.round(rr))}/j) : vers le ${fmtDay(t)}`:`au rythme du mois (≈ ${eur(Math.round(rr))}/j) : pas ce mois-ci`}}
+ const socle=Math.ceil(OBJ/4.2);
+ let act=null;const lm=(S.bilans||[]).filter(b=>b.type==="mois"&&b.sections).sort((a,b)=>a.periode<b.periode?1:-1)[0];
+ if(lm)[].concat(...lm.sections.map(s=>s.tiles||[])).forEach(t=>{if(/abonnés actifs/i.test(t.label||"")){const n=parseInt(String(t.value||"").replace(/[^\d]/g,""),10);if(n)act=n}});
+ return `<div class="clobj"><div class="ol"><b>🎯 Objectif Club · par mois</b><span class="num">${eur(po)} / ${eur(OBJ)}</span></div>
+ <div class="clbar"><i style="width:${pct}%"></i><em>${pct} %</em></div>
+ <div class="cls">${reste>0?`Reste <b>${eur(reste)}</b> ce mois-ci${rythme?` · ${rythme}`:""}`:`✅ Objectif atteint — ${eur(po-OBJ)} au-dessus`}</div>
+ <div class="clr">🔁 Pour le tenir chaque mois : ≈ <b>${socle} abonnés</b> « équivalent 1 an »${act?` <small>(${act} actifs au dernier bilan de mois)</small>`:""}${act&&socle>act?`<br>➕ Il en manque ≈ <b>${socle-act}</b>`:""}</div></div>`}
 function clubFinsHTML(inner){const c=S.clubFins;if(!c||!c.mois)return"";
  const fins=c.fins||[],rep=fins.filter(p=>p.repris).length,att=fins.filter(p=>!p.repris);
  const nv=clubNouveaux(c);const perte=+c.perteHT||0,gain=nv.gain,net=gain-perte;
@@ -1958,7 +1976,7 @@ function renderClub(){const el=$("#club-body");if(!el)return;const bs=S.bilans||
   return `<div class="gcell"><div class="gl">${esc(t.label||"")}</div><div class="gv num">${esc(t.value||"")}</div>${t.delta?`<span class="dpill ${up?"up":down?"down":""}">${up?"▲":down?"▼":""} ${esc(t.delta)}</span>`:""}${m?`<div class="clf"><span><b>${m[1]}</b> 3 mois</span><span><b>${m[2]}</b> 6 mois</span><span><b>${m[3]}</b> 1 an</span></div>`:(t.note?`<div class="gp">${esc(t.note)}</div>`:"")}${t.prev?`<div class="gp">${esc(t.prev)}</div>`:""}</div>`};
  const grid=(arr)=>{const c=arr.map(card);if(c.length%2)c[c.length-1]=c[c.length-1].replace('<div class="gcell">','<div class="gcell" style="grid-column:1/-1">');return `<div class="fgrid">${c.join("")}</div>`};
  let h=`<div class="rep-h"><div class="rt">Club des Enquêteurs</div><div class="rc">Abonnements, fins de formule et relances</div></div>`;
- if(dT.length)h+=`<div class="fsec"><div class="fh"><b>CE MOIS-CI</b><em>${esc(day.titre||"")}</em></div>${grid(dT)}</div>`;
+ if(dT.length)h+=`<div class="fsec"><div class="fh"><b>CE MOIS-CI</b><em>${esc(day.titre||"")}</em></div>${grid(dT)}${(()=>{const poT=dT.find(t=>/^dans ta poche/i.test(t.label||""));return poT&&day?clubObjHTML(poT.value,day.periode):""})()}</div>`;
  if(mSec&&(mSec.tiles||[]).length){h+=`<div class="fsec"><div class="fh"><b>${esc((mon.titre||"").toUpperCase())}</b><em>bilan du mois</em></div>${grid(mSec.tiles)}`+((mSec.texte||[]).filter(p=>/^fins prévues|résiliation|formules à/i.test(p)).map(p=>`<div style="padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink2)">${esc(p)}</div>`).join(""))+`</div>`}
  h+=clubFinsHTML()||`<div class="empty">Les fins d'abonnement arrivent à la prochaine mise à jour.</div>`;
  el.innerHTML=h;loadCfFrames(el)}
@@ -2007,10 +2025,9 @@ function buildReport(r0){
    const gc=t=>{const up=t.dir==="up",down=t.dir==="down";return `<div class="gcell"><div class="gl">${esc(t.label||"")}</div><div class="gv num"${moneyGreen(t.label)?' style="color:var(--ok)"':''}>${esc(t.value||"")}</div>${t.delta?`<span class="dpill ${up?"up":down?"down":""}">${up?"\u25b2":down?"\u25bc":""} ${esc(t.delta)}</span>`:""}${(t.note||t.prev)?`<div class="gp">${esc([t.note,t.prev].filter(Boolean).join(" \u00b7 "))}</div>`:""}</div>`};
    const rend=arr=>{let o="",cells=[];const fl=()=>{if(!cells.length)return;if(cells.length%2)cells[cells.length-1]=cells[cells.length-1].replace('<div class="gcell">','<div class="gcell" style="grid-column:1/-1">');o+=`<div class="fgrid">${cells.join("")}</div>`;cells=[]};
     arr.forEach(t=>{const c=clubHTML(t);if(c){fl();o+=c;return}cells.push(gc(t))});fl();return o};
+   if(po)out+=`<div class="clpoche"><div><div class="l">${esc(po.label||"")}</div><div class="s">${esc(po.note||"")}</div></div><div class="v num">${esc(po.value||"")}</div></div>`+clubObjHTML(po.value,r.periode);
    if(day.length)out+=band("\ud83d\udcc5",r.titre||"Ce jour-l\u00e0","le jour du bilan")+rend(day);
-   if(monR.length||po)out+=band("\ud83d\uddd3\ufe0f",ml+" entier",jn?`du 1er au ${jn}`:"");
-   out+=rend(monR);
-   if(po)out+=`<div class="clpoche"><div><div class="l">${esc(po.label||"")}</div><div class="s">${esc(po.note||"")}</div></div><div class="v num">${esc(po.value||"")}</div></div>`;
+   if(monR.length)out+=band("\ud83d\uddd3\ufe0f",ml+" entier",jn?`du 1er au ${jn}`:"")+rend(monR);
    out+=clubFinsHTML(true)||"";
    out+=`</div>`;return}
   const waterfall=/reste vraiment/i.test(s.nom||"");
