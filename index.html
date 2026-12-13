@@ -2490,23 +2490,23 @@ function mlLimDate(v){if(v.limiteISO&&/^\d{4}-\d{2}-\d{2}$/.test(v.limiteISO))re
  const t=todayStr();let y=x[3]?+x[3]:+t.slice(0,4);let d=y+"-"+String(mi+1).padStart(2,"0")+"-"+String(+x[1]).padStart(2,"0");if(!x[3]&&d<addDays(t,-180))d=(y+1)+d.slice(4);return d}
 function mlLimPassee(v){const d=mlLimDate(v);return !!d&&todayStr()>=d}
 function mlPrioKey(m){const v=m.suivi||{};return [v.type,v.statut,v.choix,mlLimPassee(v)?"L":"",(v.pointRelais&&v.pointRelais.nom)||"",v.attenteRetour?"A":""].join("|")}
-function mlPrio(m){const v=m.suivi;if(!v)return false;if(m.prioFait&&m.prioFait===mlPrioKey(m))return false;if(v.type==="retour"&&(v.statut==="dispo"||v.statut==="recu"))return"r";if(v.type==="retour"&&v.nonRetire&&v.choix==="rembourser"&&mlLimPassee(v))return"r";
+function mlPrio(m){const v=m.suivi;if(m.prioFait&&m.prioFait===mlPrioKey(m))return false;if(m.type==="annulation"&&!m.traite)return"r";if(!v)return false;if(v.type==="retour"&&(v.statut==="dispo"||v.statut==="recu"))return"r";if(v.type==="retour"&&v.nonRetire&&v.choix==="rembourser"&&mlLimPassee(v))return"r";
  if(v.type==="renvoi"&&v.statut==="a_faire"&&!v.attenteRetour&&v.pointRelais&&v.pointRelais.nom)return"r";return false}
-function mlPrioTxt(m){const v=m.suivi;if(v.type==="retour"&&v.nonRetire&&v.choix==="rembourser"&&v.statut!=="dispo"&&v.statut!=="recu")return `💶 Colis non retiré : date limite atteinte, à rembourser`;if(v.type==="retour")return v.statut==="dispo"?`📍 ${v.nonRetire?"Colis non retiré revenu":"Retour arrivé"} : à récupérer`:`✅ Retour récupéré : ${v.aRenvoyer&&v.aRenvoyer.length?"livre à renvoyer":"à rembourser"}`;
+function mlPrioTxt(m){if(m.type==="annulation"&&!m.traite)return `🚫 Annulation demandée : à voir avant l'expédition`;const v=m.suivi;if(v.type==="retour"&&v.nonRetire&&v.choix==="rembourser"&&v.statut!=="dispo"&&v.statut!=="recu")return `💶 Colis non retiré : date limite atteinte, à rembourser`;if(v.type==="retour")return v.statut==="dispo"?`📍 ${v.nonRetire?"Colis non retiré revenu":"Retour arrivé"} : à récupérer`:`✅ Retour récupéré : ${v.aRenvoyer&&v.aRenvoyer.length?"livre à renvoyer":"à rembourser"}`;
  return `📦 Livre à renvoyer : bordereau à créer`}
 function mlPR(m){const v=m.suivi;if(!v||v.type!=="renvoi"||v.statut!=="a_faire")return"";const L=(v.aRenvoyer||[]).filter(Boolean);const pr=v.pointRelais;
  return (L.length?`<div class="ml-rv">${L.map(x=>`<b>${esc(x)}</b>`).join("<br>")}</div>`:"")+(pr&&pr.nom?`<div class="ml-pr">📍 <b>${esc(pr.nom)}</b>${pr.adresse?`<br><span>${esc(pr.adresse)}</span>`:""}</div>`:"")}
 const ML_PX={};let ML_SEL=null;
 document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("#ml-list [data-mid]");if(!c)return;ML_SEL=c.dataset.mid;document.querySelectorAll("#ml-list [data-mid].sel").forEach(x=>{if(x!==c)x.classList.remove("sel")});c.classList.add("sel")},true);
-function mlLieu(m){const v=m.suivi;let L=null,lab="";
+function mlLieu(m){const v=m.suivi||{};let L=null,lab="";
  if(v.type==="retour"&&v.statut==="dispo"){L=v.lieu&&v.lieu.nom?v.lieu:null;if(!L){const R=(S.settings||{}).retour||{};if(R.point)L={nom:R.point,adresse:R.adresse||""}}lab="Il t'attend au"}
  else if(v.type==="renvoi"){L=v.pointRelais;lab="À envoyer au point relais choisi par le client"}
  if(!L||!L.nom)return"";return `<div class="ml-pr"><span class="ml-lb">${esc(lab)}</span>📍 <b>${esc(L.nom)}</b>${L.adresse?`<br><span>${esc(L.adresse)}</span>`:""}</div>`}
-function mlCardP(m,P){const x=!!ML_PX[m.__id];const v=m.suivi;const num=v.numero?String(v.numero).split(/\s*·\s*/)[0]:"";
+function mlCardP(m,P){const x=!!ML_PX[m.__id];const v=m.suivi||{};const num=v.numero?String(v.numero).split(/\s*·\s*/)[0]:"";
  const L=(v.aRenvoyer||[]).filter(Boolean);
  return `<div class="ml-pc ${P}${x?" open":""}${ML_SEL===m.__id?" sel":""}" data-mid="${esc(m.__id)}"><button type="button" class="ml-pb ${P}" data-mlpx="${esc(m.__id)}" aria-expanded="${x}"><span class="ml-pt"><b>${mlPrioTxt(m)}</b><small>${esc(m.client||"Client")}${m.commande?` · ${esc(m.commande)}`:""}</small></span>${num?`<span class="ml-pn">n° ${esc(num)}</span>`:""}<span class="ml-pv">${x?"▴":"▾"}</span></button>
  ${x?`<div class="ml-pd">${v.type==="retour"&&v.statut==="dispo"&&v.code?`<div class="ml-code"><span>Code de retrait</span><b>${esc(v.code)}</b></div>`:""}${mlLieu(m)}${v.type==="renvoi"&&L.length?`<div class="ml-rv">📦 ${L.map(z=>`<b>${esc(z)}</b>`).join(" et ")}</div>`:""}${v.type==="retour"?mlThen(m):""}
- ${m.resume?`<div class="ml-rs" style="margin-top:10px">${esc(m.resume)}</div>`:""}${mlPh(m)}${mlAtt(m)}${mlBtns(m)}</div>`:""}</div>`}
+ ${m.resume?`<div class="ml-rs" style="margin-top:10px">${esc(m.resume)}</div>`:""}${m.traite?"":mlAl(m)}${mlPh(m)}${mlAtt(m)}${mlBtns(m)}</div>`:""}</div>`}
 function mlThen(m){const v=m.suivi;const L=(v.aRenvoyer||[]).filter(Boolean),pr=v.pointRelais;const it=[];
  if(v.aRembourser)it.push(`💶 Rembourser <b>${esc(v.aRembourser)}</b>${v.limite?` <span>· au retour du colis, ou au plus tard le ${esc(v.limite)}</span>`:""}`);
  if(L.length)it.push(`📦 Renvoyer <b>${L.map(esc).join("</b> et <b>")}</b>${pr&&pr.nom?` au <b>${esc(pr.nom)}</b>${pr.adresse?`<br><span>${esc(pr.adresse)}</span>`:""}`:` <span>(point relais pas encore confirmé)</span>`}`);
