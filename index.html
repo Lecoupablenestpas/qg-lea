@@ -1978,7 +1978,7 @@ function buildReport(r0){
  let out=`<div class="rep-h"><div class="rt">${esc(r.titre)}</div><div class="rc">${esc(r.compare||"")}</div></div>`;
  out=out.replace(/<\/div><\/div>$/,"</div>"+pubDayBox(r)+"</div>");
  if(r.enbref)out+=`<div class="pnote jaune" style="transform:rotate(-0.5deg);margin:18px 0 14px;font-size:13px"><span class="tape"></span><div class="pn" style="font-size:15px;letter-spacing:1.5px">EN BREF</div><div>${esc(r.enbref)}</div></div>`;
- const sections=(r.sections||[]).map(s=>({nom:s.nom,rows:(s.tiles||[]).filter(t=>!(r.type==="jour"&&/abonn\u00e9s club|club en /i.test(t.label||""))),texte:s.texte}));
+ const sections=(r.sections||[]).map(s=>({nom:s.nom,rows:(s.tiles||[]),texte:s.texte}));
  if(r.objectif){const p=r.periode||"";const imp=r.type==="jour"&&p?pubHTin(p.slice(0,7),p)*POCHE_K:0;const base=parseEuro(r.objectif.value)||0;out+=jaugeHTML(imp>0?Object.assign({},r.objectif,{value:"≈ "+eur(base-imp),label:(r.objectif.label||"Dans ta poche")+" · pub déduite",pct:Math.round((base-imp)/30)}):r.objectif);if(imp>0)out+=`<div class="note" style="margin:-6px 0 12px">Avant pub : ${esc(r.objectif.value)} · pub du mois jusqu'à ce jour : − ${eur(imp)} dans ta poche.</div>`}
  (r.alertes||[]).forEach(a=>{out+=`<div class="albox ${a.ton==="rouge"?"rouge":"orange"}">${esc(a.texte||"")}</div>`});
  const moneyGreen=l=>/dans ta poche|net apr\u00e8s imp\u00f4t/i.test(l||"");
@@ -2022,7 +2022,6 @@ function buildReport(r0){
   (s.texte||[]).forEach(p=>{out+=`<div style="padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink)">${esc(p)}</div>`});
   if(/argent/i.test(s.nom||"")&&!AB){const mb=metaBox(r0);if(mb)out+=`<div class="mk-in">${mb}</div>`}
   out+=`</div>`});
- if(r.type==="jour")out+=clubBoxHTML(r0);
  if(r.type==="mois"){const lm=(S.bilans||[]).filter(b=>b.type==="mois").sort((a,b)=>a.periode<b.periode?1:-1)[0];if(lm&&lm.periode===r.periode)out+=relanceHTML()}
  if(r.conclusion)out+=`<div class="concl">\u2713 ${esc(r.conclusion)}</div>`;
  if(r.historique&&r.historique.length){out+=`<div class="fsec"><div class="fh"><b>HISTORIQUE</b><em>\u2726</em></div><div class="mwrap" style="padding:4px 14px 10px"><table class="months"><thead><tr><th>Mois</th><th>Ventes TTC</th><th>B\u00e9n\u00e9fice avant imp\u00f4t</th></tr></thead><tbody>`+r.historique.map(mm=>`<tr><td>${esc(mm.mois)}</td><td class="num">${eur(mm.ttc)}</td><td class="num">${eur(mm.benef)}</td></tr>`).join("")+`</tbody></table></div></div>`}
