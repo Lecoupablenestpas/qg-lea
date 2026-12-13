@@ -2050,6 +2050,14 @@ function buildReport(r0){
    if(AB&&(t.pubAvant||(/argent/i.test(s.nom||"")&&/^dans ta poche/i.test(t.label||"")))){flush();out+=`<div class="aj-wrap">${AB}</div>`;return}
    if(t.pubAvant||(/argent/i.test(s.nom||"")&&/^dans ta poche/i.test(t.label||""))){flush();const up=t.dir==="up",down=t.dir==="down";out+=`<div class="pocheab"><div><div class="pal">Dans ta poche${t.pubAvant?" <span>après pub</span>":""}</div><div class="num pa-v">${esc(t.value||"")}</div><div class="pa-p">${t.delta&&!t.pubAvant?`<span class="dpill ${up?"up":down?"down":""}">${up?"▲":down?"▼":""} ${esc(t.delta)}</span> `:""}${esc(t.prev||"")}</div></div>
     ${t.pubAvant?`<div class="pa-side"><div><s class="num">${esc(t.pubAvant)}</s> avant</div><div class="pa-pub">📣 − ${eur(t.pubMoins)}</div></div>`:""}</div>`;return}
+   if(r.type!=="jour"&&/club/i.test(s.nom||"")&&/^dans ta poche grâce au club/i.test(t.label||"")){flush();const up=t.dir==="up",down=t.dir==="down";
+    cells.push(`<div class="gcell" style="grid-column:1/-1"><div class="gl">${esc(t.label||"")}</div><div class="gv num" style="color:var(--ok)">${esc(t.value||"")}</div>${t.delta?`<span class="dpill ${up?"up":down?"down":""}">${up?"▲":down?"▼":""} ${esc(t.delta)}</span>`:""}${(t.note||t.prev)?`<div class="gp">${esc([t.note,t.prev].filter(Boolean).join(" · "))}</div>`:""}</div>`);flush();
+    let jv=null,jp=null;
+    if(r.type==="mois"){jv=t.value;jp=r.periode}
+    else{const dj=(S.bilans||[]).filter(b=>b.type==="jour"&&b.sections).sort((a,c)=>a.periode<c.periode?1:-1)[0];
+     if(dj){const pt=[].concat(...dj.sections.map(x=>x.tiles||[])).find(x=>/^dans ta poche grâce au club/i.test(x.label||""));if(pt){jv=pt.value;jp=dj.periode}}}
+    if(jv!=null){out+=clubObjHTML(jv,jp);if(r.type==="semaine"&&jp)out+=`<div style="padding:0 14px 10px;font-size:11px;color:var(--ink2)">Jauge = où en est le mois (cumul au ${esc(fmtDay(jp))}), pas seulement cette semaine.</div>`}
+    return}
    const sp="";const up=t.dir==="up",down=t.dir==="down";
    if(sp){flush();out+=`<div class="frow"><div class="fl"><b>${esc(t.label||"")}</b>${(t.note||t.prev)?`<span>${esc([t.note,t.prev].filter(Boolean).join(" \u00b7 "))}</span>`:""}</div>${sp}<div class="fr"><div class="fv num"${moneyGreen(t.label)?' style="color:var(--ok)"':''}>${esc(t.value||"")}</div>${t.delta?`<span class="dpill ${up?"up":down?"down":""}">${up?"\u25b2":down?"\u25bc":""} ${esc(t.delta)}</span>`:""}</div></div>`;return}
    cells.push(`<div class="gcell"><div class="gl">${esc(t.label||"")}</div><div class="gv num"${moneyGreen(t.label)?' style="color:var(--ok)"':''}>${esc(t.value||"")}</div>${t.delta?`<span class="dpill ${up?"up":down?"down":""}">${up?"\u25b2":down?"\u25bc":""} ${esc(t.delta)}</span>`:""}${(t.note||t.prev)?`<div class="gp">${esc([t.note,t.prev].filter(Boolean).join(" \u00b7 "))}</div>`:""}</div>`)});
