@@ -1793,7 +1793,7 @@ function applyPub(r){const rg=pubRange(r);if(!rg)return{r,ht:0,imp:0,rg:null};co
   (sec.tiles||[]).forEach(t=>{const l=(t.label||"").toLowerCase();
    if(wf&&!inserted&&/^bénéfice avant/.test(l)){out.push({label:"− Pub Meta & partenariats (HT)",value:"− "+eur(ht)});inserted=true}
    const n={...t};
-   if(/dans ta poche/.test(l)){n.value=shiftVal(t.value,-imp);if(wf)n.note=(t.note?t.note+" · ":"")+"après pub · avant "+(t.value||"");else{n.pubAvant=t.value;n.pubMoins=imp;n.pubHT=ht}}
+   if(/dans ta poche/.test(l)&&!/club/.test(l)){n.value=shiftVal(t.value,-imp);if(wf)n.note=(t.note?t.note+" · ":"")+"après pub · avant "+(t.value||"");else{n.pubAvant=t.value;n.pubMoins=imp;n.pubHT=ht}}
    else if(wf&&/^bénéfice avant/.test(l))n.value=shiftVal(t.value,-ht);
    else if(wf&&/bénéfice net/.test(l))n.value=shiftVal(t.value,-ht*0.75);
    else if(wf&&/(\bis\b|sociétés)/.test(l))n.value=shiftVal(t.value,-ht*0.25);
