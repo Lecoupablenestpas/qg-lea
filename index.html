@@ -276,6 +276,10 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 .ml-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.ml-ref{display:flex;align-items:center;gap:10px;margin:-4px 0 12px;font-size:12px;color:var(--ink2)}.ml-ref button{font:600 12.5px var(--font);background:var(--ink);color:#fff;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}.ml-ref button:disabled{opacity:.5}
 .ml-sort{display:inline-flex;align-items:center;gap:5px;font:600 12px var(--font);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 11px;cursor:pointer}.ml-sort small{font-size:12px}
 .ml-ret{display:inline-flex;align-items:center;gap:3px;font:700 11px var(--font);color:#1f7a45;background:#eaf5ec;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.clband{display:flex;align-items:baseline;gap:7px;padding:9px 14px;background:rgba(0,0,0,.035);border-bottom:1px solid var(--line);font-size:12px}
+.clband b{font-size:11px;letter-spacing:1.4px;font-weight:800;color:var(--ink2);text-transform:uppercase}.clband span{color:var(--ink2);opacity:.75;font-size:11px}
+.clpoche{margin:12px;border:1.5px solid rgba(31,122,69,.3);background:rgba(31,122,69,.07);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.clpoche .l{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;font-weight:800;color:var(--ok)}.clpoche .s{font-size:11px;color:var(--ink2);margin-top:3px}.clpoche .v{font-family:var(--font-d);font-size:26px;color:var(--ok);white-space:nowrap}
 #ret-modal{align-items:center;padding:18px}#ret-modal .pt-sheet{border-radius:20px;max-width:430px}#ret-modal #ret-in{font-size:16px;padding:13px 14px}#ret-modal #ret-ok{display:inline-flex;align-items:center;width:auto;flex:0 0 auto;margin-top:0;padding:13px 22px}
 .ml-src{font-size:10.5px;font-weight:700;color:#5c6ac4;background:rgba(92,106,196,.12);border-radius:999px;padding:3px 7px}
 .ml-rs{font-size:13px;line-height:1.45}
@@ -1995,6 +1999,19 @@ function buildReport(r0){
     return `<div class="pnote ${col}" style="transform:rotate(${rots[i%rots.length]}deg)"><span class="tape"></span>${head}<div>${esc(txt)}</div></div>`}).join("")+`</div></div>`;
    return}
   out+=`<div class="fsec"><div class="fh"><b>${esc(s.nom||"")}</b><em>\u2726</em></div>`;
+  if(r.type==="jour"&&/club des enqu/i.test(s.nom||"")&&s.rows.length){
+   const day=[],mon=[];s.rows.forEach(t=>(/^nouveaux abonn/i.test(t.label||"")?day:mon).push(t));
+   const po=mon.find(t=>/^dans ta poche/i.test(t.label||""));const monR=mon.filter(t=>t!==po);
+   const mk=(r.periode||"").slice(0,7);let ml=mk?moisLabel(mk).split(" ")[0]:"";ml=ml?ml.charAt(0).toUpperCase()+ml.slice(1):"Le mois";const jn=+(r.periode||"").slice(8,10)||null;
+   const band=(e,a,b2)=>`<div class="clband">${e} <b>${esc(a)}</b>${b2?`<span> \u00b7 ${esc(b2)}</span>`:""}</div>`;
+   const gc=t=>{const up=t.dir==="up",down=t.dir==="down";return `<div class="gcell"><div class="gl">${esc(t.label||"")}</div><div class="gv num"${moneyGreen(t.label)?' style="color:var(--ok)"':''}>${esc(t.value||"")}</div>${t.delta?`<span class="dpill ${up?"up":down?"down":""}">${up?"\u25b2":down?"\u25bc":""} ${esc(t.delta)}</span>`:""}${(t.note||t.prev)?`<div class="gp">${esc([t.note,t.prev].filter(Boolean).join(" \u00b7 "))}</div>`:""}</div>`};
+   const rend=arr=>{let o="",cells=[];const fl=()=>{if(!cells.length)return;if(cells.length%2)cells[cells.length-1]=cells[cells.length-1].replace('<div class="gcell">','<div class="gcell" style="grid-column:1/-1">');o+=`<div class="fgrid">${cells.join("")}</div>`;cells=[]};
+    arr.forEach(t=>{const c=clubHTML(t);if(c){fl();o+=c;return}cells.push(gc(t))});fl();return o};
+   if(day.length)out+=band("\ud83d\udcc5",r.titre||"Ce jour-l\u00e0","le jour du bilan")+rend(day);
+   if(monR.length||po)out+=band("\ud83d\uddd3\ufe0f",ml+" entier",jn?`du 1er au ${jn}`:"");
+   out+=rend(monR);
+   if(po)out+=`<div class="clpoche"><div><div class="l">${esc(po.label||"")}</div><div class="s">${esc(po.note||"")}</div></div><div class="v num">${esc(po.value||"")}</div></div>`;
+   out+=`</div>`;return}
   const waterfall=/reste vraiment/i.test(s.nom||"");
   if(waterfall&&AB){out=out.replace(/<div class="fsec"><div class="fh"><b>[^<]*<\/b><em>\u2726<\/em><\/div>$/,"");(s.texte||[]).forEach(p=>{out+=`<div class="note" style="margin:-4px 2px 12px">${esc(p)}</div>`});return}
   if(waterfall){s.rows.forEach(t=>{const g=moneyGreen(t.label);const strong=/^b\u00e9n\u00e9fice avant/i.test(t.label||"");
