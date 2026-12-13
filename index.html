@@ -2011,6 +2011,7 @@ function buildReport(r0){
    if(monR.length||po)out+=band("\ud83d\uddd3\ufe0f",ml+" entier",jn?`du 1er au ${jn}`:"");
    out+=rend(monR);
    if(po)out+=`<div class="clpoche"><div><div class="l">${esc(po.label||"")}</div><div class="s">${esc(po.note||"")}</div></div><div class="v num">${esc(po.value||"")}</div></div>`;
+   out+=clubFinsHTML(true)||"";
    out+=`</div>`;return}
   const waterfall=/reste vraiment/i.test(s.nom||"");
   if(waterfall&&AB){out=out.replace(/<div class="fsec"><div class="fh"><b>[^<]*<\/b><em>\u2726<\/em><\/div>$/,"");(s.texte||[]).forEach(p=>{out+=`<div class="note" style="margin:-4px 2px 12px">${esc(p)}</div>`});return}
