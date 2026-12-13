@@ -2025,9 +2025,10 @@ function buildReport(r0){
    const gc=t=>{const up=t.dir==="up",down=t.dir==="down";return `<div class="gcell"><div class="gl">${esc(t.label||"")}</div><div class="gv num"${moneyGreen(t.label)?' style="color:var(--ok)"':''}>${esc(t.value||"")}</div>${t.delta?`<span class="dpill ${up?"up":down?"down":""}">${up?"\u25b2":down?"\u25bc":""} ${esc(t.delta)}</span>`:""}${(t.note||t.prev)?`<div class="gp">${esc([t.note,t.prev].filter(Boolean).join(" \u00b7 "))}</div>`:""}</div>`};
    const rend=arr=>{let o="",cells=[];const fl=()=>{if(!cells.length)return;if(cells.length%2)cells[cells.length-1]=cells[cells.length-1].replace('<div class="gcell">','<div class="gcell" style="grid-column:1/-1">');o+=`<div class="fgrid">${cells.join("")}</div>`;cells=[]};
     arr.forEach(t=>{const c=clubHTML(t);if(c){fl();o+=c;return}cells.push(gc(t))});fl();return o};
-   if(po)out+=`<div class="clpoche"><div><div class="l">${esc(po.label||"")}</div><div class="s">${esc(po.note||"")}</div></div><div class="v num">${esc(po.value||"")}</div></div>`+clubObjHTML(po.value,r.periode);
    if(day.length)out+=band("\ud83d\udcc5",r.titre||"Ce jour-l\u00e0","le jour du bilan")+rend(day);
-   if(monR.length)out+=band("\ud83d\uddd3\ufe0f",ml+" entier",jn?`du 1er au ${jn}`:"")+rend(monR);
+   if(monR.length||po)out+=band("\ud83d\uddd3\ufe0f",ml+" entier",jn?`du 1er au ${jn}`:"");
+   out+=rend(monR);
+   if(po)out+=`<div class="clpoche"><div><div class="l">${esc(po.label||"")}</div><div class="s">${esc(po.note||"")}</div></div><div class="v num">${esc(po.value||"")}</div></div>`+clubObjHTML(po.value,r.periode);
    out+=clubFinsHTML(true)||"";
    out+=`</div>`;return}
   const waterfall=/reste vraiment/i.test(s.nom||"");
