@@ -1945,12 +1945,17 @@ function clubObjHTML(poVal,periode){const OBJ=+((S.settings||{}).clubObjectif)||
  const jn=+String(periode||"").slice(8,10)||null;const pct=Math.max(0,Math.min(100,Math.round(po/OBJ*100)));const reste=OBJ-po;
  let rythme="";if(jn&&po>0){const rr=po/jn;if(reste>0){const d=Math.ceil(reste/rr);const t=addDays(String(periode),d);rythme=t.slice(0,7)===String(periode).slice(0,7)?`au rythme du mois (≈ ${eur(Math.round(rr))}/j) : vers le ${fmtDay(t)}`:`au rythme du mois (≈ ${eur(Math.round(rr))}/j) : pas ce mois-ci`}}
  const socle=Math.ceil(OBJ/4.2);
- let act=null;const lm=(S.bilans||[]).filter(b=>b.type==="mois"&&b.sections).sort((a,b)=>a.periode<b.periode?1:-1)[0];
- if(lm)[].concat(...lm.sections.map(s=>s.tiles||[])).forEach(t=>{if(/abonnés actifs/i.test(t.label||"")){const n=parseInt(String(t.value||"").replace(/[^\d]/g,""),10);if(n)act=n}});
+ let act=null,base=null,nvx=null;const lm=(S.bilans||[]).filter(b=>b.type==="mois"&&b.sections).sort((a,b)=>a.periode<b.periode?1:-1)[0];
+ if(lm)[].concat(...lm.sections.map(s=>s.tiles||[])).forEach(t=>{const l=t.label||"";
+  if(/abonnés actifs/i.test(l)){const n=parseInt(String(t.value||"").replace(/[^\d]/g,""),10);if(n)act=n}
+  if(base==null&&/club des enquêteurs/i.test(l)){const m2=/(\d+)\s*paiements/.exec(t.note||"");if(m2)base=+m2[1]}});
+ if(act==null&&base!=null){const dj=(S.bilans||[]).filter(b=>b.type==="jour"&&b.sections).sort((a,b)=>a.periode<b.periode?1:-1)[0];
+  if(dj)[].concat(...dj.sections.map(s=>s.tiles||[])).forEach(t=>{if(/^abonnés club en /i.test(t.label||"")){const n=parseInt(String(t.value||"").replace(/[^\d]/g,""),10);if(n)nvx=n}});
+  act=base+(nvx||0)}
  return `<div class="clobj"><div class="ol"><b>🎯 Objectif Club · par mois</b><span class="num">${eur(po)} / ${eur(OBJ)}</span></div>
  <div class="clbar"><i style="width:${pct}%"></i><em>${pct} %</em></div>
  <div class="cls">${reste>0?`Reste <b>${eur(reste)}</b> ce mois-ci${rythme?` · ${rythme}`:""}`:`✅ Objectif atteint — ${eur(po-OBJ)} au-dessus`}</div>
- <div class="clr">🔁 Pour le tenir chaque mois : ≈ <b>${socle} abonnés</b> « équivalent 1 an »${act?` <small>(${act} actifs au dernier bilan de mois)</small>`:""}${act&&socle>act?`<br>➕ Il en manque ≈ <b>${socle-act}</b>`:""}</div></div>`}
+ <div class="clr">🔁 Pour le tenir chaque mois : ≈ <b>${socle} abonnés</b> « équivalent 1 an »${act?` <small>(ajd : ≈ ${act} abonnés actifs, toutes formules)</small>`:""}${act&&socle>act?`<br>➕ Il en manque ≈ <b>${socle-act}</b>`:""}</div></div>`}
 function clubFinsHTML(inner){const c=S.clubFins;if(!c||!c.mois)return"";
  const fins=c.fins||[],rep=fins.filter(p=>p.repris).length,att=fins.filter(p=>!p.repris);
  const nv=clubNouveaux(c);const perte=+c.perteHT||0,gain=nv.gain,net=gain-perte;
