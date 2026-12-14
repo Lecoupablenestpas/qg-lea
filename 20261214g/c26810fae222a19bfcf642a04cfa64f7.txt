@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fin du PDF</title></head>
+<body style="margin:0;padding:0;background:#f3eee3;">
+<div style="display:none;max-height:0;overflow:hidden;">Votre enquête de janvier n'existera qu'à un seul endroit. Indice : ce n'est pas votre boîte mail.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3eee3;">
+<tr><td align="center" style="padding:26px 14px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+
+<!-- Bandeau alerte -->
+<tr><td style="background:#d92020;border-radius:18px 18px 0 0;padding:13px 20px;text-align:center;">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;letter-spacing:2.5px;font-weight:bold;color:#ffffff;">🚨 AVIS À TOUS LES MEMBRES DU CLUB 🚨</div>
+</td></tr>
+
+<!-- Annonce choc -->
+<tr><td style="background:#17130e;padding:30px 26px 26px;text-align:center;">
+<div style="font-family:Georgia,serif;font-size:34px;line-height:1.15;color:#f2ead8;"><strong>Le PDF, c&rsquo;est<br>FINI le 31 d&eacute;cembre.</strong></div>
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#bfae93;margin-top:12px;">D&egrave;s janvier, votre enqu&ecirc;te du mois n&rsquo;existera plus qu&rsquo;&agrave; <strong style="color:#f2ead8;">un seul endroit</strong>.<br>Indice : ce n&rsquo;est pas votre bo&icirc;te mail. 🔍</div>
+</td></tr>
+
+<!-- Les 3 dates -->
+<tr><td style="background:#ffffff;padding:22px 20px 6px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td width="33%" style="padding:5px;"><div style="border:1px solid #eee7d8;border-radius:14px;padding:13px 6px;text-align:center;font-family:Arial,Helvetica,sans-serif;"><div style="font-size:19px;font-weight:bold;color:#17130e;">31 d&eacute;c.</div><div style="font-size:11.5px;color:#8a7f6d;margin-top:3px;">clap de fin<br>pour le PDF</div></div></td>
+<td width="33%" style="padding:5px;"><div style="border:1px solid #eee7d8;border-radius:14px;padding:13px 6px;text-align:center;font-family:Arial,Helvetica,sans-serif;"><div style="font-size:19px;font-weight:bold;color:#17130e;">1er janv.</div><div style="font-size:11.5px;color:#8a7f6d;margin-top:3px;">nouvelle enqu&ecirc;te,<br>100 % appli</div></div></td>
+<td width="33%" style="padding:5px;"><div style="border:2px solid #d92020;border-radius:14px;padding:12px 6px;text-align:center;font-family:Arial,Helvetica,sans-serif;background:#fffdfb;"><div style="font-size:19px;font-weight:bold;color:#b3351f;">Vous</div><div style="font-size:11.5px;color:#8a7f6d;margin-top:3px;">2 minutes<br>pour basculer ⏳</div></div></td>
+</tr>
+</table>
+</td></tr>
+
+<!-- Texte + CTA -->
+<tr><td style="background:#ffffff;padding:14px 32px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.7;color:#4d4538;text-align:center;">
+Votre abonnement ne change pas. Votre fa&ccedil;on d&rsquo;enqu&ecirc;ter, si : suspects barr&eacute;s d&rsquo;un geste, indices et coups de pouce sous la main, avan&ccedil;&eacute;e gard&eacute;e en m&eacute;moire. <strong>Ceux qui ont bascul&eacute; ne reviendraient en arri&egrave;re pour rien au monde.</strong>
+</td></tr>
+<tr><td align="center" style="background:#ffffff;padding:22px 28px 8px;">
+<a href="https://www.leclubdesenqueteurs.com" style="display:inline-block;background:#d92020;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:bold;text-decoration:none;padding:17px 38px;border-radius:999px;">🔎 J&rsquo;active mon appli (2 min)</a>
+</td></tr>
+<tr><td style="background:#ffffff;padding:0 32px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;color:#b3351f;text-align:center;font-weight:bold;">Avec l&rsquo;adresse e-mail de votre abonnement — celle qui a re&ccedil;u ce message.</td></tr>
+<tr><td style="background:#ffffff;border-radius:0 0 18px 18px;padding:0 20px 20px;"><img src="https://img.mailinblue.com/11872300/images/content_library/original/6b043c0afe0e6726acfb7a97.jpg" alt="Le Club des enqu&ecirc;teurs sur ordinateur et mobile" width="560" style="width:100%;height:auto;display:block;border-radius:14px;"></td></tr>
+
+<!-- Pied -->
+<tr><td style="padding:18px 10px 4px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#9a8f7c;line-height:1.6;">
+Vous recevez cet e-mail parce que vous &ecirc;tes membre du Club des enqu&ecirc;teurs.<br>&Agrave; tout de suite sur l&rsquo;appli — Zo&eacute; 🔍
+</td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>
