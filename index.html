@@ -288,6 +288,34 @@ nav.main a{font-size:15px!important;padding:11px 13px 12px!important;gap:7px!imp
 .clbar em{position:absolute;right:8px;top:0;font-style:normal;font-weight:800;font-size:10px;line-height:13px;color:var(--ink2)}
 .clobj .cls{font-size:12px;color:var(--ink2);margin-top:7px}.clobj .cls b{color:var(--ink)}
 .clobj .clr{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px;font-size:12px;color:var(--ink2);line-height:1.6}.clobj .clr b{color:var(--ink)}.clobj .clr small{opacity:.8}
+.ech-sec{background:var(--card);border:1.5px solid var(--line);border-radius:18px;margin:0 0 14px;overflow:hidden}
+.ech-hd{display:flex;align-items:center;gap:8px;padding:12px 13px;border-bottom:1.5px solid var(--line);font-size:15px}
+.ech-n{background:#d92020;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px}
+.ech-add{margin-left:2px;border:1.5px solid var(--line);background:transparent;color:inherit;border-radius:999px;width:26px;height:26px;font-size:16px;line-height:1;cursor:pointer}
+.ech-done{margin-left:auto;background:none;border:0;font:600 12.5px var(--font);color:var(--ink2);cursor:pointer}
+.ech-it{display:flex;gap:11px;padding:12px 13px;border-bottom:1.5px solid var(--line)}
+.ech-it:last-child{border-bottom:0}
+.ech-d{flex:0 0 46px;align-self:flex-start;background:var(--bg);border:1.5px solid var(--line);border-radius:11px;text-align:center;padding:5px 2px}
+.ech-d b{display:block;font-size:19px;line-height:1.1}
+.ech-d i{font-style:normal;font-size:10.5px;color:var(--ink2)}
+.ech-it.urg .ech-d{background:#fdeeee;border-color:#f0b9b9}
+.ech-it.urg .ech-d b{color:#c01f1f}
+.ech-m{flex:1;min-width:0}
+.ech-t{font-size:14.5px;font-weight:700;line-height:1.25}
+.ech-tag{display:inline-block;vertical-align:1px;margin-left:5px;font-size:10.5px;font-weight:700;background:var(--bg);color:var(--ink2);border-radius:999px;padding:1.5px 7px}
+.ech-x{font-size:12.5px;color:var(--ink2);line-height:1.35;margin-top:2px}
+.ech-r{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.ech-in{font-size:12px;font-weight:800;color:#c01f1f}
+.ech-in.ok{color:var(--ink2);font-weight:700}
+.ech-bts{margin-left:auto;display:flex;gap:7px}
+.ech-bts button{border:0;border-radius:10px;font:700 12px var(--font);padding:6px 11px;cursor:pointer}
+.ech-vm{background:var(--bg);border:1.5px solid var(--line) !important;color:inherit}
+.ech-ok{background:#1f7a45;color:#fff}
+.ech-sd{padding:11px 13px;font:700 13px var(--font);color:var(--ink2);cursor:pointer}
+.ech-it.fin{opacity:.78}
+#ech-modal{align-items:center;padding:18px}#ech-modal .pt-sheet{border-radius:20px;max-width:430px}
+#ech-modal input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:var(--card);color:inherit;margin-bottom:8px}
+#ech-modal .pbtn{width:auto;display:inline-flex;align-items:center;padding:12px 22px;margin-top:2px}
 #ret-modal{align-items:center;padding:18px}#ret-modal .pt-sheet{border-radius:20px;max-width:430px}#ret-modal #ret-in{font-size:16px;padding:13px 14px}#ret-modal #ret-ok{display:inline-flex;align-items:center;width:auto;flex:0 0 auto;margin-top:0;padding:13px 22px}
 .ml-src{font-size:10.5px;font-weight:700;color:#5c6ac4;background:rgba(92,106,196,.12);border-radius:999px;padding:3px 7px}
 .ml-rs{font-size:13px;line-height:1.45}
@@ -458,7 +486,7 @@ button{font-family:var(--font);cursor:pointer}
 .pl-item.late{border-color:var(--crit)}
 </style>
 <section class="view" id="v-mails">
-  <div class="ml-top"><h2 class="ml-h" id="ml-h">MAILS</h2><div style="display:flex;gap:8px;align-items:center"><button class="ml-sort" id="ml-ret" title="Noter un retour reçu à l'entrepôt">📦 <small>Retour reçu</small></button><button class="ml-sort" id="ml-sort" data-mls="1" title="Trier" aria-label="Trier"></button></div></div><div class="ml-mode" id="ml-mode"><a href="#mails" data-mlm="urgent">🚨 Urgents <i id="bdg-urg"></i></a><a href="#autres" data-mlm="moins">✉️ Autres <i id="bdg-autres"></i></a></div><div class="note" id="ml-note" style="margin-bottom:12px">Annulations, remboursements, colis abîmés, erreurs… 2 relevés par jour (prêts vers 9h et 18h) dans ta boîte mail. Rien n'est répondu à ta place.</div><div class="ml-ref" id="ml-ref"></div>
+  <div class="ml-top"><h2 class="ml-h" id="ml-h">MAILS</h2><div style="display:flex;gap:8px;align-items:center"><button class="ml-sort" id="ml-ret" title="Noter un retour reçu à l'entrepôt">📦 <small>Retour reçu</small></button><button class="ml-sort" id="ml-sort" data-mls="1" title="Trier" aria-label="Trier"></button></div></div><div class="ml-mode" id="ml-mode"><a href="#mails" data-mlm="urgent">🚨 Urgents <i id="bdg-urg"></i></a><a href="#autres" data-mlm="moins">✉️ Autres <i id="bdg-autres"></i></a></div><div class="note" id="ml-note" style="margin-bottom:12px">Annulations, remboursements, colis abîmés, erreurs… 2 relevés par jour (prêts vers 9h et 18h) dans ta boîte mail. Rien n'est répondu à ta place.</div><div id="ech-box"></div><div class="ml-ref" id="ml-ref"></div>
   <div class="ml-qw"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="ml-q" type="search" placeholder="N° de commande, mail, prénom ou nom" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button id="ml-qx" type="button" aria-label="Effacer" hidden>×</button></div>
   <div class="ml-chips" id="ml-chips"></div>
   <div id="ml-list"></div>
@@ -2586,6 +2614,43 @@ document.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#
   const was=!!RET[k];
   try{await write("settings/retours",{[k]:was?null:new Date().toISOString()});RET[k]=was?null:new Date().toISOString();inp.value="";toast(was?"Numéro retiré":"Retour enregistré");md.querySelector("#ret-n").textContent=cnt();try{renderMails()}catch(_){}}catch(_){}};
  md.querySelector("#ret-ok").onclick=add;inp.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();add()}})});
+/* échéances à tenir (settings/echeances) : vraies dates butoirs (impôts, collabs, partenariats…) */
+let ECH={},ECH_T=false,ECH_ND=false;
+function echJ(d){const t=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()),b=new Date(d+"T00:00:00");return Math.round((b-a)/864e5)}
+function echRow(x){const j=x.date?echJ(x.date):null,urg=j!==null&&j<=7;
+ const when=j===null?"":(j<0?`En retard de ${-j} j !`:j===0?"Aujourd'hui !":j===1?"Demain":`Dans ${j} jours`);
+ const dd=x.date?new Date(x.date+"T00:00:00"):null;
+ return `<div class="ech-it${urg?" urg":""}"><div class="ech-d">${dd?`<b>${dd.getDate()}</b><i>${esc(dd.toLocaleDateString("fr-FR",{month:"short"}))}</i>`:`<b>—</b>`}</div><div class="ech-m"><div class="ech-t">${esc(x.titre)}${x.source?` <span class="ech-tag">${esc(x.source)}</span>`:""}</div>${x.detail?`<div class="ech-x">${esc(x.detail)}</div>`:""}<div class="ech-r">${when?`<span class="ech-in${urg?"":" ok"}">${esc(when)}</span>`:""}<span class="ech-bts">${safeUrl(x.threadUrl)?`<button class="ech-vm" data-echm="${esc(x.__k)}">✉️ Mail</button>`:""}<button class="ech-ok" data-echok="${esc(x.__k)}">✓ Fait</button></span></div></div></div>`}
+function echRender(){const el=document.getElementById("ech-box");if(!el)return;
+ const all=Object.entries(ECH).filter(([k,v])=>v&&typeof v==="object"&&v.titre).map(([k,v])=>Object.assign({__k:k},v));
+ if(!all.length){el.innerHTML="";return}
+ const act=all.filter(x=>!x.fait),fin=all.filter(x=>x.fait).sort((a,b)=>String(b.fait).localeCompare(String(a.fait)));
+ const dat=act.filter(x=>x.date).sort((a,b)=>a.date<b.date?-1:1),nod=act.filter(x=>!x.date);
+ el.innerHTML=`<div class="ech-sec"><div class="ech-hd">📅 <b>Échéances à tenir</b> <span class="ech-n">${act.length}</span><button class="ech-add" data-echadd="1" title="Ajouter une échéance">＋</button>${fin.length?`<button class="ech-done" data-echt="1">${ECH_T?"◂ Retour":`Terminées (${fin.length})`}</button>`:""}</div>${
+ ECH_T?(fin.map(x=>`<div class="ech-it fin"><div class="ech-m"><div class="ech-t">${esc(x.titre)}${x.source?` <span class="ech-tag">${esc(x.source)}</span>`:""}</div><div class="ech-r"><span class="ech-in ok">Faite le ${esc(new Date(x.fait).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}))}</span><span class="ech-bts"><button class="ech-vm" data-echre="${esc(x.__k)}">↩︎ Rétablir</button></span></div></div></div>`).join("")||`<div class="ech-sd">Rien de terminé.</div>`)
+ :(dat.map(echRow).join("")+(nod.length?`<div class="ech-sd" data-echnd="1">${ECH_ND?"▾":"▸"} Actions sans date précise (${nod.length})</div>${ECH_ND?nod.map(echRow).join(""):""}`:"")+(dat.length||nod.length?"":`<div class="ech-sd" style="cursor:default">Rien à tenir 🎉</div>`))}</div>`}
+document.addEventListener("click",async e=>{const q=s=>e.target.closest?e.target.closest(s):null;
+ const ok=q("[data-echok]");if(ok){const k=ok.getAttribute("data-echok"),it=ECH[k];if(!it)return;const v=Object.assign({},it,{fait:new Date().toISOString()});try{await write("settings/echeances",{[k]:v});ECH[k]=v;echRender();toast("Échéance faite ✓")}catch(_){}return}
+ const re=q("[data-echre]");if(re){const k=re.getAttribute("data-echre"),it=ECH[k];if(!it)return;const v=Object.assign({},it,{fait:null});try{await write("settings/echeances",{[k]:v});ECH[k]=v;ECH_T=Object.values(ECH).some(x=>x&&x.fait);echRender();toast("Rétablie")}catch(_){}return}
+ const vm=q("[data-echm]");if(vm){const u=safeUrl((ECH[vm.getAttribute("data-echm")]||{}).threadUrl);if(u)window.open(u,"_blank","noopener");return}
+ if(q("[data-echt]")){ECH_T=!ECH_T;echRender();return}
+ if(q("[data-echnd]")){ECH_ND=!ECH_ND;echRender();return}
+ if(q("[data-echadd]")){let md=document.getElementById("ech-modal");if(md)md.remove();
+  md=document.createElement("div");md.className="pt-modal";md.id="ech-modal";
+  md.innerHTML=`<div class="pt-sheet"><div class="pt-sh"><b>📅 Nouvelle échéance</b><button class="pdel" id="ech-x" title="Fermer">✕</button></div>
+   <div class="note" style="margin:2px 0 10px">Pour les vraies dates butoirs : impôts, collabs, partenariats… La date est optionnelle.</div>
+   <input id="ech-ti" placeholder="Quoi faire (ex. Déclarer la TVA)" autocomplete="off">
+   <input id="ech-da" type="date">
+   <input id="ech-so" placeholder="De qui ça vient (ex. Impôts, Médiathèque) — optionnel" autocomplete="off">
+   <input id="ech-de" placeholder="Détail — optionnel" autocomplete="off">
+   <button class="pbtn" id="ech-go">Ajouter</button></div>`;
+  document.body.appendChild(md);
+  md.addEventListener("click",ev=>{if(ev.target===md||ev.target.closest("#ech-x"))md.remove()});
+  setTimeout(()=>md.querySelector("#ech-ti").focus(),60);
+  md.querySelector("#ech-go").onclick=async()=>{const ti=md.querySelector("#ech-ti").value.trim();if(!ti){md.querySelector("#ech-ti").focus();return}
+   const k="e-"+Date.now().toString(36);const v={titre:ti,date:md.querySelector("#ech-da").value||null,source:md.querySelector("#ech-so").value.trim()||null,detail:md.querySelector("#ech-de").value.trim()||null,ajout:"ceo",cree:new Date().toISOString(),fait:null};
+   try{await write("settings/echeances",{[k]:v});ECH[k]=v;echRender();md.remove();toast("Échéance ajoutée")}catch(_){}};
+  return}});
 function triManque(p){const m=p&&p.manque;return Array.isArray(m)?m.filter(Boolean).map(String):m?[String(m)]:[]}
 function mlRefRender(){const el=document.getElementById("ml-ref");if(!el)return;
  el.innerHTML=`<span>Prochain relevé automatique à ${mlNextSlot()}</span>`}
@@ -2682,6 +2747,7 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
  if(!db){const b=$("#banner");b.style.display="block";b.textContent="Mode aperçu : ouvre cette page connectée sur claude.ai pour voir les vraies données et valider.";renderAll();return}
  db.doc("settings/global").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;if(v)Object.assign(S.settings,v);renderAll()});
  db.doc("settings/retours").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;if(v){RET=v;try{renderMails()}catch(_){}}});
+ db.doc("settings/echeances").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;if(v){ECH=v;try{echRender()}catch(_){}}});
  db.collection("products").onSnapshot(s=>{S.products=docsOf(s);renderAll()});
  db.collection("alerts").onSnapshot(s=>{S.alerts=docsOf(s).sort((a,b)=>(b.le||"")<(a.le||"")?-1:1);renderAll()});
  db.collection("proposals").onSnapshot(s=>{S.proposals=docsOf(s).map(p=>{if(Array.isArray(p.slideUrls)&&Array.isArray(p.slides))p.slides=p.slides.map((x,i)=>p.slideUrls[i]?{...x,url:p.slideUrls[i]}:x);return p}).sort((a,b)=>(b.le||"")<(a.le||"")?1:-1);renderAll()});
