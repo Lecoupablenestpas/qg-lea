@@ -2541,7 +2541,8 @@ function mlPrioKey(m){const v=m.suivi||{};return [v.type,v.statut,v.choix,mlLimP
 function mlPrio(m){const v=m.suivi;if(m.prioFait&&m.prioFait===mlPrioKey(m))return false;if(m.type==="annulation"&&!m.traite&&String(m.recu||"").slice(0,7)===(n=>n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2))(new Date()))return"r";if(!v)return false;if(v.type==="retour"&&(v.statut==="dispo"||v.statut==="recu"))return"r";if(v.type==="retour"&&v.nonRetire&&v.choix==="rembourser"&&mlLimPassee(v))return"r";
  if(v.type==="renvoi"&&v.statut==="a_faire"&&!v.attenteRetour&&v.pointRelais&&v.pointRelais.nom)return"r";return false}
 function mlPrioTxt(m){if(m.type==="annulation"&&!m.traite&&String(m.recu||"").slice(0,7)===(n=>n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2))(new Date()))return `🚫 Annulation demandée : à voir avant l'expédition`;const v=m.suivi;if(v.type==="retour"&&v.nonRetire&&v.choix==="rembourser"&&v.statut!=="dispo"&&v.statut!=="recu")return `💶 Colis non retiré : date limite atteinte, à rembourser`;if(v.type==="retour")return v.statut==="dispo"?`📍 ${v.nonRetire?"Colis non retiré revenu":"Retour arrivé"} : à récupérer`:`✅ Retour récupéré : ${v.aRenvoyer&&v.aRenvoyer.length?"livre à renvoyer":"à rembourser"}`;
- return `📦 Livre à renvoyer : bordereau à créer`}
+ return mlFraisPayes(m)?`📦 Frais de port payés ✅ : bordereau à créer`:`📦 Livre à renvoyer : bordereau à créer`}
+function mlFraisPayes(m){return ((m.suivi||{}).etapes||[]).some(e=>/frais de port pay/i.test((e&&e.texte)||""))}
 function mlPR(m){const v=m.suivi;if(!v||v.type!=="renvoi"||v.statut!=="a_faire")return"";const L=(v.aRenvoyer||[]).filter(Boolean);const pr=v.pointRelais;
  return (L.length?`<div class="ml-rv">${L.map(x=>`<b>${esc(x)}</b>`).join("<br>")}</div>`:"")+(pr&&pr.nom?`<div class="ml-pr">📍 <b>${esc(pr.nom)}</b>${pr.adresse?`<br><span>${esc(pr.adresse)}</span>`:""}</div>`:"")}
 const ML_PX={};let ML_SEL=null;
