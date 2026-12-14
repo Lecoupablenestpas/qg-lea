@@ -28,7 +28,7 @@ Ce dépôt est **public**. N'y mets jamais de clé, de mot de passe, de donnée 
 |---|---|---|---|
 | Mails urgents | trig_01AFWupbtYhyGGn8ZcNdyTn8 | 8h31 et 17h31 | Opus |
 | Commandes de contenu | trig_015sxJMEGpe7Btc5MJ8EtBV3 | 1 fois par jour (23h55) | Opus |
-| Ventes du jour | trig_014u71nSLeVVBBx9toiQ4DrA | toutes les heures de 11h à 23h (xx:15) | Sonnet |
+| Ventes du jour | trig_014u71nSLeVVBBx9toiQ4DrA | 11h15 et 23h15 | Sonnet |
 | Bilan du jour | trig_012k1HgSUNUktYMb1wDtfc4j | quotidien | Sonnet |
 | Bilan semaine | trig_01VzkWtME73Qs6e32bV6dMnj | lundi 0h01 | Sonnet |
 | Bilan mois | trig_01VTp3JToZH3jzz4y5pAKMgy | le 1er, 0h02 | Sonnet |
