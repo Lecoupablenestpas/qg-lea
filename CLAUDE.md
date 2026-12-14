@@ -18,6 +18,8 @@ Ce dépôt est **public**. N'y mets jamais de clé, de mot de passe, de donnée 
   - Les photos clients sont chiffrées en AES-GCM avant d'aller sur la branche publique `medias`.
 - **Réglages clés** :
   - `settings/global` : règles d'emballage `achatsEmballages` et indices de Lola `indicesLola`, qui restent confidentiels.
+  - `settings/retours` : numéros de commande des retours reçus à l'entrepôt, notés par la CEO (clé normalisée → date ISO).
+  - `settings/echeances` : échéances à tenir (encadré 📅 de l'onglet Mails) : clé → `{titre, date, source, detail, threadUrl, fait, ajout, cree}`. Remplies par la tâche Mails urgents (vraies dates butoirs : impôts, collabs…) ou à la main.
 - **Collections utiles** : `mailsUrgents`, `proposals` (planning et contenus), `cartons` (stock d'emballages), bilans.
 
 ## Tâches programmées (heure de Paris)
