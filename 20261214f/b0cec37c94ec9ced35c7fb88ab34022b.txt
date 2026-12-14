@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le Club passe 100 % appli</title></head>
+<body style="margin:0;padding:0;background:#f3eee3;">
+<div style="display:none;max-height:0;overflow:hidden;">Le Club passe 100 % appli en janvier. Activez la vôtre en 2 minutes.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3eee3;">
+<tr><td align="center" style="padding:28px 14px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+
+<!-- En-tête -->
+<tr><td style="background:#17130e;border-radius:18px;padding:18px 24px;text-align:center;">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;letter-spacing:3px;font-weight:bold;color:#f2ead8;">LE CLUB DES ENQUÊTEURS</div>
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:1px;color:#e8927c;margin-top:5px;font-weight:bold;">⏳ DERNIERS JOURS DU PDF</div>
+</td></tr>
+<tr><td style="height:14px;line-height:14px;">&nbsp;</td></tr>
+
+<!-- Message -->
+<tr><td style="background:#ffffff;border-radius:18px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr><td style="padding:26px 28px 6px;font-family:Georgia,serif;font-size:25px;line-height:1.3;color:#17130e;text-align:center;"><strong>À partir de janvier, plus aucune enquête en PDF</strong></td></tr>
+<tr><td style="padding:10px 32px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.7;color:#4d4538;text-align:center;">
+Votre abonnement continue, mais il change de maison : dès janvier, les enquêtes du Club arrivent <strong>uniquement sur l'appli</strong>.<br><br>
+L'activation prend <strong>2 minutes</strong>, avec l'adresse e-mail de votre abonnement. Et les abonnés déjà passés sur l'appli sont unanimes : on y enquête bien mieux — suspects à barrer d'un geste, indices et coups de pouce au même endroit, votre avancée gardée en mémoire.
+</td></tr>
+<tr><td align="center" style="padding:22px 28px 10px;">
+<a href="https://www.leclubdesenqueteurs.com" style="display:inline-block;background:#d92020;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;text-decoration:none;padding:15px 36px;border-radius:999px;">⏳ J'active mon appli maintenant</a>
+</td></tr>
+<tr><td style="padding:0 32px 24px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;color:#9a8f7c;text-align:center;">C'est le moment ou jamais : après le 31 décembre, tout se passe là-bas.</td></tr>
+<tr><td style="padding:0 20px 20px;"><img src="https://img.mailinblue.com/11872300/images/content_library/original/6b043c0afe0e6726acfb7a97.jpg" alt="Le Club des enquêteurs sur ordinateur et mobile" width="560" style="width:100%;height:auto;display:block;border-radius:14px;"></td></tr>
+</table>
+</td></tr>
+
+<!-- Pied -->
+<tr><td style="padding:20px 10px 6px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#9a8f7c;line-height:1.6;">
+Vous recevez cet e-mail parce que vous êtes membre du Club des enquêteurs.<br>À tout de suite sur l'appli — Zoé 🔍
+</td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>
