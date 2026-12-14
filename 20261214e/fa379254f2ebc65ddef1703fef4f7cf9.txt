@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Noël J-10</title></head>
+<body style="margin:0;padding:0;background:#f3eee3;">
+<div style="display:none;max-height:0;overflow:hidden;">Trois profils, trois enquêtes, et les prix barrés du moment.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3eee3;">
+<tr><td align="center" style="padding:28px 14px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+
+<!-- En-tête -->
+<tr><td style="background:#17130e;border-radius:18px;padding:18px 24px;text-align:center;">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;letter-spacing:3px;font-weight:bold;color:#f2ead8;">LE COUPABLE N'EST PAS LÉA</div>
+<div style="font-family:Georgia,serif;font-size:13px;color:#e8927c;margin-top:5px;">🎄 J-10 avant Noël</div>
+</td></tr>
+<tr><td style="height:14px;line-height:14px;">&nbsp;</td></tr>
+
+<!-- Intro -->
+<tr><td style="background:#ffffff;border-radius:18px;padding:24px 28px;text-align:center;">
+<div style="font-family:Georgia,serif;font-size:24px;color:#17130e;"><strong>Quelle enquête pour qui ?</strong></div>
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#4d4538;margin-top:8px;">Trois profils, trois enquêtes — avec les prix barrés du moment.</div>
+</td></tr>
+<tr><td style="height:14px;line-height:14px;">&nbsp;</td></tr>
+
+<!-- Carte 1 : Léa T1 -->
+<tr><td style="background:#ffffff;border-radius:18px;padding:18px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td width="150" valign="top"><img src="https://img.mailinblue.com/11872300/images/content_library/original/6b1f2d8f2d2ea0cc915e215f.png" alt="Le coupable n'est pas Léa — L'affaire Professeur Duval" width="150" style="width:150px;height:auto;display:block;border-radius:12px;"></td>
+<td width="16">&nbsp;</td>
+<td valign="top" style="font-family:Arial,Helvetica,sans-serif;">
+<div style="font-size:11px;letter-spacing:1.5px;font-weight:bold;color:#b3351f;">POUR CEUX QUI N'ONT JAMAIS ENQUÊTÉ</div>
+<div style="font-family:Georgia,serif;font-size:18px;color:#17130e;margin-top:6px;"><strong>Léa — L'affaire Professeur Duval</strong></div>
+<div style="font-size:13.5px;line-height:1.55;color:#4d4538;margin-top:6px;">Notre enquête la plus adorée : des suspects, des indices, un coupable — et des heures à surligner.</div>
+<div style="font-size:17px;color:#17130e;margin-top:8px;"><strong>16,19 €</strong> <span style="text-decoration:line-through;color:#8a7f6d;font-size:13px;">17,99 €</span></div>
+</td>
+</tr>
+<tr><td colspan="3" align="center" style="padding-top:16px;">
+<a href="https://www.lecoupablenestpaslea.com/products/le-coupable-nest-pas-lea-tome-1" style="display:inline-block;background:#d92020;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;text-decoration:none;padding:12px 28px;border-radius:999px;">Offrir cette enquête</a>
+</td></tr>
+</table>
+</td></tr>
+<tr><td style="height:14px;line-height:14px;">&nbsp;</td></tr>
+
+<!-- Carte 2 : Marie T1 -->
+<tr><td style="background:#ffffff;border-radius:18px;padding:18px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td width="150" valign="top"><img src="https://img.mailinblue.com/11872300/images/content_library/original/6b1f2d8e2d2ea0cc915e215e.png" alt="Le coupable n'est pas Marie — Drame à l'Aéroport" width="150" style="width:150px;height:auto;display:block;border-radius:12px;"></td>
+<td width="16">&nbsp;</td>
+<td valign="top" style="font-family:Arial,Helvetica,sans-serif;">
+<div style="font-size:11px;letter-spacing:1.5px;font-weight:bold;color:#b3351f;">POUR LES FANS DE FAUSSES PISTES</div>
+<div style="font-family:Georgia,serif;font-size:18px;color:#17130e;margin-top:6px;"><strong>Marie — Drame à l'Aéroport</strong></div>
+<div style="font-size:13.5px;line-height:1.55;color:#4d4538;margin-top:6px;">Des alibis qui se contredisent, des mensonges bien rangés : l'enquête de ceux qui doutent de tout.</div>
+<div style="font-size:17px;color:#17130e;margin-top:8px;"><strong>16,19 €</strong> <span style="text-decoration:line-through;color:#8a7f6d;font-size:13px;">17,99 €</span></div>
+</td>
+</tr>
+<tr><td colspan="3" align="center" style="padding-top:16px;">
+<a href="https://www.lecoupablenestpaslea.com/products/le-coupable-nest-pas-marie-tome-1" style="display:inline-block;background:#d92020;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;text-decoration:none;padding:12px 28px;border-radius:999px;">Offrir cette enquête</a>
+</td></tr>
+</table>
+</td></tr>
+<tr><td style="height:14px;line-height:14px;">&nbsp;</td></tr>
+
+<!-- Carte 3 : L'intégrale -->
+<tr><td style="background:#ffffff;border-radius:18px;padding:18px;border:2px solid #d92020;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td width="150" valign="top"><img src="https://img.mailinblue.com/11872300/images/content_library/original/6b1f2d8f0072eb39e20cd102.png" alt="L'intégrale — Les 4 enquêtes" width="150" style="width:150px;height:auto;display:block;border-radius:12px;"></td>
+<td width="16">&nbsp;</td>
+<td valign="top" style="font-family:Arial,Helvetica,sans-serif;">
+<div style="font-size:11px;letter-spacing:1.5px;font-weight:bold;color:#b3351f;">POUR LES GRANDS ENQUÊTEURS ★</div>
+<div style="font-family:Georgia,serif;font-size:18px;color:#17130e;margin-top:6px;"><strong>L'intégrale — Les 4 enquêtes</strong></div>
+<div style="font-size:13.5px;line-height:1.55;color:#4d4538;margin-top:6px;">Léa, Marie, le festival, l'aéroport : tout l'univers sous le sapin, d'un coup.</div>
+<div style="font-size:17px;color:#17130e;margin-top:8px;"><strong>64,99 €</strong> <span style="text-decoration:line-through;color:#8a7f6d;font-size:13px;">71,96 €</span></div>
+</td>
+</tr>
+<tr><td colspan="3" align="center" style="padding-top:16px;">
+<a href="https://www.lecoupablenestpaslea.com/products/lintegrale-les-4-enquetes" style="display:inline-block;background:#17130e;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;text-decoration:none;padding:12px 28px;border-radius:999px;">Offrir l'intégrale</a>
+</td></tr>
+</table>
+</td></tr>
+
+<!-- Pied -->
+<tr><td style="padding:20px 10px 6px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#9a8f7c;line-height:1.6;">
+Vous recevez cet e-mail parce que vous suivez Le coupable n'est pas Léa.<br>Belles fêtes, et bonnes enquêtes — Zoé 🔍
+</td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>
