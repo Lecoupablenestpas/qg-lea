@@ -66,6 +66,7 @@ Notes :
 - **Bilans** :
   - les pubs Meta (montant donné par Laurine) sont déduites ;
   - Club : 11,99 / 10,99 / 9,99 € TTC, divisés par 1,2 pour obtenir le HT.
+- **Stock et réimpression** : `products.rateBase` = rythme de vente hors pic (ex./jour). Sans lui, l'appli prolonge le rythme de Noël et annonce de fausses ruptures. Valeurs posées le 17 déc. 2026 (le plus prudent entre le rythme pré-pic du 2 au 15 nov. et 25 % du rythme du moment) : Léa T1 27,4 · Léa T2 9,8 · Marie T1 15,6 · Festival 16,1. À revoir fin janvier. La bascule pic → normal se fait au 22 décembre, ou à la date saisie dans `settings/global.finPic`.
 - **Emballages** : les cartons Karton « A4 brun » servent pour les commandes de 3 livres et plus, et pour les intégrales. Les tubes triangulaires ne comptent jamais.
 
 ## Travailler sur l'appli
