@@ -1869,6 +1869,11 @@ function fraisParts(){const B=[...(S.bilans||[])].filter(x=>x.type==="mois"&&x.s
   const per=String(b.periode||b.__id||"").match(/(\d{4})-(\d{2})/);const mois=per?new Date(+per[1],+per[2]-1,1).toLocaleDateString("fr-FR",{month:"long"}):"";
   return{mois,parts:it.map(x=>({n:x.n,k:x.v/tot})).sort((a,c)=>c.k-a.k)}}return null}
 const AJ_OPEN={},FR_OPEN={},TX_OPEN={};
+/* mise en forme légère d'un texte de bilan : **gras**, sauts de ligne, puces (le texte reste échappé) */
+function fmtTx(t){return esc(String(t||""))
+ .replace(/\*\*([^*\n]{1,160}?)\*\*/g,"<b>$1</b>")
+ .replace(/\n/g,"<br>")
+ .replace(/(^|<br>)\s*[•\-\u2013]\s+/g,"$1<span class=\"sxli\">\u2022</span>")}
 /* titre lisible tiré d'un paragraphe : « Sendcloud : ... » → « Sendcloud » */
 function txSplit(t){const x=String(t||"").trim();
  let m=/^([^:]{3,60}?)\s*:\s*(?=\S)/.exec(x);if(m)return[m[1].trim(),x.slice(m[0].length)];
@@ -1877,10 +1882,10 @@ function txSplit(t){const x=String(t||"").trim();
 /* paragraphes d'une section : notes de méthode repliées, longs textes titrés et raccourcis */
 function secTx(list,mode,key){const L=(list||[]).map(x=>String(x||"").trim()).filter(Boolean);if(!L.length)return"";
  if(mode==="note"){const op=!!TX_OPEN[key];
-  return `<div class="sxf"><button data-sxf="${esc(key)}"><span class="ar">${op?"▾":"▸"}</span><b>Comment c'est calculé</b><em>${L.length} précision${L.length>1?"s":""}</em></button>${op?L.map(x=>`<div class="sxn">${esc(x)}</div>`).join(""):""}</div>`}
- return L.map((x,i)=>{if(x.length<=190)return `<div class="sxp">${esc(x)}</div>`;
+  return `<div class="sxf"><button data-sxf="${esc(key)}"><span class="ar">${op?"▾":"▸"}</span><b>Comment c'est calculé</b><em>${L.length} précision${L.length>1?"s":""}</em></button>${op?L.map(x=>`<div class="sxn">${fmtTx(x)}</div>`).join(""):""}</div>`}
+ return L.map((x,i)=>{if(x.length<=190||/\n/.test(x))return `<div class="sxp">${fmtTx(x)}</div>`;
   const sp=txSplit(x),k=key+"-"+i,op=!!TX_OPEN[k];
-  return `<div class="sxb">${sp[0]?`<div class="sxt">${esc(sp[0])}</div>`:""}<div class="sxd${op?"":" cut"}">${esc(sp[1])}</div><button class="sxm" data-sxf="${esc(k)}">${op?"▴ Réduire":"▾ Voir le détail"}</button></div>`}).join("")}
+  return `<div class="sxb">${sp[0]?`<div class="sxt">${esc(sp[0])}</div>`:""}<div class="sxd${op?"":" cut"}">${fmtTx(sp[1])}</div><button class="sxm" data-sxf="${esc(k)}">${op?"▴ Réduire":"▾ Voir le détail"}</button></div>`}).join("")}
 function argentCore(o){const k=o.key,ttc=o.ttc,ht=o.ht,m=o.m||0,cmd=o.cmd||0,a=o.achats;
  const marge=o.marge!=null?o.marge:o.poche/POCHE_K;const tva=o.tva!=null?o.tva:ttc-ht;const frais=Math.max(0,ht-marge);
  const ben=marge-m,isc=ben>0?ben*0.25:0,flat=ben>0?ben*0.75*0.314:0,poche=ben>0?ben*POCHE_K:ben;
@@ -3040,6 +3045,9 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
 .sxt{font-size:13px;font-weight:700;margin-bottom:3px}
 .sxd{font-size:12.5px;line-height:1.45;color:var(--ink2)}
 .sxd.cut{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sxp b,.sxd b,.sxn b{font-weight:800;color:var(--ink)}
+.sxp,.sxd,.sxn{white-space:normal}
+.sxli{display:inline-block;width:14px;color:var(--ink2)}
 .sxm{margin-top:6px;background:none;border:0;padding:0;font:700 12px var(--font);color:#1f7a45;cursor:pointer}
 .tg[data-pid]{touch-action:none;cursor:grab}.tg.sg{box-shadow:inset 0 0 0 1.5px #e0a526}.tg-ghost{position:fixed;z-index:10070;pointer-events:none;transform:translate(-50%,-120%) scale(1.4);box-shadow:0 6px 16px rgba(0,0,0,.25);font:700 11px var(--font)!important;padding:3px 7px!important}.tg-src{opacity:.35}.cal-d.drop{outline:2.5px dashed #1f7a45;outline-offset:-2px;background:#eaf5ec!important}
 .cal-sg{background:#fff6dc;border:1px solid #f0d98a;border-radius:12px;padding:9px 11px;font-size:13px;margin-bottom:8px}.cal-sg div{display:flex;gap:6px;margin-top:7px}.cal-sg button{border:1px solid #e0c56a;background:#fff;border-radius:9px;padding:6px 10px;font:700 12px var(--font);color:var(--ink)}.cal-sg button:first-child{background:#15100b;color:#fff;border-color:#15100b}
