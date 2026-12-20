@@ -2094,7 +2094,7 @@ function buildReport(r0){
  const RK=String(r0.__id||r0.periode||"");const AP=applyPub(r0);const r=addMarge(AP.r);const AB=(r0.type==="jour"||r0.type==="semaine")?argentBilan(r0):null;
  let out=`<div class="rep-h"><div class="rt">${esc(r.titre)}</div><div class="rc">${esc(r.compare||"")}</div></div>`;
  out=out.replace(/<\/div><\/div>$/,"</div>"+pubDayBox(r)+"</div>");
- if(r.enbref)out+=`<div class="pnote jaune" style="transform:rotate(-0.5deg);margin:18px 0 14px;font-size:13px"><span class="tape"></span><div class="pn" style="font-size:15px;letter-spacing:1.5px">EN BREF</div><div>${esc(r.enbref)}</div></div>`;
+ if(r.enbref)out+=`<div class="pnote jaune" style="transform:rotate(-0.5deg);margin:18px 0 14px;font-size:13px"><span class="tape"></span><div class="pn" style="font-size:15px;letter-spacing:1.5px">EN BREF</div><div style="white-space:pre-line;line-height:1.6">${mlBold(r.enbref)}</div></div>`;
  const noPt=n=>String(n||"").replace(/\s*\((?:cf\.?\s*)?points?\s[^)]*\)/gi,"").replace(/\s{2,}/g," ").trim();
  const sections=(r.sections||[]).map(s=>({nom:s.nom,rows:(s.tiles||[]).map(t=>t&&t.note?Object.assign({},t,{note:noPt(t.note)}):t),texte:s.texte}));
  if(r.objectif){const p=r.periode||"";const imp=r.type==="jour"&&p?pubHTin(p.slice(0,7),p)*POCHE_K:0;const base=parseEuro(r.objectif.value)||0;out+=jaugeHTML(imp>0?Object.assign({},r.objectif,{value:"≈ "+eur(base-imp),label:(r.objectif.label||"Dans ta poche")+" · pub déduite",pct:Math.round((base-imp)/30)}):r.objectif);if(imp>0)out+=`<div class="note" style="margin:-6px 0 12px">Avant pub : ${esc(r.objectif.value)} · pub du mois jusqu'à ce jour : − ${eur(imp)} dans ta poche.</div>`}
