@@ -758,6 +758,8 @@ table.months tr:last-child td{border-bottom:none}
 .fgrid{display:grid;grid-template-columns:1fr 1fr}
 .gcell{padding:12px 14px;border-bottom:1px solid var(--line)}
 .gcell.withimg{position:relative;padding-left:66px}
+.gq{margin-top:1px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.gq b{font-size:16px;color:var(--ink);font-weight:800;letter-spacing:-.2px}
 .gpi{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:44px;max-height:62px;object-fit:contain;border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,.14);background:#fff}
 .gcell:nth-child(odd){border-right:1px solid var(--line)}
 .gcell .gl{font-size:10px;color:var(--ink2);text-transform:uppercase;letter-spacing:.7px;font-weight:700}
@@ -1883,6 +1885,13 @@ function prodKey(l){const t=String(l||"").toLowerCase().normalize("NFD").replace
  if(/marie/.test(t))return"marie";
  if(/lea/.test(t))return(/tome\s*2|\bt2\b/.test(t))?"lea2":"lea";
  return""}
+/* « 1 031 ex. · sem. préc. … » → quantité mise en avant + reste du petit texte */
+const QU={"ex":"exemplaires","pack":"packs","packs":"packs","vente":"ventes","ventes":"ventes","paiement":"paiements","paiements":"paiements","abonne":"abonnés","abonnes":"abonnés"};
+function qtySplit(note){const t=String(note||"");
+ const m=/^\s*([\d][\d\s\u202f\u00a0]*)\s*(ex\.?|packs?|ventes?|paiements?|abonn[ée]s?)\s*(?:·\s*)?/i.exec(t);
+ if(!m)return null;
+ const u=m[2].toLowerCase().replace(/\.$/,"").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ return{n:m[1].trim(),u:QU[u]||m[2],reste:t.slice(m[0].length).trim()}}
 function prodImg(l){const u=PIMG[prodKey(l)];return safeUrl(u||"")||""}
 /* mise en forme légère d'un texte de bilan : **gras**, sauts de ligne, puces (le texte reste échappé) */
 function fmtTx(t){return esc(String(t||""))
@@ -2147,9 +2156,10 @@ function buildReport(r0){
     if(jv!=null){out+=clubObjHTML(jv,jp);if(r.type==="semaine"&&jp)out+=`<div style="padding:0 14px 10px;font-size:11px;color:var(--ink2)">Jauge = où en est le mois (cumul au ${esc(fmtDay(jp))}), pas seulement cette semaine.</div>`}
     return}
    const sp="";const up=t.dir==="up",down=t.dir==="down";
-   const pix=/produit/i.test(s.nom||"")?prodImg(t.label):"";
+   const isProd=/produit/i.test(s.nom||"");const pix=isProd?prodImg(t.label):"";const q=isProd?qtySplit(t.note):null;
+   const note2=q?q.reste:(t.note||"");
    if(sp){flush();out+=`<div class="frow"><div class="fl"><b>${esc(t.label||"")}</b>${(t.note||t.prev)?`<span>${esc([t.note,t.prev].filter(Boolean).join(" \u00b7 "))}</span>`:""}</div>${sp}<div class="fr"><div class="fv num"${moneyGreen(t.label)?' style="color:var(--ok)"':''}>${esc(t.value||"")}</div>${t.delta?`<span class="dpill ${up?"up":down?"down":""}">${up?"\u25b2":down?"\u25bc":""} ${esc(t.delta)}</span>`:""}</div></div>`;return}
-   cells.push(`<div class="gcell${pix?" withimg":""}">${pix?`<img class="gpi" src="${esc(pix)}" alt="" loading="lazy">`:""}<div class="gl">${esc(t.label||"")}</div><div class="gv num"${moneyGreen(t.label)?' style="color:var(--ok)"':''}>${esc(t.value||"")}</div>${t.delta?`<span class="dpill ${up?"up":down?"down":""}">${up?"\u25b2":down?"\u25bc":""} ${esc(t.delta)}</span>`:""}${(t.note||t.prev)?`<div class="gp">${esc([t.note,t.prev].filter(Boolean).join(" \u00b7 "))}</div>`:""}</div>`)});
+   cells.push(`<div class="gcell${pix?" withimg":""}">${pix?`<img class="gpi" src="${esc(pix)}" alt="" loading="lazy">`:""}<div class="gl">${esc(t.label||"")}</div><div class="gv num"${moneyGreen(t.label)?' style="color:var(--ok)"':''}>${esc(t.value||"")}</div>${q?`<div class="gq"><b class="num">${esc(q.n)}</b> ${esc(q.u)}</div>`:""}${t.delta?`<span class="dpill ${up?"up":down?"down":""}">${up?"\u25b2":down?"\u25bc":""} ${esc(t.delta)}</span>`:""}${(note2||t.prev)?`<div class="gp">${esc([note2,t.prev].filter(Boolean).join(" \u00b7 "))}</div>`:""}</div>`)});
   flush();
   out+=secTx(s.texte,"txt",RK+"|"+(s.nom||""));
   if(/argent/i.test(s.nom||"")&&!AB){const mb=metaBox(r0);if(mb)out+=`<div class="mk-in">${mb}</div>`}
