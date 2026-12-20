@@ -1868,7 +1868,19 @@ function fraisParts(){const B=[...(S.bilans||[])].filter(x=>x.type==="mois"&&x.s
   const it=L.map(t=>({n:nm(t.label),v:Math.abs(parseEuro(t.value)||0)})).filter(x=>x.v>0);const tot=it.reduce((a,x)=>a+x.v,0);if(!tot)continue;
   const per=String(b.periode||b.__id||"").match(/(\d{4})-(\d{2})/);const mois=per?new Date(+per[1],+per[2]-1,1).toLocaleDateString("fr-FR",{month:"long"}):"";
   return{mois,parts:it.map(x=>({n:x.n,k:x.v/tot})).sort((a,c)=>c.k-a.k)}}return null}
-const AJ_OPEN={},FR_OPEN={};
+const AJ_OPEN={},FR_OPEN={},TX_OPEN={};
+/* titre lisible tiré d'un paragraphe : « Sendcloud : ... » → « Sendcloud » */
+function txSplit(t){const x=String(t||"").trim();
+ let m=/^([^:]{3,60}?)\s*:\s*(?=\S)/.exec(x);if(m)return[m[1].trim(),x.slice(m[0].length)];
+ m=/^([^(]{3,60}?)\s*(?=\()/.exec(x);if(m)return[m[1].trim(),x.slice(m[1].length).trim()];
+ return["",x]}
+/* paragraphes d'une section : notes de méthode repliées, longs textes titrés et raccourcis */
+function secTx(list,mode,key){const L=(list||[]).map(x=>String(x||"").trim()).filter(Boolean);if(!L.length)return"";
+ if(mode==="note"){const op=!!TX_OPEN[key];
+  return `<div class="sxf"><button data-sxf="${esc(key)}"><span class="ar">${op?"▾":"▸"}</span><b>Comment c'est calculé</b><em>${L.length} précision${L.length>1?"s":""}</em></button>${op?L.map(x=>`<div class="sxn">${esc(x)}</div>`).join(""):""}</div>`}
+ return L.map((x,i)=>{if(x.length<=190)return `<div class="sxp">${esc(x)}</div>`;
+  const sp=txSplit(x),k=key+"-"+i,op=!!TX_OPEN[k];
+  return `<div class="sxb">${sp[0]?`<div class="sxt">${esc(sp[0])}</div>`:""}<div class="sxd${op?"":" cut"}">${esc(sp[1])}</div><button class="sxm" data-sxf="${esc(k)}">${op?"▴ Réduire":"▾ Voir le détail"}</button></div>`}).join("")}
 function argentCore(o){const k=o.key,ttc=o.ttc,ht=o.ht,m=o.m||0,cmd=o.cmd||0,a=o.achats;
  const marge=o.marge!=null?o.marge:o.poche/POCHE_K;const tva=o.tva!=null?o.tva:ttc-ht;const frais=Math.max(0,ht-marge);
  const ben=marge-m,isc=ben>0?ben*0.25:0,flat=ben>0?ben*0.75*0.314:0,poche=ben>0?ben*POCHE_K:ben;
@@ -1918,7 +1930,8 @@ function argentBilan(r){const T=[].concat(...(r.sections||[]).map(x=>x.tiles||[]
   tipAchats:"compare avec les autres "+(sem?"semaines":"jours")+" : si le coût par client monte d'une fois sur l'autre, la pub s'essouffle.",
   cmp:`${cmd?cmd+" commande"+(cmd>1?"s":"")+(tC?dp(tC):"")+" · ":""}ventes${dp(tTTC)} · poche${dp(tPo)} ${sem?"vs semaine précédente":"vs la veille"}`,
   foot:sem&&W?"Impôts estimés (provisions).":""})}
-document.addEventListener("click",e=>{if(!e.target.closest)return;const t=e.target.closest("[data-ajtog]");if(t){const k=t.dataset.ajtog;AJ_OPEN[k]=!AJ_OPEN[k];(k==="td"||k==="mt")?renderMoneyToday():renderBilan();return}const b=e.target.closest("[data-ajfr]");if(!b)return;const k=b.dataset.ajfr;FR_OPEN[k]=!FR_OPEN[k];(k==="td"||k==="mt")?renderMoneyToday():renderBilan()});
+document.addEventListener("click",e=>{if(!e.target.closest)return;const sx=e.target.closest("[data-sxf]");if(sx){TX_OPEN[sx.dataset.sxf]=!TX_OPEN[sx.dataset.sxf];renderBilan();return}
+ const t=e.target.closest("[data-ajtog]");if(t){const k=t.dataset.ajtog;AJ_OPEN[k]=!AJ_OPEN[k];(k==="td"||k==="mt")?renderMoneyToday():renderBilan();return}const b=e.target.closest("[data-ajfr]");if(!b)return;const k=b.dataset.ajfr;FR_OPEN[k]=!FR_OPEN[k];(k==="td"||k==="mt")?renderMoneyToday():renderBilan()});
 function pubEstBox(L,po,ht){const d=todayStr();const E=(S.pubsJour||[]).find(x=>x.__id===d)||null;const m=E?+E.montant||0:0,a=E&&E.achats!=null?+E.achats:null;
  const res="";
  return `<div class="pubmini"><button class="pubico${m>0?" has":""}" data-pestog="1">Pub Meta du jour${m>0?` <span>· ${eur(m)}</span>`:" <span>+</span>"}</button>
@@ -2049,7 +2062,7 @@ function clubBoxHTML(r0){const T=[].concat(...(r0.sections||[]).map(x=>x.tiles||
  const c=T.map(card).map(x=>x.replace('<div class="gcell">','<div class="gcell" style="grid-column:1/-1">'));
  return `<div class="fsec clubbox"><div class="fh"><b>${IC.search} LE CLUB DES ENQUÊTEURS</b><em>✦</em></div>${c.length?`<div class="fgrid">${c.join("")}</div>`:""}${fins}</div>`}
 function buildReport(r0){
- const AP=applyPub(r0);const r=addMarge(AP.r);const AB=(r0.type==="jour"||r0.type==="semaine")?argentBilan(r0):null;
+ const RK=String(r0.__id||r0.periode||"");const AP=applyPub(r0);const r=addMarge(AP.r);const AB=(r0.type==="jour"||r0.type==="semaine")?argentBilan(r0):null;
  let out=`<div class="rep-h"><div class="rt">${esc(r.titre)}</div><div class="rc">${esc(r.compare||"")}</div></div>`;
  out=out.replace(/<\/div><\/div>$/,"</div>"+pubDayBox(r)+"</div>");
  if(r.enbref)out+=`<div class="pnote jaune" style="transform:rotate(-0.5deg);margin:18px 0 14px;font-size:13px"><span class="tape"></span><div class="pn" style="font-size:15px;letter-spacing:1.5px">EN BREF</div><div>${esc(r.enbref)}</div></div>`;
@@ -2085,10 +2098,10 @@ function buildReport(r0){
    out+=clubFinsHTML(true)||"";
    out+=`</div>`;return}
   const waterfall=/reste vraiment/i.test(s.nom||"");
-  if(waterfall&&AB){out=out.replace(/<div class="fsec"><div class="fh"><b>[^<]*<\/b><em>\u2726<\/em><\/div>$/,"");(s.texte||[]).forEach(p=>{out+=`<div class="note" style="margin:-4px 2px 12px">${esc(p)}</div>`});return}
+  if(waterfall&&AB){out=out.replace(/<div class="fsec"><div class="fh"><b>[^<]*<\/b><em>\u2726<\/em><\/div>$/,"");out+=secTx(s.texte,"note",RK+"|"+(s.nom||""));return}
   if(waterfall){s.rows.forEach(t=>{const g=moneyGreen(t.label);const strong=/^b\u00e9n\u00e9fice avant/i.test(t.label||"");
     out+=`<div class="wrow${strong?" strong":""}${g?" green":""}"><div class="wl">${esc(t.label||"")}${t.note?`<i>${esc(t.note)}</i>`:""}</div><div class="wr"><div class="wv num">${esc(t.value||"")}</div>${t.prev?`<div class="wp num">${esc(t.prev)}</div>`:""}</div></div>`});
-   (s.texte||[]).forEach(p=>{out+=`<div style="padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink2)">${esc(p)}</div>`});
+   out+=secTx(s.texte,"note",RK+"|"+(s.nom||""));
    out+=`</div>`;return}
   let cells=[];
   const flush=()=>{if(!cells.length)return;if(cells.length%2)cells[cells.length-1]=cells[cells.length-1].replace('<div class="gcell">','<div class="gcell" style="grid-column:1/-1">');out+=`<div class="fgrid">${cells.join("")}</div>`;cells=[]};
@@ -2116,7 +2129,7 @@ function buildReport(r0){
    if(sp){flush();out+=`<div class="frow"><div class="fl"><b>${esc(t.label||"")}</b>${(t.note||t.prev)?`<span>${esc([t.note,t.prev].filter(Boolean).join(" \u00b7 "))}</span>`:""}</div>${sp}<div class="fr"><div class="fv num"${moneyGreen(t.label)?' style="color:var(--ok)"':''}>${esc(t.value||"")}</div>${t.delta?`<span class="dpill ${up?"up":down?"down":""}">${up?"\u25b2":down?"\u25bc":""} ${esc(t.delta)}</span>`:""}</div></div>`;return}
    cells.push(`<div class="gcell"><div class="gl">${esc(t.label||"")}</div><div class="gv num"${moneyGreen(t.label)?' style="color:var(--ok)"':''}>${esc(t.value||"")}</div>${t.delta?`<span class="dpill ${up?"up":down?"down":""}">${up?"\u25b2":down?"\u25bc":""} ${esc(t.delta)}</span>`:""}${(t.note||t.prev)?`<div class="gp">${esc([t.note,t.prev].filter(Boolean).join(" \u00b7 "))}</div>`:""}</div>`)});
   flush();
-  (s.texte||[]).forEach(p=>{out+=`<div style="padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink)">${esc(p)}</div>`});
+  out+=secTx(s.texte,"txt",RK+"|"+(s.nom||""));
   if(/argent/i.test(s.nom||"")&&!AB){const mb=metaBox(r0);if(mb)out+=`<div class="mk-in">${mb}</div>`}
   out+=`</div>`});
  if(r.type==="mois"){const lm=(S.bilans||[]).filter(b=>b.type==="mois").sort((a,b)=>a.periode<b.periode?1:-1)[0];if(lm&&lm.periode===r.periode)out+=relanceHTML()}
@@ -3017,6 +3030,17 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
 .pj-m[data-pjm]{cursor:zoom-in}.pj-m.vid{cursor:pointer}.pj-m.vid::after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.58);color:#fff;font-size:11px;line-height:26px;text-align:center;pointer-events:none}
 .pj-m[data-pjm]:focus-visible{outline:2.5px solid #1f7a45;outline-offset:2px}
 .lb-wait{color:#fff;font:600 14px var(--font);padding:28px 18px;text-align:center}
+.sxf{border-bottom:1px solid var(--line)}
+.sxf>button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:11px 14px;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.sxf>button b{font-size:13px;font-weight:700}.sxf>button .ar{color:var(--ink2);font-size:11px}
+.sxf>button em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--ink2)}
+.sxn{padding:0 14px 10px;font-size:12px;line-height:1.45;color:var(--ink2)}
+.sxp{padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.45;color:var(--ink)}
+.sxb{padding:11px 14px;border-bottom:1px solid var(--line)}
+.sxt{font-size:13px;font-weight:700;margin-bottom:3px}
+.sxd{font-size:12.5px;line-height:1.45;color:var(--ink2)}
+.sxd.cut{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sxm{margin-top:6px;background:none;border:0;padding:0;font:700 12px var(--font);color:#1f7a45;cursor:pointer}
 .tg[data-pid]{touch-action:none;cursor:grab}.tg.sg{box-shadow:inset 0 0 0 1.5px #e0a526}.tg-ghost{position:fixed;z-index:10070;pointer-events:none;transform:translate(-50%,-120%) scale(1.4);box-shadow:0 6px 16px rgba(0,0,0,.25);font:700 11px var(--font)!important;padding:3px 7px!important}.tg-src{opacity:.35}.cal-d.drop{outline:2.5px dashed #1f7a45;outline-offset:-2px;background:#eaf5ec!important}
 .cal-sg{background:#fff6dc;border:1px solid #f0d98a;border-radius:12px;padding:9px 11px;font-size:13px;margin-bottom:8px}.cal-sg div{display:flex;gap:6px;margin-top:7px}.cal-sg button{border:1px solid #e0c56a;background:#fff;border-radius:9px;padding:6px 10px;font:700 12px var(--font);color:var(--ink)}.cal-sg button:first-child{background:#15100b;color:#fff;border-color:#15100b}
 #vs-peek{position:fixed;inset:0;z-index:10080;background:rgba(20,14,8,.45);display:flex;align-items:center;justify-content:center;padding:20px;pointer-events:none}.vp-box{background:var(--card);border-radius:18px;padding:14px;width:min(360px,100%);max-height:80vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}.vp-box>b{display:block;font-family:var(--font-d);font-weight:400;font-size:18px;margin-bottom:8px;text-transform:capitalize}.vp-it{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.vp-it img,.vp-it video,.vp-no{width:64px;height:96px;object-fit:cover;border-radius:9px;background:#eee6d8;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px}.vp-it div{display:flex;flex-direction:column;gap:2px;min-width:0}.vp-it span{font-weight:700;font-size:13.5px}.vp-it small{color:var(--ink2);font-size:11.5px}.vp-e{color:var(--ink2);font-size:13px;padding:8px 0}.vp-h{display:block;text-align:center;color:var(--ink2);font-size:11px;margin-top:8px}#cal-g,#cal-g *,.cal-d,.cal-d *,.tg,.tg *,.vs-d,.vs-d *,#vs-peek,#vs-peek *{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important}.vs-d{touch-action:manipulation}
