@@ -19,6 +19,7 @@ Ce dépôt est **public**. N'y mets jamais de clé, de mot de passe, de donnée 
 - **Réglages clés** :
   - `settings/global` : règles d'emballage `achatsEmballages` et indices de Lola `indicesLola`, qui restent confidentiels.
   - `settings/retours` : numéros de commande des retours reçus à l'entrepôt, notés par la CEO (clé normalisée → date ISO).
+  - `settings/visuelsProduits` : photos produit Shopify par clé (`lea`, `lea2`, `marie`, `festival`, `integrale`, `club`, `cadeau`, `enq1`, `enq2`), affichées à droite des cases de la section LES PRODUITS des bilans.
   - `settings/echeances` : échéances à tenir (encadré 📅 de l'onglet Mails) : clé → `{titre, date, source, detail, threadUrl, fait, ajout, cree}`. Remplies par la tâche Mails urgents (vraies dates butoirs : impôts, collabs…) ou à la main.
 - **Collections utiles** : `mailsUrgents`, `proposals` (planning et contenus), `cartons` (stock d'emballages), bilans.
 
