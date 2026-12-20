@@ -1859,7 +1859,7 @@ function applyPub(r){const rg=pubRange(r);if(!rg)return{r,ht:0,imp:0,rg:null};co
    else if(wf&&/(\bis\b|sociétés)/.test(l))n.value=shiftVal(t.value,-ht*0.25);
    else if(wf&&/flat/.test(l))n.value=shiftVal(t.value,-ht*0.75*0.314);
    out.push(n)});
-  if(/argent/.test(nm)&&r.type!=="jour"&&!wf)out.push({label:"Pub Meta & partenariats (HT)",value:"− "+eur(ht),note:"déduite de « Dans ta poche »"});
+  if(/^l['’]?argent/.test(nm.trim())&&r.type!=="jour"&&!wf)out.push({label:"Pub Meta & partenariats (HT)",value:"− "+eur(ht),note:"déduite de « Dans ta poche »"});
   sec.tiles=out});
  return{r:c,ht,imp,rg}}
 function fraisParts(){const B=[...(S.bilans||[])].filter(x=>x.type==="mois"&&x.sections).sort((a,c)=>String(a.__id||a.periode)<String(c.__id||c.periode)?1:-1);
