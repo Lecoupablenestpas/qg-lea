@@ -2085,7 +2085,7 @@ function buildReport(r0){
     const mn=/^(\d+)[.)]\s*/.exec(txt);
     if(me){head=`<div class="pe">${esc(me[1])}</div>`;txt=txt.slice(me[0].length)}
     else if(mn){head=`<div class="pn">${esc(mn[1])}</div>`;txt=txt.slice(mn[0].length)}
-    return `<div class="pnote ${col}" style="transform:rotate(${rots[i%rots.length]}deg)"><span class="tape"></span>${head}<div>${esc(txt)}</div></div>`}).join("")+`</div></div>`;
+    return `<div class="pnote ${col}" style="transform:rotate(${rots[i%rots.length]}deg)"><span class="tape"></span>${head}<div>${fmtTx(txt)}</div></div>`}).join("")+`</div></div>`;
    return}
   out+=`<div class="fsec"><div class="fh"><b>${esc(s.nom||"")}</b><em>\u2726</em></div>`;
   if(r.type==="jour"&&/club des enqu/i.test(s.nom||"")&&s.rows.length){
