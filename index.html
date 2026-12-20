@@ -1886,7 +1886,7 @@ function prodKey(l){const t=String(l||"").toLowerCase().normalize("NFD").replace
  if(/lea/.test(t))return(/tome\s*2|\bt2\b/.test(t))?"lea2":"lea";
  return""}
 /* « 1 031 ex. · sem. préc. … » → quantité mise en avant + reste du petit texte */
-const QU={"ex":"exemplaires","pack":"packs","packs":"packs","vente":"ventes","ventes":"ventes","paiement":"paiements","paiements":"paiements","abonne":"abonnés","abonnes":"abonnés"};
+const QU={"ex":"ex.","pack":"packs","packs":"packs","vente":"ventes","ventes":"ventes","paiement":"paiements","paiements":"paiements","abonne":"abonnés","abonnes":"abonnés"};
 function qtySplit(note){const t=String(note||"");
  const m=/^\s*([\d][\d\s\u202f\u00a0]*)\s*(ex\.?|packs?|ventes?|paiements?|abonn[ée]s?)\s*(?:·\s*)?/i.exec(t);
  if(!m)return null;
