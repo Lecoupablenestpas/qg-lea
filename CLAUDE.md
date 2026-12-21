@@ -26,6 +26,7 @@ Ce dépôt est **public**. N'y mets jamais de clé, de mot de passe, de donnée 
   - `pubsMeta/<AAAA-MM-JJ>` : détail par campagne `{date, maj, source:"meta_windsor", campagnes:[{nom, dep, ach, ca}]}` (dep = dépense €, ach = achats, ca = valeur des achats). Alimente l'onglet Pub (vues Jour / Semaine / Mois) et le bloc « LA PUB · PAR CAMPAGNE » des bilans.
   - `pubs` : une entrée Meta **par jour** `{montant, achats, date, plateforme:"Meta", tva:false}` — c'est elle que les bilans déduisent (inchangé). La tâche met à jour l'entrée du jour si elle existe, sinon crée `pubs/meta-<date>`. Ne jamais créer deux entrées Meta pour le même jour. Les entrées mensuelles historiques (`2026-10`, `2026-11`) restent telles quelles.
   - Source des chiffres : connecteur « Windsor.ai for Paid Media », `get_data(connector="facebook")`. Compte Meta « Le coupable n'est pas LÉA ». Historique antérieur au 22 nov. 2026 non récupérable par ce connecteur (fenêtre 30 jours du plan gratuit) : passer par un export CSV du Gestionnaire de pubs si besoin.
+  - `pubsAnalyse/derniere` (+ archive `pubsAnalyse/<date>`) : le retour média buyer affiché dans l'onglet Pub, vue « Conseil » — `{maj, periode, ads:[{nom, dep, ach, ca, roas, cpa, hook, freq, verdict:"scale|keep|reduce|cut", note}], texte:[paragraphes, **gras** accepté]}`. À réécrire chaque lundi (tâche « Retour média buyer » ; si elle n'apparaît pas dans le tableau ci-dessus, elle reste à créer).
 
 ## Tâches programmées (heure de Paris)
 
