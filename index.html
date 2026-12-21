@@ -2885,6 +2885,16 @@ function puTodo(c){if(!c||!Array.isArray(c.todo)||!c.todo.length)return"";
  return puSec("QUOI FAIRE, CONCR\u00c8TEMENT")+`<div class="panel" style="border-radius:16px;border-left:5px solid var(--pink)">`+c.todo.map(l=>`<div style="display:flex;gap:9px;padding:5px 0;font-size:13.5px;line-height:1.45"><span style="color:var(--pink);font-weight:800">\u2013</span><span>${mdB(l)}</span></div>`).join("")+`</div>`}
 function puVerdict(vd){if(!vd||!vd.txt)return"";const col=vd.ton==="ok"?"var(--ok)":vd.ton==="ko"?"var(--crit)":"var(--warn)";const ic=vd.ton==="ok"?"✓":"⚠";
  return `<div style="display:flex;gap:8px;border:1px solid var(--line);border-left:5px solid ${col};border-radius:12px;padding:9px 11px;margin-top:8px;font-size:12.5px"><span style="color:${col};font-weight:700">${ic}</span><span>${mdB(vd.txt)}</span></div>`}
+function puCreaCard(c){if(!c)return"";
+ const BG={rose:"#ffd6e3",vert:"#d4f0de",bleu:"#d6e8fb",jaune:"#fff3a8"};
+ let h=puSec("L'ATELIER CRÉA · LES PROCHAINES PUBS");
+ h+=`<div class="panel" style="border-radius:16px">`;
+ if(c.enbref)h+=`<p style="margin:0 0 12px;font-size:13.5px;line-height:1.55">${mdB(c.enbref)}</p>`;
+ if(c.actions&&c.actions.length)h+=c.actions.map((x,i)=>`<div style="display:flex;gap:10px;background:${BG[x.ton]||BG.rose};border-radius:10px;padding:10px 12px;margin:0 0 8px;font-size:13px;line-height:1.5"><b style="font-family:var(--font-d);font-size:19px;line-height:1.1">${esc(x.n||String(i+1))}</b><div>${mdB(x.txt||"")}</div></div>`).join("");
+ if(c.analyse&&c.analyse.length)h+=`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:11px">`+c.analyse.map(p2=>`<p style="margin:0 0 10px;font-size:13px;line-height:1.55">${mdB(p2)}</p>`).join("")+`</div>`;
+ if(Array.isArray(c.todo)&&c.todo.length)h+=`<div style="border-top:1px solid var(--line);margin-top:2px;padding-top:10px"><div style="font-family:var(--font-d);font-size:13px;letter-spacing:1px;margin-bottom:5px">QUOI FAIRE, CONCRÈTEMENT</div>`+c.todo.map(l=>`<div style="display:flex;gap:9px;padding:4px 0;font-size:13px;line-height:1.45"><span style="color:var(--pink);font-weight:800">–</span><span>${mdB(l)}</span></div>`).join("")+`</div>`;
+ h+=`<div class="note" style="font-size:11px;margin-top:4px">Réécrit chaque lundi matin d'après tes chiffres${c.maj?` · dernière version le ${esc(fmtDay(String(c.maj).slice(0,10)))}`:""}.</div></div>`;
+ return h}
 function renderPubTab(){const el=$("#pub-body");if(!el)return;const v=SUB.pub||"jour";
  const A=(S.pubsAgg||[]).find(x=>x.__id===v);const Cn=(S.pubsConseil||[]).find(x=>x.__id===v);
  const maj=$("#pub-maj");if(maj)maj.textContent=A?"Chiffres Meta automatiques · mis à jour "+fmtDay(String(A.maj||"").slice(0,10))+" à 7 h 12 chaque matin":"";
@@ -2925,7 +2935,7 @@ function renderPubTab(){const el=$("#pub-body");if(!el)return;const v=SUB.pub||"
    return `<div class="pli"><div><b class="num" style="font-family:var(--font-d);font-weight:400;font-size:17px">− ${eur(dep)}</b> <small>· ${esc(moisLabel(k))}${ach?" · "+ach+" clients amenés":""}</small></div></div>`}).join("")+`</div>`}
  h+=puAnalyse(Cn);h+=puTodo(Cn);
  const Ck=(S.pubsConseil||[]).find(x=>x.__id==="crea");
- if(Ck){h+=puSec("L'ATELIER CRÉA · LES PROCHAINES PUBS");h+=puNote(Ck);h+=puAnalyse(Ck);h+=puTodo(Ck)}
+ if(Ck)h+=puCreaCard(Ck);
  el.innerHTML=h}
 (()=>{const add=$("#pm2-add");if(!add)return;const dd=$("#pm2-d");if(dd)dd.value=todayStr();let PF="TikTok";
  $("#pm2-p").querySelectorAll("button").forEach(b=>b.onclick=()=>{PF=b.dataset.p;$("#pm2-p").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
