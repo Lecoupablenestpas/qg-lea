@@ -2863,6 +2863,8 @@ function puTable(A,title){if(!A||!A.ads||!A.ads.length)return"";
  <div style="padding:8px 12px;font-size:11px;color:var(--ink2);border-top:1px solid var(--line)">Trié du client le moins cher au plus cher · <span style="color:var(--ok);font-weight:700">vert</span> = très bon · <span style="color:var(--warn);font-weight:700">orange</span> = à surveiller · <span style="color:var(--crit);font-weight:700">rouge</span> = problème · « ROAS » = ce que rapporte 1 € de pub (ROAS 3 = 3 € de ventes pour 1 € dépensé) · « — » = rien à mesurer (ex. : pas d'accroche sur une image) · † = abonnements du Club comptés sur leur durée d'engagement · « Accroche » = % qui regardent les 3 premières secondes · « Vue X fois » = combien de fois la même personne a vu la pub</div></div>`}
 function puAnalyse(c){if(!c||!c.analyse||!c.analyse.length)return"";
  return puSec("L'ANALYSE")+`<div class="panel" style="border-radius:16px">`+c.analyse.map(p=>`<p style="margin:0 0 10px;font-size:13.5px;line-height:1.55">${mdB(p)}</p>`).join("")+`<div class="note" style="font-size:11px">Chiffres de ton compte Meta · Meta a tendance à s'attribuer un peu trop de ventes${c.maj?` · écrit le ${esc(fmtDay(String(c.maj).slice(0,10)))}`:""}.</div></div>`}
+function puTodo(c){if(!c||!Array.isArray(c.todo)||!c.todo.length)return"";
+ return puSec("QUOI FAIRE, CONCR\u00c8TEMENT")+`<div class="panel" style="border-radius:16px;border-left:5px solid var(--pink)">`+c.todo.map(l=>`<div style="display:flex;gap:9px;padding:5px 0;font-size:13.5px;line-height:1.45"><span style="color:var(--pink);font-weight:800">\u2013</span><span>${mdB(l)}</span></div>`).join("")+`</div>`}
 function puVerdict(vd){if(!vd||!vd.txt)return"";const col=vd.ton==="ok"?"var(--ok)":vd.ton==="ko"?"var(--crit)":"var(--warn)";const ic=vd.ton==="ok"?"✓":"⚠";
  return `<div style="display:flex;gap:8px;border:1px solid var(--line);border-left:5px solid ${col};border-radius:12px;padding:9px 11px;margin-top:8px;font-size:12.5px"><span style="color:${col};font-weight:700">${ic}</span><span>${mdB(vd.txt)}</span></div>`}
 function renderPubTab(){const el=$("#pub-body");if(!el)return;const v=SUB.pub||"jour";
@@ -2881,7 +2883,7 @@ function renderPubTab(){const el=$("#pub-body");if(!el)return;const v=SUB.pub||"
    <div class="gcell"><div class="gl">ROAS (engagement) \u2020</div><div class="gv num" style="color:var(--ok)">${rc!=null?frN(rc,2):"\u2014"}</div></div></div>
    ${nf!=null?`<div style="padding:10px 14px;border-top:1px solid var(--line)"><div style="display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--tint)"><span style="width:${Math.min(100,Math.round(100*nf/OBJ))}%;background:var(--ok)"></span></div><div style="font-size:11px;color:var(--ink2);margin-top:4px" class="num">${nf} / ${OBJ} abonn\u00e9s ce mois-ci (pub + naturel)</div></div>`:""}
    <div style="padding:9px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink2)">\u2020 un abonn\u00e9 vaut son abonnement entier (3, 6 ou 12 mois), pas seulement le 1er paiement compt\u00e9 par Meta.</div></div>`;
-  h2+=puNote(Cc);h2+=puGroups(Cc,"LES PUBS DU CLUB");h2+=puTable({ads:ads},"LE TABLEAU \u00b7 PUBS DU CLUB");h2+=puAnalyse(Cc);
+  h2+=puNote(Cc);h2+=puGroups(Cc,"LES PUBS DU CLUB");h2+=puTable({ads:ads},"LE TABLEAU · PUBS DU CLUB");h2+=puAnalyse(Cc);h2+=puTodo(Cc);
   el.innerHTML=h2;return}
  if(!A){el.innerHTML=`<div class="empty">Les chiffres Meta arrivent au prochain passage du matin (7 h 12).</div>`;return}
  const t=A.tot||{};const cpa=t.ach>0?t.dep/t.ach:null;const r=pmX(t.dep,t.ca);let h="";
@@ -2903,7 +2905,7 @@ function renderPubTab(){const el=$("#pub-body");if(!el)return;const v=SUB.pub||"
  if(v==="mois"){const mks=[...new Set((S.pubs||[]).map(p=>(p.date||"").slice(0,7)).filter(k=>k.length===7))].sort().reverse();
   if(mks.length)h+=puSec("MOIS PAR MOIS")+`<div class="panel" style="border-radius:16px;padding:6px 14px">`+mks.map(k=>{const E=pubOfMonth(k).filter(p=>p.src!=="pt");const dep=E.reduce((s2,p)=>s2+pubHT(p),0);const ach=E.reduce((s2,p)=>s2+(p.achats!=null?+p.achats:0),0);
    return `<div class="pli"><div><b class="num" style="font-family:var(--font-d);font-weight:400;font-size:17px">− ${eur(dep)}</b> <small>· ${esc(moisLabel(k))}${ach?" · "+ach+" clients amenés":""}</small></div></div>`}).join("")+`</div>`}
- h+=puAnalyse(Cn);
+ h+=puAnalyse(Cn);h+=puTodo(Cn);
  el.innerHTML=h}
 (()=>{const add=$("#pm2-add");if(!add)return;const dd=$("#pm2-d");if(dd)dd.value=todayStr();let PF="TikTok";
  $("#pm2-p").querySelectorAll("button").forEach(b=>b.onclick=()=>{PF=b.dataset.p;$("#pm2-p").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
