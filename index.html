@@ -908,7 +908,6 @@ table.months tr:last-child td{border-bottom:none}
     <button class="pill" data-f="semaine">Semaine</button>
     <button class="pill" data-f="mois">Mois</button>
     <button class="pill" data-f="club">Club</button>
-    <button class="pill" data-f="crea">Créa</button>
   </div>
   <div class="pt-head"><div><h2 class="sect-title" style="margin:0">Pub</h2><div class="note" id="pub-maj"></div></div></div>
   <div id="pub-body"></div>
@@ -2845,8 +2844,19 @@ function puNomT(nom,type){const c=puCrea(nom);if(!c||(!c.img&&!c.thumb&&!c.lien)
  const act=(String(type||nom).includes("vid\u00e9o")&&c.lien)?"open":(c.img||c.thumb)?"zoom":"open";
  const u=act==="zoom"?(c.img||c.thumb):(c.lien||c.img||c.thumb);
  return `<button class="pub-see" data-act="${act}" data-u="${esc(u)}" data-lien="${esc(c.lien||"")}" style="background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-decoration-color:var(--pink);text-underline-offset:2px;cursor:pointer">${esc(nom)} <span style="font-size:10px" aria-hidden="true">\ud83d\udc41</span></button>`}
+function pubVid(lien){lien=String(lien||"");let src="";
+ if(/instagram\.com/.test(lien))src=lien.replace(/\/?$/,"/")+"embed/";
+ else if(/facebook\.com/.test(lien))src="https://www.facebook.com/plugins/post.php?href="+encodeURIComponent(lien)+"&show_text=false&width=400";
+ if(!src||!safeUrl(lien)){try{window.open(lien,"_blank","noopener")}catch(_){}return}
+ const w=document.createElement("div");w.id="pub-vid";w.style.cssText="position:fixed;inset:0;background:rgba(20,16,14,.78);z-index:999;display:flex;align-items:center;justify-content:center;padding:14px";
+ w.innerHTML=`<div style="background:var(--card,#fff);border-radius:16px;overflow:hidden;width:min(420px,96vw);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.35)">
+  <iframe src="${esc(src)}" style="border:0;width:100%;height:min(620px,72vh);background:#fff" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:12.5px;border-top:1px solid var(--line)">
+   <a href="${esc(lien)}" target="_blank" rel="noopener" style="color:var(--ink2)">Si ça ne charge pas : voir sur ${/instagram/.test(lien)?"Instagram":"Facebook"} ↗</a>
+   <button type="button" data-x="1" style="border:0;background:var(--ink,#1c1613);color:#fff;border-radius:9px;padding:6px 14px;cursor:pointer;font:inherit">Fermer</button></div></div>`;
+ w.addEventListener("click",e=>{if(e.target===w||e.target.dataset.x)w.remove()});document.body.appendChild(w)}
 document.addEventListener("click",e=>{const b=e.target.closest(".pub-see");if(!b)return;e.preventDefault();
- if(b.dataset.act==="zoom"&&b.dataset.u){zoom(b.dataset.u)}else if(b.dataset.lien||b.dataset.u){try{window.open(b.dataset.lien||b.dataset.u,"_blank","noopener")}catch(_){}}});
+ if(b.dataset.act==="zoom"&&b.dataset.u){zoom(b.dataset.u)}else if(b.dataset.lien||b.dataset.u){pubVid(b.dataset.lien||b.dataset.u)}});
 const puSec=t=>`<div style="font-family:var(--font-d);font-weight:400;font-size:15px;letter-spacing:2px;display:flex;align-items:center;gap:8px;margin:24px 0 12px">${esc(t)}<span style="flex:1;height:2px;background:var(--pink)"></span></div>`;
 function puPill(r,eng){if(r==null)return"";const ok=r>=2.5,mid=r>=1.8;const col=ok?"var(--ok)":mid?"var(--warn)":"var(--crit)";const bg=ok?"rgba(31,122,69,.1)":mid?"rgba(180,95,6,.12)":"rgba(192,38,30,.1)";
  return `<span class="num" style="font-size:11px;font-weight:700;color:${col};background:${bg};border-radius:99px;padding:3px 9px;white-space:nowrap;align-self:center">ROAS ${frN(r,1)}${eng?" †":""}</span>`}
@@ -2893,10 +2903,6 @@ function renderPubTab(){const el=$("#pub-body");if(!el)return;const v=SUB.pub||"
    <div style="padding:9px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink2)">\u2020 un abonn\u00e9 vaut son abonnement entier (3, 6 ou 12 mois), pas seulement le 1er paiement compt\u00e9 par Meta.</div></div>`;
   h2+=puNote(Cc);h2+=puGroups(Cc,"LES PUBS DU CLUB");h2+=puTable({ads:ads},"LE TABLEAU · PUBS DU CLUB");h2+=puAnalyse(Cc);h2+=puTodo(Cc);
   el.innerHTML=h2;return}
- if(v==="crea"){const Cc3=(S.pubsConseil||[]).find(x=>x.__id==="crea");
-  if(maj)maj.textContent=Cc3?"Atelier cr\u00e9a \u00b7 mis \u00e0 jour "+fmtDay(String(Cc3.maj||"").slice(0,10)):"";
-  if(!Cc3){el.innerHTML=`<div class="empty">L'atelier cr\u00e9a arrive au prochain passage du matin.</div>`;return}
-  let h3="";if(Cc3.verdict)h3+=puVerdict(Cc3.verdict);h3+=puNote(Cc3);h3+=puGroups(Cc3,"CE QU'ON APPREND DE TES PUBS");h3+=puAnalyse(Cc3);h3+=puTodo(Cc3);el.innerHTML=h3;return}
  if(!A){el.innerHTML=`<div class="empty">Les chiffres Meta arrivent au prochain passage du matin (7 h 12).</div>`;return}
  const t=A.tot||{};const cpa=t.ach>0?t.dep/t.ach:null;const r=pmX(t.dep,t.ca);let h="";
  if(v==="mois"){
@@ -2918,6 +2924,8 @@ function renderPubTab(){const el=$("#pub-body");if(!el)return;const v=SUB.pub||"
   if(mks.length)h+=puSec("MOIS PAR MOIS")+`<div class="panel" style="border-radius:16px;padding:6px 14px">`+mks.map(k=>{const E=pubOfMonth(k).filter(p=>p.src!=="pt");const dep=E.reduce((s2,p)=>s2+pubHT(p),0);const ach=E.reduce((s2,p)=>s2+(p.achats!=null?+p.achats:0),0);
    return `<div class="pli"><div><b class="num" style="font-family:var(--font-d);font-weight:400;font-size:17px">− ${eur(dep)}</b> <small>· ${esc(moisLabel(k))}${ach?" · "+ach+" clients amenés":""}</small></div></div>`}).join("")+`</div>`}
  h+=puAnalyse(Cn);h+=puTodo(Cn);
+ const Ck=(S.pubsConseil||[]).find(x=>x.__id==="crea");
+ if(Ck){h+=puSec("L'ATELIER CRÉA · LES PROCHAINES PUBS");h+=puNote(Ck);h+=puAnalyse(Ck);h+=puTodo(Ck)}
  el.innerHTML=h}
 (()=>{const add=$("#pm2-add");if(!add)return;const dd=$("#pm2-d");if(dd)dd.value=todayStr();let PF="TikTok";
  $("#pm2-p").querySelectorAll("button").forEach(b=>b.onclick=()=>{PF=b.dataset.p;$("#pm2-p").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
