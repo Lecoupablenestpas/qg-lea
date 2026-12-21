@@ -908,6 +908,7 @@ table.months tr:last-child td{border-bottom:none}
     <button class="pill" data-f="semaine">Semaine</button>
     <button class="pill" data-f="mois">Mois</button>
     <button class="pill" data-f="club">Club</button>
+    <button class="pill" data-f="crea">Créa</button>
   </div>
   <div class="pt-head"><div><h2 class="sect-title" style="margin:0">Pub</h2><div class="note" id="pub-maj"></div></div></div>
   <div id="pub-body"></div>
@@ -1079,7 +1080,7 @@ const newId=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.ra
 /* ---------- état ---------- */
 let db=null,user=null,mcp=null,me=null;
 const SUB={pub:"jour",rsview:"props",reseaux:"story",emailing:"tout",boutique:"tout",planning:"tout",bilan:"jour",partenariats:"tous",veille:"tout",bibliotheque:"tout"};
-let S={settings:{seuilJours:21,seuilRouge:10,driveFolder:""},products:[],alerts:[],proposals:[],metrics:[],decisions:[],charte:[],journal:"",partners:[],veille:[],biblio:[],reports:{},bilans:[],pubs:[],pubsMeta:[],pubsAgg:[],pubsConseil:[]};
+let S={settings:{seuilJours:21,seuilRouge:10,driveFolder:""},products:[],alerts:[],proposals:[],metrics:[],decisions:[],charte:[],journal:"",partners:[],veille:[],biblio:[],reports:{},bilans:[],pubs:[],pubsMeta:[],pubsAgg:[],pubsConseil:[],pubsCreas:null};
 
 /* ---------- nav + sous-onglets ---------- */
 const VIEWS=["aujourdhui","mails","autres","reclam","planning","reseaux","emailing","bilan","pub","stock","partenariats"];
@@ -2839,6 +2840,13 @@ function pubCampBox(r0){const rg=pubRange(r0);if(!rg)return"";let a=rg[0],b=rg[1
  return `<div class="fsec"><div class="fh"><b>LA PUB · PAR CAMPAGNE</b><em>✦</em></div>`+ns.map(n=>{const c=A.by[n];const r=pmX(c.dep,c.caE);
   return `<div class="wrow"><div class="wl">${esc(n)}<i>${eur(c.dep)} dépensés · ${c.ach} client${c.ach>1?"s":""} amené${c.ach>1?"s":""}</i></div><div class="wr"><div class="wv num">${c.caE>0?eur(c.caE)+(c.eng?" †":""):"—"}</div><div class="wp">${r!=null&&r>0?"ROAS "+frN(r,2):""}</div></div></div>`}).join("")
  +`<div style="padding:9px 14px;font-size:11.5px;color:var(--ink2)">Ventes que Meta relie à chaque campagne (il a tendance à s'en attribuer un peu trop). ${A.eng?"† abonnements du Club comptés sur leur durée d'engagement. ":""}Le coût total est déjà déduit de « Dans ta poche ».</div></div>`}
+const puCrea=n=>{const M2=(S.pubsCreas&&S.pubsCreas.pubs)||{};const k=String(n||"").split(" \u00b7")[0].trim();return M2[k]||M2[n]||null};
+function puNomT(nom,type){const c=puCrea(nom);if(!c||(!c.img&&!c.thumb&&!c.lien))return esc(nom);
+ const act=(String(type||nom).includes("vid\u00e9o")&&c.lien)?"open":(c.img||c.thumb)?"zoom":"open";
+ const u=act==="zoom"?(c.img||c.thumb):(c.lien||c.img||c.thumb);
+ return `<button class="pub-see" data-act="${act}" data-u="${esc(u)}" data-lien="${esc(c.lien||"")}" style="background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-decoration-color:var(--pink);text-underline-offset:2px;cursor:pointer">${esc(nom)} <span style="font-size:10px" aria-hidden="true">\ud83d\udc41</span></button>`}
+document.addEventListener("click",e=>{const b=e.target.closest(".pub-see");if(!b)return;e.preventDefault();
+ if(b.dataset.act==="zoom"&&b.dataset.u){zoom(b.dataset.u)}else if(b.dataset.lien||b.dataset.u){try{window.open(b.dataset.lien||b.dataset.u,"_blank","noopener")}catch(_){}}});
 const puSec=t=>`<div style="font-family:var(--font-d);font-weight:400;font-size:15px;letter-spacing:2px;display:flex;align-items:center;gap:8px;margin:24px 0 12px">${esc(t)}<span style="flex:1;height:2px;background:var(--pink)"></span></div>`;
 function puPill(r,eng){if(r==null)return"";const ok=r>=2.5,mid=r>=1.8;const col=ok?"var(--ok)":mid?"var(--warn)":"var(--crit)";const bg=ok?"rgba(31,122,69,.1)":mid?"rgba(180,95,6,.12)":"rgba(192,38,30,.1)";
  return `<span class="num" style="font-size:11px;font-weight:700;color:${col};background:${bg};border-radius:99px;padding:3px 9px;white-space:nowrap;align-self:center">ROAS ${frN(r,1)}${eng?" †":""}</span>`}
@@ -2847,7 +2855,7 @@ function puNote(c){if(!c)return"";const ROT=[-0.6,0.5,-0.4,0.8];let h="";
  if(c.actions&&c.actions.length){h+=puSec(c.titreActions||"CE QU'ON FAIT");h+=`<div class="pgrid">`+c.actions.map((x,i)=>`<div class="pnote ${esc(x.ton||"rose")}" style="transform:rotate(${ROT[i%ROT.length]}deg)"><span class="tape"></span><div class="pn">${esc(x.n||String(i+1))}</div><div>${mdB(x.txt||"")}</div></div>`).join("")+`</div>`}
  return h}
 function puGroups(c,title){if(!c||!c.pubs||!c.pubs.length)return"";
- const row=p=>`<div style="padding:10px 14px;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13.5px">${esc(p.nom)}</b>${puPill(p.r,p.eng)}</div>${p.ligne?`<div style="font-size:11.5px;color:var(--ink2);margin-top:2px" class="num">${esc(p.ligne)}</div>`:""}${p.note?`<div style="font-size:12px;margin-top:4px">💬 ${mdB(p.note)}</div>`:""}</div>`;
+ const row=p=>`<div style="padding:10px 14px;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13.5px">${puNomT(p.nom,p.nom)}</b>${puPill(p.r,p.eng)}</div>${p.ligne?`<div style="font-size:11.5px;color:var(--ink2);margin-top:2px" class="num">${esc(p.ligne)}</div>`:""}${p.note?`<div style="font-size:12px;margin-top:4px">💬 ${mdB(p.note)}</div>`:""}</div>`;
  const T=c.pubs.filter(p=>p.grp==="tourne"),K=c.pubs.filter(p=>p.grp==="coince");
  return puSec(title)+`<div class="fsec" style="margin-bottom:0">${T.length?`<div class="fh"><b>CE QUI TOURNE</b><em>✦</em></div>${T.map(row).join("")}`:""}${K.length?`<div class="fh"><b>CE QUI COINCE</b><em>✦</em></div>${K.map(row).join("")}`:""}</div>`}
 function puTable(A,title){if(!A||!A.ads||!A.ads.length)return"";
@@ -2858,7 +2866,7 @@ function puTable(A,title){if(!A||!A.ads||!A.ads.length)return"";
   const cC=cpa==null?"":cpa<10?"color:var(--ok);font-weight:700":cpa>=15?"color:var(--crit)":cpa>=13?"color:var(--warn)":"";
   const rC=r==null?"":r>=3?"color:var(--ok);font-weight:700":r<2?"color:var(--crit)":"";
   const fC=a.freq>=3?"color:var(--crit);font-weight:700":"";
-  return `<tr style="border-bottom:1px solid var(--line)"><td style="padding:7px 10px;font-weight:600;position:sticky;left:0;background:var(--card);white-space:nowrap">${esc(a.nom)} <span style="color:var(--ink2);font-weight:400">· ${esc(a.type)}</span></td><td class="num" style="${td}">− ${eur(a.dep)}</td><td class="num" style="${td}">${a.ach}</td><td class="num" style="${td}">${caE>0?eur(caE)+(a.caEng!=null?" †":""):"—"}</td><td class="num" style="${td};${cC}">${cpa!=null?eur2(cpa):"—"}</td><td class="num" style="${td};${rC}">${r!=null?frN(r,2)+(a.caEng!=null?" †":""):"—"}</td><td class="num" style="${td}">${hook!=null?hook+" %":"—"}</td><td class="num" style="${td};${fC}">${frN(a.freq,1)}${a.freq>=3?" ⚠":""}</td></tr>`}).join("");
+  return `<tr style="border-bottom:1px solid var(--line)"><td style="padding:7px 10px;font-weight:600;position:sticky;left:0;background:var(--card);white-space:nowrap">${puNomT(a.nom,a.type)} <span style="color:var(--ink2);font-weight:400">· ${esc(a.type)}</span></td><td class="num" style="${td}">− ${eur(a.dep)}</td><td class="num" style="${td}">${a.ach}</td><td class="num" style="${td}">${caE>0?eur(caE)+(a.caEng!=null?" †":""):"—"}</td><td class="num" style="${td};${cC}">${cpa!=null?eur2(cpa):"—"}</td><td class="num" style="${td};${rC}">${r!=null?frN(r,2)+(a.caEng!=null?" †":""):"—"}</td><td class="num" style="${td}">${hook!=null?hook+" %":"—"}</td><td class="num" style="${td};${fC}">${frN(a.freq,1)}${a.freq>=3?" ⚠":""}</td></tr>`}).join("");
  return puSec(title)+`<div class="fsec" style="margin-bottom:0"><div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table style="border-collapse:collapse;font-size:11.5px;min-width:620px;width:100%"><thead><tr style="background:var(--nav);color:#f4ede0;text-align:left;font-size:10px;letter-spacing:.6px;text-transform:uppercase"><th style="padding:8px 10px;position:sticky;left:0;background:var(--nav)">Pub</th><th style="${td.replace('7px','8px')}">Dépensé</th><th style="${td.replace('7px','8px')}">Clients</th><th style="${td.replace('7px','8px')}">Rapporté</th><th style="${td.replace('7px','8px')}">€ / client</th><th style="${td.replace('7px','8px')}">ROAS</th><th style="${td.replace('7px','8px')}">Accroche</th><th style="${td.replace('7px','8px')}">Vue X fois</th></tr></thead><tbody>${body}</tbody></table></div>
  <div style="padding:8px 12px;font-size:11px;color:var(--ink2);border-top:1px solid var(--line)">Trié du client le moins cher au plus cher · <span style="color:var(--ok);font-weight:700">vert</span> = très bon · <span style="color:var(--warn);font-weight:700">orange</span> = à surveiller · <span style="color:var(--crit);font-weight:700">rouge</span> = problème · « ROAS » = ce que rapporte 1 € de pub (ROAS 3 = 3 € de ventes pour 1 € dépensé) · « — » = rien à mesurer (ex. : pas d'accroche sur une image) · † = abonnements du Club comptés sur leur durée d'engagement · « Accroche » = % qui regardent les 3 premières secondes · « Vue X fois » = combien de fois la même personne a vu la pub</div></div>`}
 function puAnalyse(c){if(!c||!c.analyse||!c.analyse.length)return"";
@@ -2885,6 +2893,10 @@ function renderPubTab(){const el=$("#pub-body");if(!el)return;const v=SUB.pub||"
    <div style="padding:9px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink2)">\u2020 un abonn\u00e9 vaut son abonnement entier (3, 6 ou 12 mois), pas seulement le 1er paiement compt\u00e9 par Meta.</div></div>`;
   h2+=puNote(Cc);h2+=puGroups(Cc,"LES PUBS DU CLUB");h2+=puTable({ads:ads},"LE TABLEAU · PUBS DU CLUB");h2+=puAnalyse(Cc);h2+=puTodo(Cc);
   el.innerHTML=h2;return}
+ if(v==="crea"){const Cc3=(S.pubsConseil||[]).find(x=>x.__id==="crea");
+  if(maj)maj.textContent=Cc3?"Atelier cr\u00e9a \u00b7 mis \u00e0 jour "+fmtDay(String(Cc3.maj||"").slice(0,10)):"";
+  if(!Cc3){el.innerHTML=`<div class="empty">L'atelier cr\u00e9a arrive au prochain passage du matin.</div>`;return}
+  let h3="";if(Cc3.verdict)h3+=puVerdict(Cc3.verdict);h3+=puNote(Cc3);h3+=puGroups(Cc3,"CE QU'ON APPREND DE TES PUBS");h3+=puAnalyse(Cc3);h3+=puTodo(Cc3);el.innerHTML=h3;return}
  if(!A){el.innerHTML=`<div class="empty">Les chiffres Meta arrivent au prochain passage du matin (7 h 12).</div>`;return}
  const t=A.tot||{};const cpa=t.ach>0?t.dep/t.ach:null;const r=pmX(t.dep,t.ca);let h="";
  if(v==="mois"){
@@ -2960,6 +2972,7 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
  db.collection("pubsMeta").onSnapshot(s=>{S.pubsMeta=docsOf(s);renderAll()});
  db.collection("pubsAgg").onSnapshot(s=>{S.pubsAgg=docsOf(s);renderAll()});
  db.collection("pubsConseil").onSnapshot(s=>{S.pubsConseil=docsOf(s);renderAll()});
+ db.doc("pubsCreas/map").onSnapshot(doc=>{const v2=(typeof doc.data==="function")?doc.data():doc;S.pubsCreas=v2||null;renderAll()});
  db.collection("ugc").onSnapshot(s=>{S.ugc=docsOf(s);renderUgc()});
  db.collection("cartons").onSnapshot(s=>{S.cartons=docsOf(s);renderCartons()});
  db.collection("commandes").onSnapshot(s=>{S.commandes=docsOf(s);renderCmd()});
