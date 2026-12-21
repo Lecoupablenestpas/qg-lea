@@ -907,7 +907,6 @@ table.months tr:last-child td{border-bottom:none}
     <button class="pill on" data-f="jour">Jour</button>
     <button class="pill" data-f="semaine">Semaine</button>
     <button class="pill" data-f="mois">Mois</button>
-    <button class="pill" data-f="conseil">Conseil</button>
   </div>
   <div class="pt-head"><div><h2 class="sect-title" style="margin:0">Pub</h2><div class="note" id="pub-maj"></div></div></div>
   <div id="pub-body"></div>
@@ -1079,7 +1078,7 @@ const newId=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.ra
 /* ---------- état ---------- */
 let db=null,user=null,mcp=null,me=null;
 const SUB={pub:"jour",rsview:"props",reseaux:"story",emailing:"tout",boutique:"tout",planning:"tout",bilan:"jour",partenariats:"tous",veille:"tout",bibliotheque:"tout"};
-let S={settings:{seuilJours:21,seuilRouge:10,driveFolder:""},products:[],alerts:[],proposals:[],metrics:[],decisions:[],charte:[],journal:"",partners:[],veille:[],biblio:[],reports:{},bilans:[],pubs:[],pubsMeta:[],pubsAnalyse:[]};
+let S={settings:{seuilJours:21,seuilRouge:10,driveFolder:""},products:[],alerts:[],proposals:[],metrics:[],decisions:[],charte:[],journal:"",partners:[],veille:[],biblio:[],reports:{},bilans:[],pubs:[],pubsMeta:[],pubsAgg:[],pubsConseil:[]};
 
 /* ---------- nav + sous-onglets ---------- */
 const VIEWS=["aujourdhui","mails","autres","reclam","planning","reseaux","emailing","bilan","pub","stock","partenariats"];
@@ -2827,63 +2826,69 @@ document.addEventListener("click",async e=>{if(!e.target.closest)return;
  if(e.target.closest("[data-mlx]")||e.target.id==="ml-modal"){$("#ml-modal").hidden=true;ML_OPEN=null;return}
  if(e.target.closest("a,button"))return;
  });
-/* ---------- onglet Pub : chiffres Meta automatiques (collection pubsMeta) ---------- */
+/* ---------- onglet Pub : chiffres Meta automatiques + conseils (pubsMeta, pubsAgg, pubsConseil) ---------- */
 const pmDocs=()=>[...(S.pubsMeta||[])].filter(d=>d.date&&Array.isArray(d.campagnes)).sort((a,b)=>a.date<b.date?-1:1);
-function pmAgg(L){const by={};let dep=0,ach=0,ca=0;L.forEach(d=>(d.campagnes||[]).forEach(c=>{dep+=+c.dep||0;ach+=+c.ach||0;ca+=+c.ca||0;const o=by[c.nom]||(by[c.nom]={dep:0,ach:0,ca:0});o.dep+=+c.dep||0;o.ach+=+c.ach||0;o.ca+=+c.ca||0}));return{dep,ach,ca,by}}
+function pmAgg(L){const by={};let dep=0,ach=0,ca=0,caE=0,eng=false;L.forEach(d=>(d.campagnes||[]).forEach(c=>{const ce=c.caEng!=null?+c.caEng:(+c.ca||0);if(c.caEng!=null)eng=true;dep+=+c.dep||0;ach+=+c.ach||0;ca+=+c.ca||0;caE+=ce;const o=by[c.nom]||(by[c.nom]={dep:0,ach:0,ca:0,caE:0,eng:false});o.dep+=+c.dep||0;o.ach+=+c.ach||0;o.ca+=+c.ca||0;o.caE+=ce;if(c.caEng!=null)o.eng=true}));return{dep,ach,ca,caE,eng,by}}
 const pmRange=(a,b)=>pmDocs().filter(d=>d.date>=a&&d.date<=b);
 const pmX=(dep,ca)=>dep>0&&ca>0?ca/dep:(dep>0?0:null);
-const pmXTxt=v=>v==null?"—":"×"+(Math.round(v*10)/10).toFixed(1).replace(".",",");
-function pmPill(v,lab){if(v==null)return"";const ok=v>=2,mid=v>=1.3;const col=ok?"var(--ok)":mid?"var(--warn)":"var(--crit)";const bg=ok?"rgba(31,122,69,.1)":mid?"rgba(180,95,6,.12)":"rgba(192,38,30,.1)";
- return `<span style="font-size:11px;font-weight:700;color:${col};background:${bg};border-radius:99px;padding:3px 9px;white-space:nowrap">${pmXTxt(v)}${lab?" · "+(ok?"ça rapporte":mid?"à surveiller":"à revoir"):""}</span>`}
-const pmJ=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
-function pmCamps(by,title){const ns=Object.keys(by).sort((a,b)=>by[b].dep-by[a].dep);if(!ns.length)return"";
- return `<div class="plab" style="margin-top:14px">${esc(title||"Par campagne")}</div>`+ns.map(n=>{const c=by[n];
-  return `<div class="pli"><div style="min-width:0"><b style="font-size:13.5px">${esc(n)}</b><br><small>${eur(c.dep)} dépensés · ${c.ach} client${c.ach>1?"s":""} amené${c.ach>1?"s":""}${c.ach>0?" · "+eur2(c.dep/c.ach)+" par client":""} → ${eur(c.ca)} de ventes</small></div>${pmPill(pmX(c.dep,c.ca),true)}</div>`}).join("")}
-function renderPubTab(){const el=$("#pub-body");if(!el)return;const L=pmDocs();const v=SUB.pub||"jour";const t=todayStr();
- const last=L.length?L[L.length-1]:null;
- const maj=$("#pub-maj");if(maj)maj.textContent=last?"Chiffres Meta automatiques · dernier jour relevé : "+fmtDay(last.date)+" · les 2-3 derniers jours peuvent encore grossir":"";
- if(!L.length){el.innerHTML=`<div class="empty">Les chiffres Meta arrivent au prochain passage du matin.</div>`;return}
- let h="";
- if(v==="jour"){const d=last,A=pmAgg([d]),r=pmX(A.dep,A.ca);
-  h+=`<div class="pubcard"><div class="plab">La pub du ${esc(fmtDay(d.date))}</div><div class="pubbig num">${eur(A.dep)}</div>
-   <div class="pt-kpis mk3" style="margin:10px 0 0"><div class="pt-kpi"><b class="num">${A.ach}</b><small>clients amenés</small></div><div class="pt-kpi"><b class="num">${A.ach>0?eur2(A.dep/A.ach):"—"}</b><small>par client</small></div><div class="pt-kpi"><b class="num">${eur(A.ca)}</b><small>ventes liées</small></div></div>
-   ${r!=null?`<div class="mk-v ${r>=1.3?"":"ko"}" style="margin-top:10px">${r>=1.3?"✅":"⚠️"} <span>Pour <b>1 €</b> de pub, Meta a ramené <b>≈ ${eur2(r)}</b> de ventes ce jour-là.</span></div>`:""}
-   ${pmCamps(A.by)}</div>
-   <div class="plab" style="margin:16px 0 4px">Les jours d'avant</div><div class="panel" style="border-radius:16px;padding:6px 14px">`
-   +L.slice(0,-1).slice(-7).reverse().map(x=>{const A2=pmAgg([x]);return `<div class="pli"><div><b class="num">${eur(A2.dep)}</b> <small>· ${esc(pmJ(x.date))} · ${A2.ach} clients</small></div>${pmPill(pmX(A2.dep,A2.ca))}</div>`}).join("")+`</div>`}
- else if(v==="semaine"){const a=addDays(t,-7),b=addDays(t,-1);const A=pmAgg(pmRange(a,b));const P=pmAgg(pmRange(addDays(t,-14),addDays(t,-8)));
-  const r=pmX(A.dep,A.ca),rp=pmX(P.dep,P.ca);
-  h+=`<div class="pubcard"><div class="plab">Les 7 derniers jours · du ${esc(pmJ(a))} au ${esc(pmJ(b))}</div>
-   <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><div class="pubbig num">${eur(A.dep)}</div>${r!=null&&rp!=null&&rp>0?`<span class="dpill ${r>=rp?"up":"down"}">${r>=rp?"▲ rapporte plus":"▼ rapporte moins"} : ${pmXTxt(r)} contre ${pmXTxt(rp)}</span>`:""}</div>
-   <div class="note" style="margin-top:2px">${A.ach} clients amenés${A.ach>0?" · "+eur2(A.dep/A.ach)+" par client":""} · ${eur(A.ca)} de ventes liées${P.dep>0?" · semaine d'avant : "+eur(P.dep)+" dépensés":""}</div>
-   ${pmCamps(A.by)}</div>`;
-  const wk=d=>{const x=new Date(d+"T12:00");x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
-  const by={};L.forEach(d=>{(by[wk(d.date)]=by[wk(d.date)]||[]).push(d)});const ks=Object.keys(by).sort().reverse().slice(0,6);
-  h+=`<div class="plab" style="margin:16px 0 4px">Semaine par semaine</div><div class="panel" style="border-radius:16px;padding:6px 14px">`+ks.map(k=>{const A2=pmAgg(by[k]);return `<div class="pli"><div><b class="num">${eur(A2.dep)}</b> <small>· semaine du ${esc(pmJ(k))} · ${A2.ach} clients</small></div>${pmPill(pmX(A2.dep,A2.ca))}</div>`}).join("")+`</div>`}
- else if(v==="conseil"){const d=[...(S.pubsAnalyse||[])].find(x=>x.__id==="derniere");
-  if(!d||!Array.isArray(d.texte)){h=`<div class="empty">Le premier retour média buyer arrive lundi matin.</div>`}
-  else{const mdB=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
-   const G=[["scale","À pousser","var(--ok)"],["keep","À garder","#8a8075"],["reduce","À réduire","var(--warn)"],["cut","À couper","var(--crit)"]];
-   h+=`<div class="pubcard"><div class="plab">Retour média buyer · ${esc(d.periode||"")}</div>`;
-   G.forEach(g=>{const L2=(d.ads||[]).filter(a=>a.verdict===g[0]);if(!L2.length)return;
-    h+=`<div style="font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:${g[2]};margin:12px 0 2px">${g[1]}</div>`+L2.map(a=>`<div class="pli"><div style="min-width:0"><b style="font-size:13.5px">${esc(a.nom)}</b><br><small>${eur(a.dep)} · ${a.ach} clients à ${eur2(a.cpa)} · 1 € → ${eur2(a.roas)}${a.hook!=null?" · accroche "+a.hook+" %":""}${a.freq!=null?" · vue "+String(a.freq).replace(".",",")+" fois/pers.":""}</small>${a.note?`<br><small style="color:var(--ink)">${esc(a.note)}</small>`:""}</div></div>`).join("")});
-   h+=`</div><div class="plab" style="margin:16px 0 4px">L'analyse</div><div class="panel" style="border-radius:16px">`+(d.texte||[]).map(p2=>`<p style="margin:0 0 10px;font-size:13.5px;line-height:1.5">${mdB(p2)}</p>`).join("")+`<div class="note" style="font-size:11px">Chiffres Meta des 14 derniers jours · Meta a tendance à s'attribuer un peu trop de ventes · nouveau retour chaque lundi matin.</div></div>`;
-   if(d.maj)h+=`<div class="note" style="margin-top:8px;font-size:11px">Écrit le ${esc(fmtDay(String(d.maj).slice(0,10)))}</div>`}}
- else{const m=t.slice(0,7);const A=pmAgg(L.filter(d=>d.date.slice(0,7)===m));const r=pmX(A.dep,A.ca);
-  h+=`<div class="fsec"><div class="fh"><b>LA PUB DE ${esc(moisLabel(m).toUpperCase())}</b><em>au ${esc(pmJ(last.date))}</em></div>
-   <div class="fgrid"><div class="gcell"><div class="gl">Dépensé</div><div class="gv num">${eur(A.dep)}</div></div><div class="gcell"><div class="gl">Clients amenés</div><div class="gv num">${A.ach}</div></div>
-   <div class="gcell"><div class="gl">Ventes liées</div><div class="gv num">${eur(A.ca)}</div></div><div class="gcell"><div class="gl">1 € de pub a rapporté</div><div class="gv num" style="color:var(--ok)">${r!=null?eur2(r):"—"}</div></div></div>
-   <div style="padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px">Déjà déduite de « Dans ta poche » dans tes bilans, jour par jour, sans rien saisir.</div></div>
-   <div class="pubcard">${pmCamps(A.by,"Par campagne ce mois-ci")}</div>`;
-  const mks=[...new Set((S.pubs||[]).map(p=>(p.date||"").slice(0,7)).filter(k=>k.length===7))].sort().reverse();
-  h+=`<div class="plab" style="margin:16px 0 4px">Mois par mois</div><div class="panel" style="border-radius:16px;padding:6px 14px">`+mks.map(k=>{const E=pubOfMonth(k).filter(p=>p.src!=="pt");const dep=E.reduce((s2,p)=>s2+pubHT(p),0);const ach=E.reduce((s2,p)=>s2+(p.achats!=null?+p.achats:0),0);
-   return `<div class="pli"><div><b class="num">${eur(dep)}</b> <small>· ${esc(moisLabel(k))}${ach?" · "+ach+" clients amenés":""}</small></div></div>`}).join("")+`</div>`}
- el.innerHTML=h}
+const mdB=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+const frN=(n,d)=>(+n||0).toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
 function pubCampBox(r0){const rg=pubRange(r0);if(!rg)return"";let a=rg[0],b=rg[1];if(a.length===7){b=a+"-31";a=a+"-01"}
  const L=pmRange(a,b);if(!L.length)return"";const A=pmAgg(L);const ns=Object.keys(A.by).sort((x,y)=>A.by[y].dep-A.by[x].dep);if(!ns.length)return"";
- return `<div class="fsec"><div class="fh"><b>LA PUB · PAR CAMPAGNE</b><em>✦</em></div>`+ns.map(n=>{const c=A.by[n];const r=pmX(c.dep,c.ca);
-  return `<div class="wrow"><div class="wl">${esc(n)}<i>${eur(c.dep)} dépensés · ${c.ach} client${c.ach>1?"s":""} amené${c.ach>1?"s":""}</i></div><div class="wr"><div class="wv num">${c.ca>0?eur(c.ca):"—"}</div><div class="wp">${r!=null&&r>0?"1 € de pub → "+eur2(r):""}</div></div></div>`}).join("")
- +`<div style="padding:9px 14px;font-size:11.5px;color:var(--ink2)">Ventes que Meta relie à chaque campagne (il a tendance à s'en attribuer un peu trop). Le coût total est déjà déduit de « Dans ta poche ».</div></div>`}
+ return `<div class="fsec"><div class="fh"><b>LA PUB · PAR CAMPAGNE</b><em>✦</em></div>`+ns.map(n=>{const c=A.by[n];const r=pmX(c.dep,c.caE);
+  return `<div class="wrow"><div class="wl">${esc(n)}<i>${eur(c.dep)} dépensés · ${c.ach} client${c.ach>1?"s":""} amené${c.ach>1?"s":""}</i></div><div class="wr"><div class="wv num">${c.caE>0?eur(c.caE)+(c.eng?" †":""):"—"}</div><div class="wp">${r!=null&&r>0?"1 € de pub → "+eur2(r):""}</div></div></div>`}).join("")
+ +`<div style="padding:9px 14px;font-size:11.5px;color:var(--ink2)">Ventes que Meta relie à chaque campagne (il a tendance à s'en attribuer un peu trop). ${A.eng?"† abonnements du Club comptés sur leur durée d'engagement. ":""}Le coût total est déjà déduit de « Dans ta poche ».</div></div>`}
+const puSec=t=>`<div style="font-family:var(--font-d);font-weight:400;font-size:15px;letter-spacing:2px;display:flex;align-items:center;gap:8px;margin:24px 0 12px">${esc(t)}<span style="flex:1;height:2px;background:var(--pink)"></span></div>`;
+function puPill(r,eng){if(r==null)return"";const ok=r>=2.5,mid=r>=1.8;const col=ok?"var(--ok)":mid?"var(--warn)":"var(--crit)";const bg=ok?"rgba(31,122,69,.1)":mid?"rgba(180,95,6,.12)":"rgba(192,38,30,.1)";
+ return `<span class="num" style="font-size:11px;font-weight:700;color:${col};background:${bg};border-radius:99px;padding:3px 9px;white-space:nowrap;align-self:center">1 € → ${eur2(r)}${eng?" †":""}</span>`}
+function puNote(c){if(!c)return"";const ROT=[-0.6,0.5,-0.4,0.8];let h="";
+ if(c.enbref)h+=`<div class="pnote jaune" style="transform:rotate(-0.5deg);margin:18px 4px 6px;font-size:13px"><span class="tape"></span><div class="pn" style="font-size:15px;letter-spacing:1.5px">EN BREF</div><div>${mdB(c.enbref)}</div></div>`;
+ if(c.actions&&c.actions.length){h+=puSec(c.titreActions||"CE QU'ON FAIT");h+=`<div class="pgrid">`+c.actions.map((x,i)=>`<div class="pnote ${esc(x.ton||"rose")}" style="transform:rotate(${ROT[i%ROT.length]}deg)"><span class="tape"></span><div class="pn">${esc(x.n||String(i+1))}</div><div>${mdB(x.txt||"")}</div></div>`).join("")+`</div>`}
+ return h}
+function puGroups(c,title){if(!c||!c.pubs||!c.pubs.length)return"";
+ const row=p=>`<div style="padding:10px 14px;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13.5px">${esc(p.nom)}</b>${puPill(p.r,p.eng)}</div>${p.ligne?`<div style="font-size:11.5px;color:var(--ink2);margin-top:2px" class="num">${esc(p.ligne)}</div>`:""}${p.note?`<div style="font-size:12px;margin-top:4px">💬 ${mdB(p.note)}</div>`:""}</div>`;
+ const T=c.pubs.filter(p=>p.grp==="tourne"),K=c.pubs.filter(p=>p.grp==="coince");
+ return puSec(title)+`<div class="fsec" style="margin-bottom:0">${T.length?`<div class="fh"><b>CE QUI TOURNE</b><em>✦</em></div>${T.map(row).join("")}`:""}${K.length?`<div class="fh"><b>CE QUI COINCE</b><em>✦</em></div>${K.map(row).join("")}`:""}</div>`}
+function puTable(A,title){if(!A||!A.ads||!A.ads.length)return"";
+ const rows=[...A.ads].sort((a,b)=>{const ca2=a.ach>0?a.dep/a.ach:1e9,cb=b.ach>0?b.dep/b.ach:1e9;return ca2-cb||b.dep-a.dep});
+ const td='padding:7px 6px;text-align:right;white-space:nowrap';
+ const body=rows.map(a=>{const cpa=a.ach>0?a.dep/a.ach:null;const caE=a.caEng!=null?a.caEng:a.ca;const r=a.dep>0&&caE>0?caE/a.dep:(a.dep>0?0:null);
+  const hook=a.type==="vidéo"&&a.imp>0?Math.round(100*(a.v3||0)/a.imp):null;
+  const cC=cpa==null?"":cpa<10?"color:var(--ok);font-weight:700":cpa>=15?"color:var(--crit)":cpa>=13?"color:var(--warn)":"";
+  const rC=r==null?"":r>=3?"color:var(--ok);font-weight:700":r<2?"color:var(--crit)":"";
+  const fC=a.freq>=3?"color:var(--crit);font-weight:700":"";
+  return `<tr style="border-bottom:1px solid var(--line)"><td style="padding:7px 10px;font-weight:600;position:sticky;left:0;background:var(--card);white-space:nowrap">${esc(a.nom)} <span style="color:var(--ink2);font-weight:400">· ${esc(a.type)}</span></td><td class="num" style="${td}">${eur(a.dep)}</td><td class="num" style="${td}">${a.ach}</td><td class="num" style="${td};${cC}">${cpa!=null?eur2(cpa):"—"}</td><td class="num" style="${td};${rC}">${r!=null?eur2(r)+(a.caEng!=null?" †":""):"—"}</td><td class="num" style="${td}">${hook!=null?hook+" %":"—"}</td><td class="num" style="${td};${fC}">${frN(a.freq,1)}${a.freq>=3?" ⚠":""}</td></tr>`}).join("");
+ return puSec(title)+`<div class="fsec" style="margin-bottom:0"><div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table style="border-collapse:collapse;font-size:11.5px;min-width:540px;width:100%"><thead><tr style="background:var(--nav);color:#f4ede0;text-align:left;font-size:10px;letter-spacing:.6px;text-transform:uppercase"><th style="padding:8px 10px;position:sticky;left:0;background:var(--nav)">Pub</th><th style="${td.replace('7px','8px')}">Dépensé</th><th style="${td.replace('7px','8px')}">Clients</th><th style="${td.replace('7px','8px')}">€ / client</th><th style="${td.replace('7px','8px')}">1 € →</th><th style="${td.replace('7px','8px')}">Accroche</th><th style="${td.replace('7px','8px')}">Vue X fois</th></tr></thead><tbody>${body}</tbody></table></div>
+ <div style="padding:8px 12px;font-size:11px;color:var(--ink2);border-top:1px solid var(--line)">Trié du client le moins cher au plus cher · <span style="color:var(--ok);font-weight:700">vert</span> = très bon · <span style="color:var(--warn);font-weight:700">orange</span> = à surveiller · <span style="color:var(--crit);font-weight:700">rouge</span> = problème · « — » = rien à mesurer (ex. : pas d'accroche sur une image) · † = abonnements du Club comptés sur leur durée d'engagement · « Accroche » = % qui regardent les 3 premières secondes · « Vue X fois » = combien de fois la même personne a vu la pub</div></div>`}
+function puAnalyse(c){if(!c||!c.analyse||!c.analyse.length)return"";
+ return puSec("L'ANALYSE")+`<div class="panel" style="border-radius:16px">`+c.analyse.map(p=>`<p style="margin:0 0 10px;font-size:13.5px;line-height:1.55">${mdB(p)}</p>`).join("")+`<div class="note" style="font-size:11px">Chiffres de ton compte Meta · Meta a tendance à s'attribuer un peu trop de ventes${c.maj?` · écrit le ${esc(fmtDay(String(c.maj).slice(0,10)))}`:""}.</div></div>`}
+function puVerdict(vd){if(!vd||!vd.txt)return"";const col=vd.ton==="ok"?"var(--ok)":vd.ton==="ko"?"var(--crit)":"var(--warn)";const ic=vd.ton==="ok"?"✓":"⚠";
+ return `<div style="display:flex;gap:8px;border:1px solid var(--line);border-left:5px solid ${col};border-radius:12px;padding:9px 11px;margin-top:8px;font-size:12.5px"><span style="color:${col};font-weight:700">${ic}</span><span>${mdB(vd.txt)}</span></div>`}
+function renderPubTab(){const el=$("#pub-body");if(!el)return;const v=SUB.pub||"jour";
+ const A=(S.pubsAgg||[]).find(x=>x.__id===v);const Cn=(S.pubsConseil||[]).find(x=>x.__id===v);
+ const maj=$("#pub-maj");if(maj)maj.textContent=A?"Chiffres Meta automatiques · mis à jour "+fmtDay(String(A.maj||"").slice(0,10))+" à 7 h 12 chaque matin":"";
+ if(!A){el.innerHTML=`<div class="empty">Les chiffres Meta arrivent au prochain passage du matin (7 h 12).</div>`;return}
+ const t=A.tot||{};const cpa=t.ach>0?t.dep/t.ach:null;const r=pmX(t.dep,t.ca);let h="";
+ if(v==="mois"){
+  h+=`<div class="fsec" style="margin-bottom:0"><div class="fh"><b>LA PUB · ${esc(String(A.periode||"").toUpperCase())}</b><em>✦</em></div>
+   <div class="fgrid"><div class="gcell"><div class="gl">Dépensé</div><div class="gv num">${eur(t.dep)}</div></div><div class="gcell"><div class="gl">Clients amenés</div><div class="gv num">${t.ach}</div></div>
+   <div class="gcell"><div class="gl">Ventes liées</div><div class="gv num">${eur(t.ca)}</div></div><div class="gcell"><div class="gl">1 € de pub a rapporté</div><div class="gv num" style="color:var(--ok)">${r!=null?eur2(r):"—"}</div></div></div>
+   <div style="padding:9px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--ink2)">Déjà déduit de « Dans ta poche » dans tes bilans, jour par jour, sans rien saisir.</div></div>`;
+  if(Cn)h+=puVerdict(Cn.verdict);
+ }else{
+  let pill="";if(A.prev&&A.prev.dep>0){const rp=pmX(A.prev.dep,A.prev.ca);if(r!=null&&rp!=null&&rp>0){const up=r>=rp;pill=`<span class="dpill ${up?"up":"down"}">${up?"▲ rapporte plus":"▼ rapporte moins"} : ×${frN(r,1)} contre ×${frN(rp,1)}</span>`}}
+  h+=`<div style="border:1px solid var(--line);border-radius:16px;padding:13px 14px;background:var(--card)">
+   <div class="plab">${esc(v==="jour"?"LA PUB · "+String(A.periode||"").toUpperCase():"LA SEMAINE · "+String(A.periode||"").toUpperCase())}</div>
+   <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="num" style="font-family:var(--font-d);font-size:30px">${eur(t.dep)}</span>${pill}<span style="font-size:12px;color:var(--ink2)" class="num">${t.ach} clients${cpa!=null?" · "+eur2(cpa)+" le client":""} · ${eur(t.ca)} de ventes liées</span></div>
+   ${Cn?puVerdict(Cn.verdict):""}</div>`}
+ h+=puNote(Cn);
+ h+=puGroups(Cn,v==="jour"?"PUB PAR PUB · HIER":v==="semaine"?"LES PUBS DE LA SEMAINE":"LES PUBS DU MOIS");
+ h+=puTable(A,v==="jour"?"LE TABLEAU · HIER":v==="semaine"?"LE TABLEAU · 7 DERNIERS JOURS":"LE TABLEAU · "+String(A.periode||"LE MOIS").toUpperCase());
+ if(v==="mois"){const mks=[...new Set((S.pubs||[]).map(p=>(p.date||"").slice(0,7)).filter(k=>k.length===7))].sort().reverse();
+  if(mks.length)h+=puSec("MOIS PAR MOIS")+`<div class="panel" style="border-radius:16px;padding:6px 14px">`+mks.map(k=>{const E=pubOfMonth(k).filter(p=>p.src!=="pt");const dep=E.reduce((s2,p)=>s2+pubHT(p),0);const ach=E.reduce((s2,p)=>s2+(p.achats!=null?+p.achats:0),0);
+   return `<div class="pli"><div><b class="num" style="font-family:var(--font-d);font-weight:400;font-size:17px">${eur(dep)}</b> <small>· ${esc(moisLabel(k))}${ach?" · "+ach+" clients amenés":""}</small></div></div>`}).join("")+`</div>`}
+ h+=puAnalyse(Cn);
+ el.innerHTML=h}
 (()=>{const add=$("#pm2-add");if(!add)return;const dd=$("#pm2-d");if(dd)dd.value=todayStr();let PF="TikTok";
  $("#pm2-p").querySelectorAll("button").forEach(b=>b.onclick=()=>{PF=b.dataset.p;$("#pm2-p").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
  add.onclick=async()=>{const m=parseFloat(String($("#pm2-m").value).replace(",","."));const d=$("#pm2-d").value;if(!(m>0)||!d){toast("Indique le montant et la date.");return}
@@ -2935,7 +2940,8 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
  db.collection("pubs").onSnapshot(s=>{S.pubs=docsOf(s);renderAll()});
  db.collection("pubsJour").onSnapshot(s=>{S.pubsJour=docsOf(s);renderAll()});
  db.collection("pubsMeta").onSnapshot(s=>{S.pubsMeta=docsOf(s);renderAll()});
- db.collection("pubsAnalyse").onSnapshot(s=>{S.pubsAnalyse=docsOf(s);renderAll()});
+ db.collection("pubsAgg").onSnapshot(s=>{S.pubsAgg=docsOf(s);renderAll()});
+ db.collection("pubsConseil").onSnapshot(s=>{S.pubsConseil=docsOf(s);renderAll()});
  db.collection("ugc").onSnapshot(s=>{S.ugc=docsOf(s);renderUgc()});
  db.collection("cartons").onSnapshot(s=>{S.cartons=docsOf(s);renderCartons()});
  db.collection("commandes").onSnapshot(s=>{S.commandes=docsOf(s);renderCmd()});
