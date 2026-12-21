@@ -22,6 +22,10 @@ Ce dépôt est **public**. N'y mets jamais de clé, de mot de passe, de donnée 
   - `settings/visuelsProduits` : photos produit Shopify par clé (`lea`, `lea2`, `marie`, `festival`, `integrale`, `club`, `cadeau`, `enq1`, `enq2`), affichées à droite des cases de la section LES PRODUITS des bilans.
   - `settings/echeances` : échéances à tenir (encadré 📅 de l'onglet Mails) : clé → `{titre, date, source, detail, threadUrl, fait, ajout, cree}`. Remplies par la tâche Mails urgents (vraies dates butoirs : impôts, collabs…) ou à la main.
 - **Collections utiles** : `mailsUrgents`, `proposals` (planning et contenus), `cartons` (stock d'emballages), bilans.
+- **Pub Meta (automatique depuis le 21 déc. 2026)** :
+  - `pubsMeta/<AAAA-MM-JJ>` : détail par campagne `{date, maj, source:"meta_windsor", campagnes:[{nom, dep, ach, ca}]}` (dep = dépense €, ach = achats, ca = valeur des achats). Alimente l'onglet Pub (vues Jour / Semaine / Mois) et le bloc « LA PUB · PAR CAMPAGNE » des bilans.
+  - `pubs` : une entrée Meta **par jour** `{montant, achats, date, plateforme:"Meta", tva:false}` — c'est elle que les bilans déduisent (inchangé). La tâche met à jour l'entrée du jour si elle existe, sinon crée `pubs/meta-<date>`. Ne jamais créer deux entrées Meta pour le même jour. Les entrées mensuelles historiques (`2026-10`, `2026-11`) restent telles quelles.
+  - Source des chiffres : connecteur « Windsor.ai for Paid Media », `get_data(connector="facebook")`. Compte Meta « Le coupable n'est pas LÉA ». Historique antérieur au 22 nov. 2026 non récupérable par ce connecteur (fenêtre 30 jours du plan gratuit) : passer par un export CSV du Gestionnaire de pubs si besoin.
 
 ## Tâches programmées (heure de Paris)
 
@@ -35,6 +39,7 @@ Ce dépôt est **public**. N'y mets jamais de clé, de mot de passe, de donnée 
 | Bilan mois | trig_01VTp3JToZH3jzz4y5pAKMgy | le 1er, 0h02 | Sonnet |
 | Stats Insta | trig_01Po4fQzbp3Co4kFnTsXb9o8 | 23h30 | Sonnet |
 | Veille stock | trig_015cW8F16Dtedu8WPT18bfup | 0h35 | Sonnet |
+| Pub Meta du matin | trig_01KKcWfUow3cSm5JjsZfcMvm | 7h12 | Sonnet |
 | Traiter les mails (skill) | trig_01MRXkhnQja5vzaicn7pcABs | — | — |
 
 Notes :
@@ -65,7 +70,7 @@ Notes :
   2. envoyer un lien de paiement des frais de port ;
   3. renvoyer la commande une fois le paiement reçu.
 - **Bilans** :
-  - les pubs Meta (montant donné par Laurine) sont déduites ;
+  - les pubs Meta sont relevées automatiquement chaque matin par la tâche « Pub Meta du matin » (plus de saisie par Laurine depuis le 21 déc. 2026) et déduites par l'appli ; le formulaire manuel de l'onglet Pub ne sert que pour TikTok ou autre ;
   - Club : 11,99 / 10,99 / 9,99 € TTC, divisés par 1,2 pour obtenir le HT.
 - **Stock et réimpression** : `products.rateBase` = rythme de vente hors pic (ex./jour). Sans lui, l'appli prolonge le rythme de Noël et annonce de fausses ruptures. Valeurs posées le 17 déc. 2026 (le plus prudent entre le rythme pré-pic du 2 au 15 nov. et 25 % du rythme du moment) : Léa T1 27,4 · Léa T2 9,8 · Marie T1 15,6 · Festival 16,1. À revoir fin janvier. La bascule pic → normal se fait au 22 décembre, ou à la date saisie dans `settings/global.finPic`.
 - **Ton des bilans** : écrire pour une débutante. Pas de jargon (« une fois la TVA enlevée », pas « HT » ; « chaque client amené par une pub », pas « achat attribué »), chaque chiffre traduit en conséquence concrète, et jamais de référence interne au prompt (« point 9bis ») — l'appli les filtre, mais elles ne doivent pas être écrites. Référence de style validée : `bilans/s-2026-12-07`.
