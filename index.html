@@ -907,6 +907,7 @@ table.months tr:last-child td{border-bottom:none}
     <button class="pill on" data-f="jour">Jour</button>
     <button class="pill" data-f="semaine">Semaine</button>
     <button class="pill" data-f="mois">Mois</button>
+    <button class="pill" data-f="conseil">Conseil</button>
   </div>
   <div class="pt-head"><div><h2 class="sect-title" style="margin:0">Pub</h2><div class="note" id="pub-maj"></div></div></div>
   <div id="pub-body"></div>
@@ -1078,7 +1079,7 @@ const newId=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.ra
 /* ---------- état ---------- */
 let db=null,user=null,mcp=null,me=null;
 const SUB={pub:"jour",rsview:"props",reseaux:"story",emailing:"tout",boutique:"tout",planning:"tout",bilan:"jour",partenariats:"tous",veille:"tout",bibliotheque:"tout"};
-let S={settings:{seuilJours:21,seuilRouge:10,driveFolder:""},products:[],alerts:[],proposals:[],metrics:[],decisions:[],charte:[],journal:"",partners:[],veille:[],biblio:[],reports:{},bilans:[],pubs:[],pubsMeta:[]};
+let S={settings:{seuilJours:21,seuilRouge:10,driveFolder:""},products:[],alerts:[],proposals:[],metrics:[],decisions:[],charte:[],journal:"",partners:[],veille:[],biblio:[],reports:{},bilans:[],pubs:[],pubsMeta:[],pubsAnalyse:[]};
 
 /* ---------- nav + sous-onglets ---------- */
 const VIEWS=["aujourdhui","mails","autres","reclam","planning","reseaux","emailing","bilan","pub","stock","partenariats"];
@@ -2859,6 +2860,15 @@ function renderPubTab(){const el=$("#pub-body");if(!el)return;const L=pmDocs();c
   const wk=d=>{const x=new Date(d+"T12:00");x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
   const by={};L.forEach(d=>{(by[wk(d.date)]=by[wk(d.date)]||[]).push(d)});const ks=Object.keys(by).sort().reverse().slice(0,6);
   h+=`<div class="plab" style="margin:16px 0 4px">Semaine par semaine</div><div class="panel" style="border-radius:16px;padding:6px 14px">`+ks.map(k=>{const A2=pmAgg(by[k]);return `<div class="pli"><div><b class="num">${eur(A2.dep)}</b> <small>· semaine du ${esc(pmJ(k))} · ${A2.ach} clients</small></div>${pmPill(pmX(A2.dep,A2.ca))}</div>`}).join("")+`</div>`}
+ else if(v==="conseil"){const d=[...(S.pubsAnalyse||[])].find(x=>x.__id==="derniere");
+  if(!d||!Array.isArray(d.texte)){h=`<div class="empty">Le premier retour média buyer arrive lundi matin.</div>`}
+  else{const mdB=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+   const G=[["scale","À pousser","var(--ok)"],["keep","À garder","#8a8075"],["reduce","À réduire","var(--warn)"],["cut","À couper","var(--crit)"]];
+   h+=`<div class="pubcard"><div class="plab">Retour média buyer · ${esc(d.periode||"")}</div>`;
+   G.forEach(g=>{const L2=(d.ads||[]).filter(a=>a.verdict===g[0]);if(!L2.length)return;
+    h+=`<div style="font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:${g[2]};margin:12px 0 2px">${g[1]}</div>`+L2.map(a=>`<div class="pli"><div style="min-width:0"><b style="font-size:13.5px">${esc(a.nom)}</b><br><small>${eur(a.dep)} · ${a.ach} clients à ${eur2(a.cpa)} · 1 € → ${eur2(a.roas)}${a.hook!=null?" · accroche "+a.hook+" %":""}${a.freq!=null?" · vue "+String(a.freq).replace(".",",")+" fois/pers.":""}</small>${a.note?`<br><small style="color:var(--ink)">${esc(a.note)}</small>`:""}</div></div>`).join("")});
+   h+=`</div><div class="plab" style="margin:16px 0 4px">L'analyse</div><div class="panel" style="border-radius:16px">`+(d.texte||[]).map(p2=>`<p style="margin:0 0 10px;font-size:13.5px;line-height:1.5">${mdB(p2)}</p>`).join("")+`<div class="note" style="font-size:11px">Chiffres Meta des 14 derniers jours · Meta a tendance à s'attribuer un peu trop de ventes · nouveau retour chaque lundi matin.</div></div>`;
+   if(d.maj)h+=`<div class="note" style="margin-top:8px;font-size:11px">Écrit le ${esc(fmtDay(String(d.maj).slice(0,10)))}</div>`}}
  else{const m=t.slice(0,7);const A=pmAgg(L.filter(d=>d.date.slice(0,7)===m));const r=pmX(A.dep,A.ca);
   h+=`<div class="fsec"><div class="fh"><b>LA PUB DE ${esc(moisLabel(m).toUpperCase())}</b><em>au ${esc(pmJ(last.date))}</em></div>
    <div class="fgrid"><div class="gcell"><div class="gl">Dépensé</div><div class="gv num">${eur(A.dep)}</div></div><div class="gcell"><div class="gl">Clients amenés</div><div class="gv num">${A.ach}</div></div>
@@ -2925,6 +2935,7 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
  db.collection("pubs").onSnapshot(s=>{S.pubs=docsOf(s);renderAll()});
  db.collection("pubsJour").onSnapshot(s=>{S.pubsJour=docsOf(s);renderAll()});
  db.collection("pubsMeta").onSnapshot(s=>{S.pubsMeta=docsOf(s);renderAll()});
+ db.collection("pubsAnalyse").onSnapshot(s=>{S.pubsAnalyse=docsOf(s);renderAll()});
  db.collection("ugc").onSnapshot(s=>{S.ugc=docsOf(s);renderUgc()});
  db.collection("cartons").onSnapshot(s=>{S.cartons=docsOf(s);renderCartons()});
  db.collection("commandes").onSnapshot(s=>{S.commandes=docsOf(s);renderCmd()});
