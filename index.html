@@ -517,6 +517,7 @@ button{font-family:var(--font);cursor:pointer}
   <div class="pt-modal" id="cal-modal" hidden><div class="pt-sheet">
    <div class="pt-sh"><b id="cal-dt"></b><button class="pdel" id="cal-x" title="Fermer">✕</button></div>
    <div id="cal-dl-all"></div><div id="cal-list"></div>
+   <div id="cal-addreel"><button type="button" class="pj-wide" id="cal-addreel-b">＋ Ajouter un réel à ce jour</button></div>
   </div></div>
 </section>
 
@@ -1594,6 +1595,16 @@ function evModal(){let m=document.getElementById("ev-modal");if(!m){m=document.c
  m.querySelector("#ev-ok").onclick=async()=>{const ti=m.querySelector("#ev-t").value.trim(),du=m.querySelector("#ev-du").value,au=m.querySelector("#ev-au").value||du;if(!ti||!du){toast("Donne un nom et une date.");return}if(au<du){toast("La date de fin est avant le début.");return}
   const cb=m.querySelector("[data-evc].on");try{await addDoc("evenements",{titre:ti,du,au,couleur:cb?cb.dataset.evc:EV_COLS[0],note:m.querySelector("#ev-n").value.trim(),le:new Date().toISOString()});m.hidden=true;document.body.style.overflow="";toast("Événement ajouté")}catch(_){toast("Enregistrement impossible.")}};
  m.hidden=false;document.body.style.overflow="hidden";setTimeout(()=>{const x=m.querySelector("#ev-t");x&&x.focus()},80)}
+/* planning : ajouter un réel soi-même (programmé, ou déjà publié si la date est passée) */
+function reelModal(ds){let m=document.getElementById("reel-modal");if(!m){m=document.createElement("div");m.className="pt-modal";m.id="reel-modal";m.hidden=true;document.body.appendChild(m);
+  m.addEventListener("click",e=>{if(e.target===m||e.target.closest("#rl-x")||e.target.closest("#rl-no")){m.hidden=true;document.body.style.overflow=""}})}
+ const LV=["lea","lea2","marie","festival","lola","club","integrale"];
+ m.innerHTML=`<div class="pt-sheet"><div class="pt-sh"><b>Nouveau réel · ${esc(fmtDay(ds))}</b><button class="pdel" id="rl-x" title="Fermer">✕</button></div><div class="ev-f"><input id="rl-t" placeholder="Nom du réel (ex. Réel Léa surligneur)" maxlength="80"><div class="ev-d"><label>Heure<input type="time" id="rl-h" value="19:00"></label><label>Livre<select id="rl-l"><option value="">Sans livre</option>${LV.map(l=>`<option value="${l}">${esc(LIVRE_LB[l])}</option>`).join("")}</select></label></div><textarea id="rl-n" rows="3" placeholder="De quoi parle la vidéo ? (facultatif : je m'en sers pour écrire la description)"></textarea><small style="color:var(--ink2);font-size:11.5px;line-height:1.4">${ds<todayStr()?"Date passée : le réel sera classé « publié » et ses stats Instagram s'y rattacheront automatiquement.":"Tu pourras ensuite ajouter la vidéo sur sa carte."}</small><div class="ev-b"><button id="rl-no">Annuler</button><button id="rl-ok" class="pbtn">Ajouter</button></div></div></div>`;
+ m.querySelector("#rl-ok").onclick=async()=>{const ti=m.querySelector("#rl-t").value.trim(),h=m.querySelector("#rl-h").value||"19:00";if(!ti){toast("Donne un nom au réel.");return}
+  const sf=ds+"T"+h,past=sf<new Date(Date.now()-60000).toLocaleString("sv-SE",{timeZone:"Europe/Paris"}).replace(" ","T").slice(0,16);
+  try{await addDoc("proposals",{kind:"reel",titre:ti,livre:m.querySelector("#rl-l").value,scheduledFor:sf,statut:past?"publie":"programme",slides:[],legende:"",brief:m.querySelector("#rl-n").value.trim(),source:"manuel",le:new Date().toISOString(),...(past?{pubLe:sf}:{})});m.hidden=true;document.body.style.overflow="";toast("Réel ajouté au planning")}catch(_){toast("Enregistrement impossible.")}};
+ m.hidden=false;document.body.style.overflow="hidden";setTimeout(()=>{const x=m.querySelector("#rl-t");x&&x.focus()},80)}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#cal-addreel-b")&&CAL_D)reelModal(CAL_D)});
 function renderEv(y,mo){const el=$("#cal-ev");if(!el)return;const t=todayStr();
  const L=(S.evenements||[]).filter(e=>e.du&&(e.au||e.du)>=t).sort((a,b)=>a.du<b.du?-1:1);
  el.innerHTML=`<div class="ev-h"><b>Tes événements</b></div>${L.length?L.map(e=>`<div class="ev-it"><i style="background:${evCol(e)}"></i><div><b>${esc(e.titre)}</b><small>${esc(evDates(e))}${e.note?" · "+esc(e.note):""}</small></div><button data-evdel="${esc(e.__id)}" aria-label="Supprimer">${IC.trash}</button></div>`).join(""):`<div class="ev-e">Touche le + à côté des flèches pour ajouter une période (opération, semaine à thème…) : les prochaines propositions en tiendront compte.</div>`}`;
