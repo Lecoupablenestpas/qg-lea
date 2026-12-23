@@ -1723,7 +1723,7 @@ function renderIgAnalyse(){
  const R=((IGS||{}).items||[]).filter(x=>x.type==="reel"&&+x.views>0&&x.date).sort((a,b)=>(+b.views)-(+a.views));
  if(R.length<3)return`<div class="empty">Pas encore assez de réels suivis pour analyser (il en faut au moins 3).</div>`;
  const K=R.filter(x=>x.skip!=null&&x.skip!==""&&+x.watch>0);
- const nm=x=>esc(igNm(x,"reel")),stay=x=>Math.round((1-(+x.skip))*100),pc=(x,k)=>(+x[k]||0)/Math.max(1,+x.views)*100;
+ const nm=x=>esc(igNm(x,"reel")),nmL=x=>x.lien?`<button type="button" class="pub-see" data-lien="${esc(x.lien)}" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ink);text-align:left;text-decoration:underline;text-decoration-color:#2f7d4f;text-underline-offset:2px;cursor:pointer">${nm(x)} <span style="font-size:11px" aria-hidden="true">▶</span></button>`:nm(x),stay=x=>Math.round((1-(+x.skip))*100),pc=(x,k)=>(+x[k]||0)/Math.max(1,+x.views)*100;
  const fr=(n,d)=>Number(n).toFixed(d==null?1:d).replace(".",",");
  const d0=R.reduce((a,x)=>x.date<a?x.date:a,R[0].date),d1=R.reduce((a,x)=>x.date>a?x.date:a,R[0].date);
  const jd=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
@@ -1733,15 +1733,15 @@ function renderIgAnalyse(){
  if(K.length>=3){
   const bh=K.reduce((a,x)=>stay(x)>stay(a)?x:a,K[0]),wh=K.reduce((a,x)=>stay(x)<stay(a)?x:a,K[0]);
   const bw=K.reduce((a,x)=>+x.watch>+a.watch?x:a,K[0]);
-  P.push(["g","🎯 La meilleure accroche",`<b>${nm(bh)}</b> : ${stay(bh)} % des gens restent après les premières secondes (ta moyenne : ${avgStay} %).`,"Refais le début de cette vidéo (la première phrase et la première image) sur tes prochains réels."]);
-  P.push(["g","⏱ Ce qui fait rester le plus longtemps",`<b>${nm(bw)}</b> : regardé ${igSec(bw.watch)} en moyenne (ta moyenne : ${igSec(avgWatch)}).`,"Ce type de contenu retient les gens : reprends sa forme avec une accroche plus forte."]);
-  P.push(["r","⚠️ L'accroche à refaire",`<b>${nm(wh)}</b> : seulement ${stay(wh)} % restent (ta moyenne : ${avgStay} %).`,"Ne refais pas ce début tel quel : change la première phrase ou ouvre sur l'énigme."]);
+  P.push(["g","🎯 La meilleure accroche",`<b>${nmL(bh)}</b> : ${stay(bh)} % des gens restent après les premières secondes (ta moyenne : ${avgStay} %).`,"Refais le début de cette vidéo (la première phrase et la première image) sur tes prochains réels."]);
+  P.push(["g","⏱ Ce qui fait rester le plus longtemps",`<b>${nmL(bw)}</b> : regardé ${igSec(bw.watch)} en moyenne (ta moyenne : ${igSec(avgWatch)}).`,"Ce type de contenu retient les gens : reprends sa forme avec une accroche plus forte."]);
+  P.push(["r","⚠️ L'accroche à refaire",`<b>${nmL(wh)}</b> : seulement ${stay(wh)} % restent (ta moyenne : ${avgStay} %).`,"Ne refais pas ce début tel quel : change la première phrase ou ouvre sur l'énigme."]);
   const s=K.slice().sort((a,b)=>stay(b)-stay(a)),h2=Math.floor(s.length/2);
   const top=igAvg(s.slice(0,h2),"views"),low=igAvg(s.slice(s.length-h2),"views");
   if(h2>=2&&low>0&&top/low>=1.2)P.push(["y","📈 L'accroche fait les vues",`Les ${h2} réels qui gardent le mieux les gens au début font <b>${fr(top/low)}× plus de vues</b> que les ${h2} qui en gardent le moins (${igFmt(top)} contre ${igFmt(low)}).`,"Soigne d'abord les 3 premières secondes : c'est ce qui fait qu'Instagram pousse la vidéo."])}
  {const bs=R.filter(x=>+x.saved>0).reduce((a,x)=>!a||pc(x,"saved")>pc(a,"saved")?x:a,null),bsh=R.filter(x=>+x.shares>0).reduce((a,x)=>!a||pc(x,"shares")>pc(a,"shares")?x:a,null);
-  if(bs)P.push(["g","📌 Le plus gardé en favori",`<b>${nm(bs)}</b> : ${igFmt(bs.saved)} enregistrements (${fr(pc(bs,"saved"),2)} % des vues).`,"Les gens gardent ce qui leur sert plus tard : une idée cadeau, une énigme, un jeu."]);
-  if(bsh)P.push(["g","✈️ Le plus partagé",`<b>${nm(bsh)}</b> : ${igFmt(bsh.shares)} partages (${fr(pc(bsh,"shares"),1)} % des vues).`,"Un contenu partagé arrive chez des inconnus : c'est ce qui fait grandir le compte."])}
+  if(bs)P.push(["g","📌 Le plus gardé en favori",`<b>${nmL(bs)}</b> : ${igFmt(bs.saved)} enregistrements (${fr(pc(bs,"saved"),2)} % des vues).`,"Les gens gardent ce qui leur sert plus tard : une idée cadeau, une énigme, un jeu."]);
+  if(bsh)P.push(["g","✈️ Le plus partagé",`<b>${nmL(bsh)}</b> : ${igFmt(bsh.shares)} partages (${fr(pc(bsh,"shares"),1)} % des vues).`,"Un contenu partagé arrive chez des inconnus : c'est ce qui fait grandir le compte."])}
  {const lim=new Date(Date.now()-14*864e5).toISOString().slice(0,10),a=R.filter(x=>x.date>=lim),b=R.filter(x=>x.date<lim);
   if(a.length>=2&&b.length>=2){const va=igAvg(a,"views"),vb=igAvg(b,"views"),up=va>=vb;P.push([up?"g":"y","📉 La tendance",`Tes réels des 14 derniers jours font <b>${igFmt(va)} vues</b> en moyenne, contre <b>${igFmt(vb)}</b> avant. Les plus récents peuvent encore monter.`,up?"Tu progresses : continue dans cette direction.":"Reprends les accroches de tes meilleurs réels pour relancer les vues."])}}
  h+=`<div class="bl-sect">Tes pistes</div><div class="bl-card">`+P.map(p=>`<div class="igrc ${p[0]}"><b>${p[1]}</b><p>${p[2].replace(/<b>/g,"<strong>").replace(/<\/b>/g,"</strong>")}</p><p><i>→ ${p[3]}</i></p></div>`).join("")+`</div>`;
@@ -1754,7 +1754,7 @@ function renderIgAnalyse(){
   if(pc(x,"saved")>=0.4)V.push("Beaucoup gardé en favori");
   if(pc(x,"shares")<0.3&&pc(x,"saved")<0.3)V.push("Peu de raison de partager ou garder : ajoute un défi ou une énigme");
   const st=hasK?` · <b>${stay(x)} %</b> restent · ${igSec(x.watch)}`:"";
-  return`<div class="bl-top"><span class="bl-rg${i===0?" or":""}">${i+1}</span><div class="bl-ti"><b>${nm(x)}</b><span class="bl-tm num">${igFmt(x.views)} vues${st} · ${igFmt(x.shares||0)} partages · ${igFmt(x.saved||0)} enreg.</span>${V.length?`<span class="bl-why">${V.slice(0,3).join(" · ")}</span>`:""}${x.lien?`<a class="iglink" href="${esc(x.lien)}" target="_blank" rel="noopener">Voir sur Instagram ↗</a>`:""}</div></div>`}).join("")+`</div>`;
+  return`<div class="bl-top"><span class="bl-rg${i===0?" or":""}">${i+1}</span><div class="bl-ti"><b>${nm(x)}</b><span class="bl-tm num">${igFmt(x.views)} vues${st} · ${igFmt(x.shares||0)} partages · ${igFmt(x.saved||0)} enreg.</span>${V.length?`<span class="bl-why">${V.slice(0,3).join(" · ")}</span>`:""}${x.lien?`<button type="button" class="pub-see iglink" data-lien="${esc(x.lien)}" style="background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer">▶ Voir la vidéo</button>`:""}</div></div>`}).join("")+`</div>`;
  h+=`<div class="igtip" style="margin:10px 2px 0"><b>Comment lire :</b> « restent » = la part des gens qui ne quittent pas la vidéo dans les toutes premières secondes (plus c'est haut, meilleure est l'accroche). « Durée » = le temps moyen regardé. Je ne vois pas la courbe seconde par seconde : pour savoir où les gens partent, ouvre le réel dans Instagram, puis « Statistiques ».</div>`;
  return h}
 let IGA_M=null,IGD_OPEN=false;
