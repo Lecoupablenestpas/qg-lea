@@ -533,6 +533,7 @@ button{font-family:var(--font);cursor:pointer}
     <button class="pill" data-f="reel">Réels <span class="bdg2 num" id="rc-reel"></span></button>
     <button class="pill" data-f="carousel">Posts <span class="bdg2 num" id="rc-carousel"></span></button>
     <button class="pill" data-f="analyse">Analyse</button>
+    <button class="pill" data-f="strategie">Stratégie</button>
     <button class="pill" data-f="archives"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/></svg> Bilans</button>
   </div>
   <div id="rs-stats"></div>
@@ -1700,10 +1701,11 @@ function rsTriGrid(){if(typeof triList!=="function"||!triList().length)return ""
    return `<button class="tri-th${p.statut==="a_corriger"?" fix":""}" data-tri1="${esc(p.__id)}">${f?(vid?(f.poster?`<img src="${esc(f.poster)}" alt="" loading="lazy">`:`<video src="${esc(f.url)}" muted playsinline preload="metadata"></video>`):`<img src="${esc(f.url)}" alt="" loading="lazy">`):`<span class="tri-thx">${esc(p.hook||p.titre||"")}</span>`}${sl.length>1?`<i class="tri-nb">${sl.length}</i>`:""}${vid?`<i class="tri-pl">▶</i>`:""}${(()=>{const w=triManque(p).length?"⚠️ ":"";return p.statut==="a_corriger"?`<i class="tri-new tri-fix">${w}À corriger</i>`:p.versionDe?`<i class="tri-new tri-mod">${w}Modifié</i>`:p.commande?`<i class="tri-new tri-cmd">${w}Commande</i>`:w?`<i class="tri-new tri-mod">⚠️ Il manque</i>`:""})()}${VUS[p.__id]?"":`<i class="tri-star" title="Pas encore vu">⭐</i>`}</button>`};
    const grids=SUB.reseaux==="reel"?[["🎬 réel","🎬 réels",T.filter(p=>p.kind!=="script")],["🎙 script voix off","🎙 scripts voix off",T.filter(p=>p.kind==="script")]]:[[...(TRI_N[SUB.reseaux]||["proposition","propositions"]),T]];
    return grids.filter(g=>g[2].length).map(([a1,a2,L])=>`<div class="tri-lb">${L.length} ${L.length>1?a2:a1} à trier</div><div class="tri-grid">${L.map(thumb).join("")}</div>`).join("")}
-function renderReseaux(){try{triBtn()}catch(e){}try{const T={story:"#b50f0f",reel:"#7a4fb0",carousel:"#0f7c8c",pin:"#0f7c8c",analyse:"#2f7d4f",archives:"#8a8075"};document.getElementById("v-reseaux").style.setProperty("--tab",T[SUB.reseaux]||"#b50f0f");const ct={story:"story",reel:"reel",carousel:"carousel"}[SUB.reseaux];if(ct&&typeof CMD_T!=="undefined"&&!window.__cmdTouched){CMD_T=ct;document.querySelectorAll("#cmd-types button").forEach(b=>b.classList.toggle("on",b.dataset.t===ct))}document.getElementById("cmd-box").style.display=(SUB.reseaux==="archives"||SUB.reseaux==="analyse")?"none":""}catch(e){}const soc=S.proposals.filter(p=>p.kind!=="email");
+function renderReseaux(){try{triBtn()}catch(e){}try{const T={story:"#b50f0f",reel:"#7a4fb0",carousel:"#0f7c8c",pin:"#0f7c8c",analyse:"#2f7d4f",strategie:"#b4601a",archives:"#8a8075"};document.getElementById("v-reseaux").style.setProperty("--tab",T[SUB.reseaux]||"#b50f0f");const ct={story:"story",reel:"reel",carousel:"carousel"}[SUB.reseaux];if(ct&&typeof CMD_T!=="undefined"&&!window.__cmdTouched){CMD_T=ct;document.querySelectorAll("#cmd-types button").forEach(b=>b.classList.toggle("on",b.dataset.t===ct))}document.getElementById("cmd-box").style.display=(SUB.reseaux==="archives"||SUB.reseaux==="analyse"||SUB.reseaux==="strategie")?"none":""}catch(e){}const soc=S.proposals.filter(p=>p.kind!=="email");
  if(SUB.reseaux==="archives"){document.querySelector('[data-sub="rsview"]').style.display="none";$("#rs-stats").innerHTML="";const el=$("#rs-list");el.innerHTML=renderIgArchives();
   el.querySelectorAll("[data-igam]").forEach(b=>b.onclick=()=>{IGA_M=b.dataset.igam;IGD_OPEN=false;renderReseaux()});const bk=$("#iga-back");if(bk)bk.onclick=()=>{IGA_M=null;IGD_OPEN=false;renderReseaux()};const dt=$("#igd-tg");if(dt)dt.onclick=()=>{IGD_OPEN=!IGD_OPEN;renderReseaux()};renderCharte();return}
  if(SUB.reseaux==="analyse"){document.querySelector('[data-sub="rsview"]').style.display="none";$("#rs-stats").innerHTML="";$("#rs-list").innerHTML=renderIgAnalyse();try{renderCharte()}catch(e){}return}
+ if(SUB.reseaux==="strategie"){document.querySelector('[data-sub="rsview"]').style.display="none";$("#rs-stats").innerHTML="";$("#rs-list").innerHTML=renderStrategie();try{renderCharte()}catch(e){}return}
  {const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);if($("#rs-kpis"))$("#rs-kpis").innerHTML=[["À valider",soc.filter(p=>p.statut==="a_valider"||p.statut==="a_corriger").length],["Validés",soc.filter(p=>p.statut==="valide").length],["Programmés",soc.filter(p=>p.statut==="programme").length],["Publiés 7 j",soc.filter(p=>p.statut==="publie"&&(p.pubLe||p.scheduledFor||"").slice(0,10)>=wk).length]].map(k=>`<div class="pt-kpi"><b class="num">${k[1]}</b><small>${k[0]}</small></div>`).join("")}
  const isProp=p=>p.statut==="a_valider"||p.statut==="a_corriger",isProg=p=>p.statut==="valide"||p.statut==="programme",isPub=p=>p.statut==="publie";
  Object.keys(KGROUP).forEach(g=>{const e=$("#rc-"+g);if(e){const n=soc.filter(p=>KGROUP[g].includes(p.kind)&&isProp(p)).length;e.textContent=n||""}});
@@ -1756,6 +1758,27 @@ const igSum=(L,k)=>L.reduce((a,x)=>a+(+x[k]||0),0),igAvg=(L,k)=>L.length?igSum(L
 const igSec=ms=>(ms/1000).toFixed(1).replace(".",",")+" s";
 function renderIgStats(){const el=$("#rs-stats");if(el)el.innerHTML=""}
 function igDataRefresh(){try{renderIgStats()}catch(_){}try{if(SUB.reseaux==="archives"||SUB.reseaux==="analyse")renderReseaux()}catch(_){}}
+let STRAT_M=null;
+function renderStrategie(){const L=(S.strategie||[]).filter(x=>x.mois).sort((a,b)=>a.mois<b.mois?1:-1);if(!L.length)return `<div class="empty" style="margin:16px">Pas encore de stratégie. La première sera écrite pour janvier.</div>`;
+ const cur=L.find(x=>x.mois===STRAT_M)||L[0];const B=t=>mlBold(String(t||"")).replace(/\n/g,"<br>");
+ const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];const nomMois=m=>{const [y,mm]=m.split("-");return MOIS[+mm-1]+" "+y};
+ const sel=L.length>1?`<div class="pt-seg" style="margin:0 0 12px">${L.map(x=>`<button data-stm="${esc(x.mois)}" class="${x.mois===cur.mois?"on":""}">${esc(nomMois(x.mois))}</button>`).join("")}</div>`:"";
+ const kp=(cur.objectifs||[]).map(o=>`<div class="pt-kpi"><b class="num">${esc(o.cible)}</b><small>${esc(o.nom)}</small></div>`).join("");
+ const pil=(cur.piliers||[]).map(x=>`<div class="pj" style="--sc:${esc(x.couleur||"#b4601a")};margin-top:8px"><div class="pj-top"><span class="pj-k">${esc(x.nom)}</span><span class="chip">${esc(x.part||"")}</span></div><div class="ftxt">${B(x.pourquoi)}</div>${x.exemples?`<div class="note" style="margin-top:6px">Ex. : ${esc(x.exemples)}</div>`:""}</div>`).join("");
+ const sem=(cur.semaines||[]).map(w=>`<div class="pj" style="--sc:#1f7a45;margin-top:8px"><div class="pj-top"><span class="pj-k">${esc(w.titre)}</span><span class="chip">${esc(w.dates||"")}</span></div><div class="pj-t">${esc(w.focus||"")}</div>${(w.contenus||[]).map(c=>`<div class="today-item"><span class="hr" style="min-width:70px">${esc(c.jour||"")}</span><span>${B(c.txt)}</span></div>`).join("")}</div>`).join("");
+ const mom=(cur.moments||[]).map(m=>`<div class="today-item"><span class="hr" style="min-width:64px">${esc(m.date)}</span><span><b>${esc(m.titre)}</b> · ${B(m.quoi)}</span></div>`).join("");
+ const li=a=>(a||[]).map(t=>`<div class="today-item"><span class="hr">•</span><span>${B(t)}</span></div>`).join("");
+ const bp=cur.bilanPrecedent;
+ return `${sel}<div class="pst"><div class="pt">${esc(cur.titre||("Stratégie "+nomMois(cur.mois)))}</div>${cur.enbref?`<div class="ftxt box" style="margin:10px 0">${B(cur.enbref)}</div>`:""}${kp?`<div class="pt-kpis" style="grid-template-columns:repeat(${Math.min(4,(cur.objectifs||[]).length)},minmax(0,1fr))">${kp}</div>`:""}</div>
+ ${bp?`<div class="pst"><div class="pt">CE QUI A MARCHÉ · ${esc(bp.periode||"le mois dernier")}</div>${li(bp.marche)}${bp.moins&&bp.moins.length?`<div class="flab" style="margin-top:10px">Ce qui a moins marché</div>${li(bp.moins)}`:""}${bp.lecon?`<div class="ftxt box" style="margin-top:10px">${B(bp.lecon)}</div>`:""}</div>`:""}
+ ${cur.rythme?`<div class="pst"><div class="pt">LE RYTHME · NE PAS LASSER</div>${li(cur.rythme)}</div>`:""}
+ ${pil?`<div class="pst"><div class="pt">LES 4 PILIERS</div>${pil}</div>`:""}
+ ${sem?`<div class="pst"><div class="pt">SEMAINE PAR SEMAINE</div>${sem}</div>`:""}
+ ${mom?`<div class="pst"><div class="pt">LES MOMENTS À NE PAS RATER</div>${mom}</div>`:""}
+ ${cur.regles?`<div class="pst"><div class="pt">LES RÈGLES DU MOIS</div>${li(cur.regles)}</div>`:""}
+ ${cur.mesure?`<div class="pst"><div class="pt">COMMENT ON SAURA SI ÇA MARCHE</div>${li(cur.mesure)}</div>`:""}
+ <div class="note" style="margin:10px 4px">${cur.maj?"Écrite le "+esc(new Date(cur.maj).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})):""}${cur.par?" · "+esc(cur.par):""}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-stm]");if(b){STRAT_M=b.dataset.stm;renderReseaux()}});
 function renderIgAnalyse(){
  const R=((IGS||{}).items||[]).filter(x=>x.type==="reel"&&+x.views>0&&x.date).sort((a,b)=>(+b.views)-(+a.views));
  if(R.length<3)return`<div class="empty">Pas encore assez de réels suivis pour analyser (il en faut au moins 3).</div>`;
@@ -3066,6 +3089,7 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
  db.collection("pubsJour").onSnapshot(s=>{S.pubsJour=docsOf(s);renderAll()});
  db.collection("pubsMeta").onSnapshot(s=>{S.pubsMeta=docsOf(s);renderAll()});
  db.collection("journal").onSnapshot(s=>{S.journal=docsOf(s);try{renderAuto()}catch(_){}});
+ db.collection("strategie").onSnapshot(s=>{S.strategie=docsOf(s);try{if(SUB.reseaux==="strategie")renderReseaux()}catch(_){}});
  db.collection("pubsAgg").onSnapshot(s=>{S.pubsAgg=docsOf(s);renderAll()});
  db.collection("pubsConseil").onSnapshot(s=>{S.pubsConseil=docsOf(s);renderAll()});
  db.doc("pubsCreas/map").onSnapshot(doc=>{const v2=(typeof doc.data==="function")?doc.data():doc;S.pubsCreas=v2||null;renderAll()});
@@ -3427,7 +3451,7 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="tri-ov"){triCl
 </script>
 <style>
 #v-reseaux{--tab:#b50f0f}
-#v-reseaux .pills .pill[data-f="story"]{--c:#b50f0f}#v-reseaux .pills .pill[data-f="reel"]{--c:#7a4fb0}#v-reseaux .pills .pill[data-f="carousel"]{--c:#0f7c8c}#v-reseaux .pills .pill[data-f="analyse"]{--c:#2f7d4f}#v-reseaux .pills .pill[data-f="archives"]{--c:#8a8075}
+#v-reseaux .pills .pill[data-f="story"]{--c:#b50f0f}#v-reseaux .pills .pill[data-f="reel"]{--c:#7a4fb0}#v-reseaux .pills .pill[data-f="carousel"]{--c:#0f7c8c}#v-reseaux .pills .pill[data-f="analyse"]{--c:#2f7d4f}#v-reseaux .pills .pill[data-f="strategie"]{--c:#b4601a}#v-reseaux .pills .pill[data-f="archives"]{--c:#8a8075}
 #v-reseaux .pills .pill{color:var(--c)!important}
 #v-reseaux .pills .pill.on{background:var(--c)!important;color:#fff!important}
 #v-reseaux .pills .pill .bdg2{background:var(--c)!important;color:#fff}
