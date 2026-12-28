@@ -78,7 +78,7 @@ Notes :
 - Ne pas toucher au dépôt `le-club` ni au projet Supabase du Club.
 - Livraison Mondial Relay uniquement, en point relais ou locker, jamais à domicile.
 - **Mails : jamais de point de retour ni de procédure de renvoi dans une réponse, sauf si le client demande explicitement à renvoyer** (règle de la CEO, 28 déc. 2026). Un client qui veut changer de lieu de livraison après création de l'étiquette reçoit seulement : commande déjà préparée, lieu impossible à changer, adresse et horaires du point retenu.
-- **Mails** : envoi autorisé seulement pour 3e (renvoi du suivi) et 3f (scan / « où est ma commande »).
+- **Mails** : envoi autorisé seulement pour 3e (renvoi du suivi), 3f (scan / « où est ma commande ») et 3g (6 réponses automatiques validées par la CEO le 28 déc. 2026 : colis non retiré en retour, changement de lieu après étiquette, pas de point relais choisi, paiement d'abonnement refusé, aide énigme sans précisions, livre abîmé sans photo ; modèles dans `settings/global.reponsesAuto`, modèle de retour client dans `settings/global.modeleRetourClient`). Le prompt de la tâche Mails fait 65,5 Ko sur 65,5 autorisés : toute ligne ajoutée doit être compensée.
   Utiliser `send_message` avec `replyThreadId`, sans historique ni pièce jointe. L'outil `reply` est interdit.
 - **Ne jamais donner le coupable d'une enquête.**
   - Pour Lola, indiquer la tranche de pages 170 à 210.
