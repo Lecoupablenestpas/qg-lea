@@ -474,6 +474,7 @@ button{font-family:var(--font);cursor:pointer}
   <div class="pt-head"><div><h2 class="sect-title" style="margin:0">Bonjour 👋</h2><div class="note" id="hello-d"></div></div></div>
   <div id="td-money"></div>
   <div class="pst"><div class="pt">À PUBLIER AUJOURD'HUI</div><div id="td-content"></div></div>
+  <div id="td-ech"></div>
   <div id="td-com"></div>
   <div class="pst" id="td-igw" hidden><div class="pt">LES RÉSEAUX : CE MOIS</div><div id="td-ig"></div></div>
   <div class="pst"><div class="pt">LE STOCK</div><div id="td-stock"></div></div>
@@ -2868,9 +2869,10 @@ function echRow(x){const j=x.date?echJ(x.date):null,urg=j!==null&&j<=7;
  const when=j===null?"":(j<0?`En retard de ${-j} j !`:j===0?"Aujourd'hui !":j===1?"Demain":`Dans ${j} jours`);
  const dd=x.date?new Date(x.date+"T00:00:00"):null;
  return `<div class="ech-it${urg?" urg":""}"><div class="ech-d">${dd?`<b>${dd.getDate()}</b><i>${esc(dd.toLocaleDateString("fr-FR",{month:"short"}))}</i>`:`<b>—</b>`}</div><div class="ech-m"><div class="ech-t">${esc(x.titre)}${x.source?` <span class="ech-tag">${esc(x.source)}</span>`:""}</div>${x.detail?`<div class="ech-x">${esc(x.detail)}</div>`:""}<div class="ech-r">${when?`<span class="ech-in${urg?"":" ok"}">${esc(when)}</span>`:""}<span class="ech-bts">${safeUrl(x.threadUrl)?`<button class="ech-vm" data-echm="${esc(x.__k)}">✉️ Mail</button>`:""}<button class="ech-ok" data-echok="${esc(x.__k)}">✓ Fait</button></span></div></div></div>`}
-function echRender(){const el=document.getElementById("ech-box");if(!el)return;
+function echRender(){["ech-box","td-ech"].forEach(echRenderIn)}
+function echRenderIn(id){const el=document.getElementById(id);if(!el)return;
  const all=Object.entries(ECH).filter(([k,v])=>v&&typeof v==="object"&&v.titre).map(([k,v])=>Object.assign({__k:k},v));
- if(!all.length){el.innerHTML="";return}
+ if(!all.length||(id==="td-ech"&&all.every(x=>x.fait)&&!ECH_T)){el.innerHTML="";return}
  const act=all.filter(x=>!x.fait),fin=all.filter(x=>x.fait).sort((a,b)=>String(b.fait).localeCompare(String(a.fait)));
  const dat=act.filter(x=>x.date).sort((a,b)=>a.date<b.date?-1:1),nod=act.filter(x=>!x.date);
  el.innerHTML=`<div class="ech-sec${ECH_C?" ech-c":""}"><div class="ech-hd" data-echc="1" title="${ECH_C?"Déplier":"Replier"}"><span class="ech-chev">${ECH_C?"▸":"▾"}</span>📅 <b>Échéance</b> <span class="ech-n">${act.length}</span><button class="ech-add" data-echadd="1" title="Ajouter une échéance">＋</button>${fin.length?`<button class="ech-done" data-echt="1">${ECH_T?"◂ Retour":`Terminées (${fin.length})`}</button>`:""}</div>${ECH_C?"":
