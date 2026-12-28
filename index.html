@@ -838,6 +838,21 @@ table.months tr:last-child td{border-bottom:none}
 .skr .n{flex:1;min-width:0;font-weight:600}
 .skr .q{font-size:11.5px;color:var(--ink2);white-space:nowrap}
 .skr .d{font-family:var(--font-d);font-size:16px;white-space:nowrap;min-width:64px;text-align:right}
+.com{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(23,18,12,.05)}
+.com-n{font:700 12px var(--font);letter-spacing:0;background:var(--vio);color:#fff;border-radius:99px;padding:2px 9px}
+.com-h{display:flex;align-items:center;gap:10px}
+.com-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex:none}
+.com-av.ig{background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888)}.com-av.tk{background:#111}
+.com-qui{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.com-qui b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.com-qui small{font-size:11.5px;color:var(--ink2)}
+.com-voir{font-size:12px;font-weight:600;color:var(--ink2);text-decoration:none}
+.com-q{background:var(--tint);border-radius:4px 16px 16px 16px;padding:10px 13px;margin:10px 26px 0 0;font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}
+.com-r{background:#17120c;border-radius:16px 16px 4px 16px;padding:9px 13px 8px;margin:8px 0 0 26px}
+.com-r label{display:block;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#b3a795}
+.com-r textarea{display:block;width:100%;box-sizing:border-box;background:none;border:0;outline:0;resize:none;padding:3px 0 0;font:500 16px/1.4 var(--font);color:#fff;field-sizing:content}
+.com-b{display:flex;gap:8px;margin-top:12px;justify-content:flex-end;align-items:center}
+.com-b button{border:0;border-radius:99px;font:700 13.5px var(--font);min-height:40px;cursor:pointer}
+.com-no{background:none;color:var(--ink2);padding:0 14px}.com-ok{background:var(--vio);color:#fff;padding:0 28px}
+.com-att{font-size:12.5px;font-weight:600;color:var(--ok);text-align:center;padding:4px}
 .pst{margin:20px 0 22px}
 .pst .pt{font-family:var(--font-d);font-size:15px;letter-spacing:2px;display:flex;align-items:center;gap:8px;margin-bottom:16px}
 .pst .pt::after{content:"";flex:1;height:2px;background:var(--vio)}
@@ -1470,7 +1485,7 @@ function renderComs(){const el=$("#td-com");if(!el||el.contains(document.activeE
  const L=(S.commentaires||[]).filter(c=>["a_valider","valide","echec"].includes(c.statut)).sort((a,b)=>String(a.date||"")<String(b.date||"")?-1:1);
  const att=L.filter(c=>c.statut!=="valide"),ok=L.length-att.length;
  if(!L.length){el.innerHTML="";return}
- el.innerHTML=`<div class="pj" style="--sc:#b50f0f;margin:10px 0"><div class="pj-top"><span class="pj-k">Commentaires à valider · ${att.length}</span>${ok?`<span class="chip">${ok} validé${ok>1?"s":""}, publié${ok>1?"s":""} au prochain passage</span>`:""}</div>${att.map(c=>`<div style="border-top:1px solid rgba(0,0,0,.08);padding:10px 0"><div class="note">${esc(c.reseau==="tiktok"?"TikTok":"Instagram")} · ${esc(c.auteur||"")}${c.lien?` · <a href="${esc(c.lien)}" target="_blank" rel="noopener">voir</a>`:""}${c.statut==="echec"?` · <b style="color:#b50f0f">publication échouée</b>`:""}</div><div style="margin:4px 0">« ${esc(c.texte||"")} »</div><textarea data-comt="${esc(c.__id)}" rows="2" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,.15)">${esc(c.reponse||"")}</textarea><div style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-comok="${esc(c.__id)}">Valider</button><button class="btn ghost" data-comno="${esc(c.__id)}">Ignorer</button></div></div>`).join("")}</div>`}
+ el.innerHTML=`<div class="pst"><div class="pt">COMMENTAIRES <span class="com-n">${att.length}</span></div>${att.map(c=>{const tk=c.reseau==="tiktok",a=String(c.auteur||"?");return `<div class="com"><div class="com-h"><span class="com-av ${tk?"tk":"ig"}">${esc((a.match(/[a-zà-ÿ0-9]/i)||["?"])[0].toUpperCase())}</span><div class="com-qui"><b>${esc(a)}</b><small>${tk?"TikTok":"Instagram"}${c.statut==="echec"?` · <span style="color:var(--crit)">publication échouée</span>`:""}</small></div>${c.lien?`<a class="com-voir" href="${esc(c.lien)}" target="_blank" rel="noopener">Voir ↗</a>`:""}</div><div class="com-q">${esc(c.texte||"")}</div><div class="com-r"><label>Ta réponse</label><textarea data-comt="${esc(c.__id)}" rows="${Math.max(1,Math.ceil(String(c.reponse||"").length/34))}" placeholder="Écris ta réponse">${esc(c.reponse||"")}</textarea></div><div class="com-b"><button class="com-no" data-comno="${esc(c.__id)}">Ignorer</button><button class="com-ok" data-comok="${esc(c.__id)}">Valider</button></div></div>`}).join("")}${ok?`<div class="com-att">✓ ${ok} réponse${ok>1?"s":""} validée${ok>1?"s":""}, publiée${ok>1?"s":""} au prochain passage</div>`:""}</div>`}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-comok],[data-comno]");if(!b)return;const ok=b.dataset.comok!==undefined,id=ok?b.dataset.comok:b.dataset.comno;const t=document.querySelector(`[data-comt="${CSS.escape(id)}"]`);const r=t?t.value.trim():"";if(ok&&!r){toast("La réponse est vide.");return}
  try{await write("commentaires/"+id,ok?{statut:"valide",reponse:r,valideLe:new Date().toISOString()}:{statut:"ignore"});toast(ok?"Validé : publié au prochain passage.":"Ignoré.")}catch(_){toast("Enregistrement impossible.")}});
 function renderAuto(){const el=$("#td-auto");if(!el)return;const t=todayStr();const L=[];
