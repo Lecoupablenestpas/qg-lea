@@ -28,6 +28,7 @@ Ce dépôt est **public**. N'y mets jamais de clé, de mot de passe, de donnée 
   - Médias : le bucket `medias` reste privé. `select prive.signer_medias('<id proposal>')` appelle la fonction Edge `signer-medias` (clé dans `prive.cles`, nom `signer`, jamais dans le chat), qui écrit des liens signés 1 h dans `docs(signatures/<id>)`, uniquement pour un contenu `programme` ou `publie`. Supprimer la ligne après usage.
   - Journal : `journal/publication-<AAAA-MM-JJ>`.
   - Chaque slide de story peut être une image ou une vidéo (`slides[i].video`) : vérifier le type avant d'appeler Windsor.
+  - **Légendes manquantes** : la tâche de 17h40 écrit la légende des réels/posts programmés qui n'en ont pas (téléchargement du média via lien signé, planche-contact ffmpeg lue avec Read, style des légendes validées du même livre), et la note dans `legendeAuto`. Le poste de travail peut joindre `xeldnphplqwotisfccky.supabase.co` (domaine autorisé le 28 déc. 2026).
 - **Collections utiles** : `mailsUrgents`, `proposals` (planning et contenus), `cartons` (stock d'emballages), bilans.
 - **Pub Meta (automatique depuis le 21 déc. 2026)** :
   - `pubsMeta/<AAAA-MM-JJ>` : détail par campagne `{date, maj, source:"meta_windsor", campagnes:[{nom, dep, ach, ca}]}` (dep = dépense €, ach = achats, ca = valeur des achats). Alimente l'onglet Pub (vues Jour / Semaine / Mois) et le bloc « LA PUB · PAR CAMPAGNE » des bilans.
