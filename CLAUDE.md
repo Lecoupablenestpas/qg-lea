@@ -31,6 +31,9 @@ Ce dépôt est **public**. N'y mets jamais de clé, de mot de passe, de donnée 
   - Chaque slide de story peut être une image ou une vidéo (`slides[i].video`) : vérifier le type avant d'appeler Windsor.
   - **Légendes manquantes** : la tâche de 17h40 écrit la légende des réels/posts programmés qui n'en ont pas (téléchargement du média via lien signé, planche-contact ffmpeg lue avec Read, style des légendes validées du même livre), et la note dans `legendeAuto`. Le poste de travail peut joindre `xeldnphplqwotisfccky.supabase.co` (domaine autorisé le 28 déc. 2026).
 - **Collections utiles** : `mailsUrgents`, `proposals` (planning et contenus), `cartons` (stock d'emballages), bilans.
+- **Stratégie du mois** : `strategie/<AAAA-MM>` (onglet Réseaux sociaux → Stratégie, pilule à côté de Bilan) : `{mois, titre, enbref, objectifs[{nom,cible}], bilanPrecedent{periode,marche[],moins[],lecon}, rythme[], piliers[{nom,part,couleur,pourquoi,exemples}], semaines[{titre,dates,focus,contenus[{jour,txt}]}], moments[{date,titre,quoi}], regles[], mesure[], suiviFin{followers,ventes30,date}, bilanFin?, maj, par}`. Réécrite le 28 de chaque mois pour le mois suivant par la tâche « Stratégie du mois » (stats Insta/TikTok 30 j via Windsor, ventes, scripts validés/refusés, stratégie précédente). Première version : `strategie/2027-01` (28 déc. 2026).
+- **Onglet Aujourd'hui** : bloc « CE QUI S'EST FAIT TOUT SEUL » (`renderAuto`) = récap des publications auto, légendes écrites, mails auto, relevé pub, commandes du jour et journal. Le reste de l'onglet ne change pas (choix de la CEO).
+- **Stories produites par Claude** (ex. série humour du 28 déc. 2026, une par livre) : images 1080×1920 poussées via la branche `medias` du dépôt puis `select prive.depot_github('[{"chemin","id","type"}]'::jsonb)` (copie dans le bucket, vérifier `net._http_response`), puis vider la branche.
 - **Pub Meta (automatique depuis le 21 déc. 2026)** :
   - `pubsMeta/<AAAA-MM-JJ>` : détail par campagne `{date, maj, source:"meta_windsor", campagnes:[{nom, dep, ach, ca}]}` (dep = dépense €, ach = achats, ca = valeur des achats). Alimente l'onglet Pub (vues Jour / Semaine / Mois) et le bloc « LA PUB · PAR CAMPAGNE » des bilans.
   - `pubs` : une entrée Meta **par jour** `{montant, achats, date, plateforme:"Meta", tva:false}` — c'est elle que les bilans déduisent (inchangé). La tâche met à jour l'entrée du jour si elle existe, sinon crée `pubs/meta-<date>`. Ne jamais créer deux entrées Meta pour le même jour. Les entrées mensuelles historiques (`2026-10`, `2026-11`) restent telles quelles.
@@ -58,6 +61,7 @@ Ce dépôt est **public**. N'y mets jamais de clé, de mot de passe, de donnée 
 | Pub Meta du matin | trig_01KKcWfUow3cSm5JjsZfcMvm | 7h12 | Sonnet |
 | Traiter les mails (skill) | trig_01MRXkhnQja5vzaicn7pcABs | — | — |
 | Publication Instagram + TikTok du soir | trig_01XsYxTJ6ptPZERP2QsmA7et | 17h40 | Fable |
+| Stratégie du mois | trig_01BXC4TmKJrTKLFoj9x9T7Gy | le 28, 6h17 | Fable |
 
 Notes :
 - `update_trigger` exige de renvoyer le prompt entier. Le prompt du relevé des mails fait environ 57 Ko, pour une limite de 64 Ko.
