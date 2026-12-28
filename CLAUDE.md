@@ -77,6 +77,7 @@ Notes :
 - Pas de prix dans les posts. Utiliser de vraies photos produit, jamais de vrais visages.
 - Ne pas toucher au dépôt `le-club` ni au projet Supabase du Club.
 - Livraison Mondial Relay uniquement, en point relais ou locker, jamais à domicile.
+- **Mails : jamais de point de retour ni de procédure de renvoi dans une réponse, sauf si le client demande explicitement à renvoyer** (règle de la CEO, 28 déc. 2026). Un client qui veut changer de lieu de livraison après création de l'étiquette reçoit seulement : commande déjà préparée, lieu impossible à changer, adresse et horaires du point retenu.
 - **Mails** : envoi autorisé seulement pour 3e (renvoi du suivi) et 3f (scan / « où est ma commande »).
   Utiliser `send_message` avec `replyThreadId`, sans historique ni pièce jointe. L'outil `reply` est interdit.
 - **Ne jamais donner le coupable d'une enquête.**
