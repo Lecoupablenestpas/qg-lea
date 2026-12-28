@@ -500,6 +500,7 @@ button{font-family:var(--font);cursor:pointer}
 </section>
 
 <section class="view" id="v-planning">
+ <div class="pl-wrap"><div class="pl-left">
   <div class="pt-head"><div><h2 class="sect-title" style="margin:0">Planning</h2><div class="note">Touche un jour pour tout voir et télécharger.</div></div></div>
   <div class="pt-kpis" id="pl-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))!important"></div>
   <div class="cal">
@@ -515,11 +516,13 @@ button{font-family:var(--font);cursor:pointer}
    <div class="cal-ev" id="cal-ev"></div>
   </div>
   <div id="pl-unsched-panel"><h2 class="sect-title" style="margin:26px 0 2px">À programmer</h2><div class="note" style="margin-bottom:10px">Validés, pas encore datés : donne-leur un créneau.</div><div id="pl-unsched"></div></div>
+ </div>
   <div class="pt-modal" id="cal-modal" hidden><div class="pt-sheet">
    <div class="pt-sh"><b id="cal-dt"></b><button class="pdel" id="cal-x" title="Fermer">✕</button></div>
    <div id="cal-dl-all"></div><div id="cal-list"></div>
    <div id="cal-addreel"><button type="button" class="pj-wide" id="cal-addreel-b">＋ Ajouter un réel à ce jour</button></div>
   </div></div>
+ </div>
 </section>
 
 <!-- ================= RÉSEAUX ================= -->
@@ -1489,7 +1492,7 @@ function calKeyDates(y,mo){const K={};const add=(m,d,l)=>{if(m===mo)K[`${y}-${St
  const thirdSunJune=(()=>{const d1=new Date(y,5,1);return 1+((7-d1.getDay())%7)+14})();add(6,thirdSunJune,"Fête des pères");
  const bf=(()=>{const d1=new Date(y,10,1);return 1+((4-d1.getDay()+7)%7)+21+1})();add(11,bf,"Black Friday");return K}
 const calItems=()=>S.proposals.filter(p=>p.scheduledFor&&["valide","programme","publie"].includes(p.statut));
-function renderPlanning(){const t=todayStr();if(!CAL_M)CAL_M=t.slice(0,7);
+function renderPlanning(){if(window.matchMedia("(min-width:1000px)").matches&&!window.__plSideInit){window.__plSideInit=true;setTimeout(()=>{try{calOpen(CAL_D||todayStr())}catch(_){}},0)}const t=todayStr();if(!CAL_M)CAL_M=t.slice(0,7);
  const unsched=S.proposals.filter(p=>p.statut==="valide"&&!p.scheduledFor);
  const weekAgo=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
  {const nm=calItems().filter(p=>p.scheduledFor.slice(0,7)===t.slice(0,7)).length;
@@ -1640,7 +1643,7 @@ function pjRefresh(){try{if(!$("#cal-modal").hidden&&CAL_D)window.calOpenReal(CA
 function calSwBox(p){if(CAL_SW!==p.__id)return "";const t=todayStr();
  const L=calItems().filter(x=>x.__id!==p.__id&&x.statut!=="publie"&&calType(x.kind)===calType(p.kind)&&x.scheduledFor.slice(0,10)>=t).sort((a,b)=>a.scheduledFor<b.scheduledFor?-1:1).slice(0,30);
  return `<div class="cal-sw"><small>Échanger sa place avec :</small>${L.length?L.map(x=>{const m=calMedia(x)[0];return `<button data-calswto="${esc(x.__id)}">${m?(m.v?`<video src="${esc(m.u)}"${m.poster?` poster="${esc(m.poster)}"`:""} muted playsinline preload="metadata"></video>`:`<img src="${esc(m.u)}" alt="" loading="lazy">`):`<i></i>`}<span><b>${esc(fmtDay(x.scheduledFor.slice(0,10)))} · ${esc(fmtHr(x.scheduledFor)||"")}</b>${esc(x.titre||"")}</span></button>`}).join(""):`<div class="empty">Aucun autre contenu de ce format à venir.</div>`}</div>`}
-window.calOpenReal=ds=>calOpen(ds);function calOpen(ds){window.__calDay=ds;if(CAL_D!==ds){CAL_SW=null;CAL_DQ=null}CAL_D=ds;const L=(dayGroups(calItems())[ds]||[]).sort((a,b)=>a.scheduledFor<b.scheduledFor?-1:1);
+window.calOpenReal=ds=>calOpen(ds);function calOpen(ds){window.__calDay=ds;try{document.querySelectorAll(".cal-d.sel").forEach(x=>x.classList.remove("sel"));const c=document.querySelector(`.cal-d[data-cal="${ds}"]`);if(c)c.classList.add("sel")}catch(_){}if(CAL_D!==ds){CAL_SW=null;CAL_DQ=null}CAL_D=ds;const L=(dayGroups(calItems())[ds]||[]).sort((a,b)=>a.scheduledFor<b.scheduledFor?-1:1);
  $("#cal-dt").textContent=fmtDay(ds);
  {const E=evOf(ds);let ev=document.getElementById("cal-evday");if(!ev){ev=document.createElement("div");ev.id="cal-evday";$("#cal-dl-all").before(ev)}ev.innerHTML=E.map(e=>`<div class="evp" style="border-left-color:${evCol(e)};background:color-mix(in srgb,${evCol(e)} 14%,#fff)"><b>${esc(e.titre)}</b><small>${esc(evDates(e))}</small></div>`).join("")}
  const all=L.flatMap(calMedia);
@@ -1648,7 +1651,7 @@ window.calOpenReal=ds=>calOpen(ds);function calOpen(ds){window.__calDay=ds;if(CA
  $("#cal-list").innerHTML=L.length?L.map(p=>{const k=KINDS[p.kind]||{l:p.kind,e:"✨"};const M=calMedia(p);const cap=calCaption(p);
   return pjCard(p)}).join("")
   :`<div class="empty" style="margin:16px">Aucun contenu de ce type prévu ce jour-là.</div>`;
- $("#cal-modal").hidden=false;document.body.style.overflow="hidden"}
+ $("#cal-modal").hidden=false;if(!window.matchMedia("(min-width:1000px)").matches)document.body.style.overflow="hidden"}
 $("#cal-seg").onclick=e=>{const b=e.target.closest("[data-cf]");if(!b)return;CAL_F=b.dataset.cf;$("#cal-seg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderPlanning()};
 $("#cal-sum").onclick=e=>{const b=e.target.closest("[data-cfs]");if(!b)return;CAL_F=b.dataset.cfs;$("#cal-seg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.cf===CAL_F));renderPlanning()};
 $("#cal-g").onclick=e=>{const b=e.target.closest("[data-cal]");if(b)calOpen(b.dataset.cal)};
@@ -3304,6 +3307,15 @@ html,body{touch-action:manipulation}
 .pj-t{font-weight:700;font-size:13.5px;line-height:1.25;margin:3px 0 8px}
 .pj-noleg{font-size:12px;font-weight:600;color:#b45309;background:#fef3c7;border-radius:8px;padding:6px 9px;margin:-4px 0 8px}
 .stk-x{color:#b42318}.stk-clr{margin:8px 0 2px;font-size:12px;padding:7px 10px;border-color:#f3c9c3;color:#b42318;background:#fff7f6}
+@media(min-width:1000px){
+ #v-planning .pl-wrap{display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);gap:22px;align-items:start}
+ #v-planning #cal-modal{position:static;display:block!important;background:none;z-index:auto;align-items:stretch}
+ #v-planning #cal-modal[hidden]{display:block!important}
+ #v-planning #cal-modal .pt-sheet{max-width:none;max-height:calc(100vh - 120px);border-radius:20px;border:1px solid var(--line);background:var(--card);position:sticky;top:12px;padding:14px 16px 16px}
+ #v-planning #cal-x{display:none}
+ #v-planning .cal-d{min-height:54px}
+ #v-planning .cal-d.sel{box-shadow:0 0 0 2px var(--vio) inset;border-color:var(--vio)!important}
+}
 .pj-noleg.ko{color:#b42318;background:#fee4e2}.pj-noleg.main{color:#7a4a00;background:#fff1d6}.chip.ko{background:#fee4e2;color:#b42318}.chip.main{background:#fff1d6;color:#7a4a00}
 .pj-media{display:flex;gap:6px;overflow-x:auto}
 .pj-rp,.pj-rm{position:absolute;top:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#222;display:flex;align-items:center;justify-content:center;padding:0;font:700 12px/1 var(--font)}.pj-rp{left:3px;top:auto;bottom:3px}.pj-rm{right:3px;color:#b81a1a}.pj-big{width:64px;aspect-ratio:9/16;border-radius:8px;background:#1b1714;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px}.pj-big small{font:600 10px var(--font)}.pj-add{flex:none;width:64px;min-height:96px;border:1.5px dashed #c9bda9;border-radius:8px;background:transparent;color:var(--ink2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;font:600 10px var(--font)}.pj-add b{font-size:20px;line-height:1;color:var(--ink)}.pj-add small{font-size:10px;line-height:1.2;text-align:center}
