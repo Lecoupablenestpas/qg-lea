@@ -474,6 +474,7 @@ button{font-family:var(--font);cursor:pointer}
   <div class="pt-head"><div><h2 class="sect-title" style="margin:0">Bonjour 👋</h2><div class="note" id="hello-d"></div></div></div>
   <div id="td-money"></div>
   <div class="pst"><div class="pt">À PUBLIER AUJOURD'HUI</div><div id="td-content"></div></div>
+  <div id="td-com"></div>
   <div class="pst" id="td-igw" hidden><div class="pt">LES RÉSEAUX : CE MOIS</div><div id="td-ig"></div></div>
   <div class="pst"><div class="pt">LE STOCK</div><div id="td-stock"></div></div>
   <div class="pst"><div class="pt">CE QUI S'EST FAIT TOUT SEUL</div><div id="td-auto"></div></div>
@@ -1463,7 +1464,15 @@ function renderContentToday(){const el=$("#td-content");if(!el)return;const t=to
  const now=new Date().toISOString().slice(0,16);
  const next=S.proposals.filter(p=>p.scheduledFor&&p.scheduledFor>now&&p.statut!=="refuse"&&p.statut!=="publie").sort((a,b)=>a.scheduledFor<b.scheduledFor?-1:1)[0];
  el.innerHTML=`<div class="empty">Rien à publier aujourd'hui.${next?`<br><span style="color:var(--ink)">Prochain : <b>${esc(fmtDay(next.scheduledFor.slice(0,10)))}${fmtHr(next.scheduledFor)?" · "+esc(fmtHr(next.scheduledFor)):""}</b> — ${esc(next.titre||"")}</span>`:""}</div>`}
-function renderToday(){renderMoneyToday();renderReimp();renderContentToday();try{renderAuto()}catch(_){}}
+function renderToday(){try{renderComs()}catch(_){}renderMoneyToday();renderReimp();renderContentToday();try{renderAuto()}catch(_){}}
+// commentaires Insta / TikTok : réponses préparées, publiées seulement après validation
+function renderComs(){const el=$("#td-com");if(!el||el.contains(document.activeElement)&&document.activeElement.tagName==="TEXTAREA")return;
+ const L=(S.commentaires||[]).filter(c=>["a_valider","valide","echec"].includes(c.statut)).sort((a,b)=>String(a.date||"")<String(b.date||"")?-1:1);
+ const att=L.filter(c=>c.statut!=="valide"),ok=L.length-att.length;
+ if(!L.length){el.innerHTML="";return}
+ el.innerHTML=`<div class="pj" style="--sc:#b50f0f;margin:10px 0"><div class="pj-top"><span class="pj-k">Commentaires à valider · ${att.length}</span>${ok?`<span class="chip">${ok} validé${ok>1?"s":""}, publié${ok>1?"s":""} au prochain passage</span>`:""}</div>${att.map(c=>`<div style="border-top:1px solid rgba(0,0,0,.08);padding:10px 0"><div class="note">${esc(c.reseau==="tiktok"?"TikTok":"Instagram")} · ${esc(c.auteur||"")}${c.lien?` · <a href="${esc(c.lien)}" target="_blank" rel="noopener">voir</a>`:""}${c.statut==="echec"?` · <b style="color:#b50f0f">publication échouée</b>`:""}</div><div style="margin:4px 0">« ${esc(c.texte||"")} »</div><textarea data-comt="${esc(c.__id)}" rows="2" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,.15)">${esc(c.reponse||"")}</textarea><div style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-comok="${esc(c.__id)}">Valider</button><button class="btn ghost" data-comno="${esc(c.__id)}">Ignorer</button></div></div>`).join("")}</div>`}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-comok],[data-comno]");if(!b)return;const ok=b.dataset.comok!==undefined,id=ok?b.dataset.comok:b.dataset.comno;const t=document.querySelector(`[data-comt="${CSS.escape(id)}"]`);const r=t?t.value.trim():"";if(ok&&!r){toast("La réponse est vide.");return}
+ try{await write("commentaires/"+id,ok?{statut:"valide",reponse:r,valideLe:new Date().toISOString()}:{statut:"ignore"});toast(ok?"Validé : publié au prochain passage.":"Ignoré.")}catch(_){toast("Enregistrement impossible.")}});
 function renderAuto(){const el=$("#td-auto");if(!el)return;const t=todayStr();const L=[];
  const hhmm=x=>{const d=new Date(x);return isNaN(d)?"":String(d.getHours()).padStart(2,"0")+"h"+String(d.getMinutes()).padStart(2,"0")};
  const sameDay=x=>{const d=new Date(x);return !isNaN(d)&&d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")===t};
@@ -3100,6 +3109,7 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
  db.collection("pubsJour").onSnapshot(s=>{S.pubsJour=docsOf(s);renderAll()});
  db.collection("pubsMeta").onSnapshot(s=>{S.pubsMeta=docsOf(s);renderAll()});
  db.collection("journal").onSnapshot(s=>{S.journal=docsOf(s);try{renderAuto()}catch(_){}});
+ db.collection("commentaires").onSnapshot(s=>{S.commentaires=docsOf(s);try{renderComs()}catch(_){}});
  db.collection("strategie").onSnapshot(s=>{S.strategie=docsOf(s);try{if(SUB.reseaux==="strategie")renderReseaux()}catch(_){}});
  db.collection("pubsAgg").onSnapshot(s=>{S.pubsAgg=docsOf(s);renderAll()});
  db.collection("pubsConseil").onSnapshot(s=>{S.pubsConseil=docsOf(s);renderAll()});
