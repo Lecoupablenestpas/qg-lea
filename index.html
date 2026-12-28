@@ -476,6 +476,7 @@ button{font-family:var(--font);cursor:pointer}
   <div class="pst"><div class="pt">À PUBLIER AUJOURD'HUI</div><div id="td-content"></div></div>
   <div class="pst" id="td-igw" hidden><div class="pt">LES RÉSEAUX : CE MOIS</div><div id="td-ig"></div></div>
   <div class="pst"><div class="pt">LE STOCK</div><div id="td-stock"></div></div>
+  <div class="pst"><div class="pt">CE QUI S'EST FAIT TOUT SEUL</div><div id="td-auto"></div></div>
 </section>
 
 <!-- ================= PLANNING ================= -->
@@ -1457,7 +1458,20 @@ function renderContentToday(){const el=$("#td-content");if(!el)return;const t=to
  const now=new Date().toISOString().slice(0,16);
  const next=S.proposals.filter(p=>p.scheduledFor&&p.scheduledFor>now&&p.statut!=="refuse"&&p.statut!=="publie").sort((a,b)=>a.scheduledFor<b.scheduledFor?-1:1)[0];
  el.innerHTML=`<div class="empty">Rien à publier aujourd'hui.${next?`<br><span style="color:var(--ink)">Prochain : <b>${esc(fmtDay(next.scheduledFor.slice(0,10)))}${fmtHr(next.scheduledFor)?" · "+esc(fmtHr(next.scheduledFor)):""}</b> — ${esc(next.titre||"")}</span>`:""}</div>`}
-function renderToday(){renderMoneyToday();renderReimp();renderContentToday()}
+function renderToday(){renderMoneyToday();renderReimp();renderContentToday();try{renderAuto()}catch(_){}}
+function renderAuto(){const el=$("#td-auto");if(!el)return;const t=todayStr();const L=[];
+ const hhmm=x=>{const d=new Date(x);return isNaN(d)?"":String(d.getHours()).padStart(2,"0")+"h"+String(d.getMinutes()).padStart(2,"0")};
+ const sameDay=x=>{const d=new Date(x);return !isNaN(d)&&d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")===t};
+ const KL={story:"Story",reel:"Réel",post:"Post",carousel:"Carrousel"};
+ (S.proposals||[]).forEach(p=>{const u=p.publication||{};if(u.etat==="publie"&&u.mode==="auto"&&sameDay(u.le)){const tk=u.tiktok&&u.tiktok.etat==="publie";L.push({at:u.le,txt:`${KL[p.kind]||"Contenu"} « ${p.titre||""} » publié${p.kind==="story"?"e":""} sur Instagram${tk?" + TikTok":""}`})}
+  if(p.legendeAuto&&sameDay(p.legendeAuto.le)&&p.legendeAuto.par!=="Claude")L.push({at:p.legendeAuto.le,txt:`Légende écrite pour « ${p.titre||""} »`})});
+ const autoMails=(S.mails||[]).filter(m=>m.autoSuivi&&sameDay(m.autoSuivi.le));if(autoMails.length)L.push({at:autoMails.map(m=>m.autoSuivi.le).sort().pop(),txt:`${autoMails.length} mail${autoMails.length>1?"s":""} de suivi de colis envoyé${autoMails.length>1?"s":""} automatiquement`});
+ const trait=(S.mails||[]).filter(m=>m.traiteLe&&sameDay(m.traiteLe)&&!(m.autoSuivi&&sameDay(m.autoSuivi.le)));const lus=(S.mails||[]).filter(m=>m.recu&&sameDay(m.recu));if(lus.length)L.push({at:lus.map(m=>m.majLe||m.recu).sort().pop(),txt:`${lus.length} mail${lus.length>1?"s":""} relevé${lus.length>1?"s":""} et résumé${lus.length>1?"s":""} par la tâche Mails${trait.length?` · ${trait.length} traité${trait.length>1?"s":""}`:""}`});
+ const pm=(S.pubsMeta||[]).find(x=>x.__id===t||x.date===t);if(pm&&pm.maj){const dep=(pm.campagnes||[]).reduce((a,c)=>a+(+c.dep||0),0);L.push({at:pm.maj,txt:`Pub Meta relevée : ${dep.toLocaleString("fr-FR",{maximumFractionDigits:0})} € dépensés, conseil du matin mis à jour`})}
+ const mt=(S.metrics||[]).find(x=>x.__id===t||x.date===t);if(mt&&(mt.orders||mt.sales))L.push({at:mt.maj||mt.updated_at||(t+"T11:15:00"),txt:`Ventes du jour relevées : ${mt.orders||0} commande${(mt.orders||0)>1?"s":""}`});
+ (S.journal||[]).forEach(j=>{const at=j.le||j.date;if(!at||!sameDay(at))return;if(j.__id&&j.__id.startsWith("publication-"))return;L.push({at,txt:j.titre||j.resume||j.__id})});
+ L.sort((a,b)=>String(a.at)<String(b.at)?-1:1);
+ el.innerHTML=L.length?L.map(x=>`<div class="today-item"><span class="hr">${hhmm(x.at)}</span><span>${esc(x.txt)}</span></div>`).join(""):`<div class="today-item"><span class="hr">—</span><span class="note">Rien encore aujourd'hui. Les passages automatiques s'affichent ici au fil de la journée.</span></div>`}
 function dayGroups(items){const by={};items.forEach(p=>{const d=p.scheduledFor.slice(0,10);(by[d]=by[d]||[]).push(p)});return by}
 function renderPile(){const list=S.proposals.filter(p=>(p.statut==="a_valider"||p.statut==="a_corriger")&&p.kind!=="email");
  const b=$("#bdg-valider");if(b){b.hidden=!list.length;b.textContent=list.length}}
@@ -3048,6 +3062,7 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
  db.collection("pubs").onSnapshot(s=>{S.pubs=docsOf(s);renderAll()});
  db.collection("pubsJour").onSnapshot(s=>{S.pubsJour=docsOf(s);renderAll()});
  db.collection("pubsMeta").onSnapshot(s=>{S.pubsMeta=docsOf(s);renderAll()});
+ db.collection("journal").onSnapshot(s=>{S.journal=docsOf(s);try{renderAuto()}catch(_){}});
  db.collection("pubsAgg").onSnapshot(s=>{S.pubsAgg=docsOf(s);renderAll()});
  db.collection("pubsConseil").onSnapshot(s=>{S.pubsConseil=docsOf(s);renderAll()});
  db.doc("pubsCreas/map").onSnapshot(doc=>{const v2=(typeof doc.data==="function")?doc.data():doc;S.pubsCreas=v2||null;renderAll()});
@@ -3067,7 +3082,7 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
  db.doc("settings/memo").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;MEMO=v||null;if(!$("#memo-modal").hidden&&$("#memo-ed").hidden)memoShow()});
  db.doc("settings/kit").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;const k=$("#pt-kit");if(k&&v&&v.url&&/^\/_blob\//.test(v.url)){k.dataset.dl=v.url;k.dataset.fn=v.nom||"Kit média.pdf";k.hidden=false}});
  db.collection("veille").onSnapshot(s=>{S.veille=docsOf(s);renderVeille()});
- db.collection("mailsUrgents").onSnapshot(s=>{S.mails=docsOf(s);renderMails()});
+ db.collection("mailsUrgents").onSnapshot(s=>{S.mails=docsOf(s);renderMails();try{renderAuto()}catch(_){}});
  db.collection("bibliotheque").onSnapshot(s=>{S.biblio=docsOf(s);renderBiblio()});
  db.doc("tastes/charter").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;S.charte=(v&&v.regles)||[];renderReseaux()});
  db.collection("bilans").onSnapshot(s=>{S.bilans=docsOf(s);renderBilan();renderToday();renderClub()});
