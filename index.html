@@ -1809,15 +1809,12 @@ const igSum=(L,k)=>L.reduce((a,x)=>a+(+x[k]||0),0),igAvg=(L,k)=>L.length?igSum(L
 const igSec=ms=>(ms/1000).toFixed(1).replace(".",",")+" s";
 function renderIgStats(){const el=$("#rs-stats");if(el)el.innerHTML=""}
 function igDataRefresh(){try{renderIgStats()}catch(_){}try{if(SUB.reseaux==="archives"||SUB.reseaux==="analyse")renderReseaux()}catch(_){}}
-let STRAT_M=null;const STRAT_J={},STRAT_W={};let STRAT_RO=null;
-// une semaine par écran : on glisse, la hauteur suit la semaine affichée
+let STRAT_M=null;const STRAT_J={},STRAT_W={};
+// une semaine par écran : on glisse, et toutes les semaines ont la même hauteur
 function strSlide(){const el=document.querySelector("#rs-list .stsl");if(!el)return;const m=el.dataset.mois,K=[...el.children];
  const pos=()=>Math.max(0,Math.min(K.length-1,Math.round(el.scrollLeft/((K[1]?K[1].offsetLeft-K[0].offsetLeft:el.clientWidth)||1))));
- const haut=()=>{const c=K[pos()];if(c&&c.offsetHeight)el.style.height=c.offsetHeight+"px"};
- el.scrollLeft=K[STRAT_W[m]!=null?STRAT_W[m]:+el.dataset.cur].offsetLeft-K[0].offsetLeft;haut();
- // la hauteur ne change qu'une fois le glissement fini, sinon l'iPhone ne s'arrête pas pile
- let fin;el.addEventListener("scroll",()=>{STRAT_W[m]=pos();clearTimeout(fin);fin=setTimeout(haut,160)},{passive:true});
- if(STRAT_RO)STRAT_RO.disconnect();if(window.ResizeObserver){STRAT_RO=new ResizeObserver(haut);K.forEach(c=>STRAT_RO.observe(c))}}
+ el.scrollLeft=K[STRAT_W[m]!=null?STRAT_W[m]:+el.dataset.cur].offsetLeft-K[0].offsetLeft;
+ el.addEventListener("scroll",()=>{STRAT_W[m]=pos()},{passive:true})}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-stj]");if(!b)return;const c=b.dataset.stj,k=b.dataset.k;STRAT_J[c]=+k;const box=b.closest(".pj");box.querySelectorAll("[data-stj]").forEach(x=>x.classList.toggle("on",x.dataset.k===k));box.querySelectorAll("[data-stp]").forEach(x=>x.hidden=x.dataset.k!==k)});
 function renderStrategie(){const L=(S.strategie||[]).filter(x=>x.mois).sort((a,b)=>a.mois<b.mois?1:-1);if(!L.length)return `<div class="empty" style="margin:16px">Pas encore de stratégie. La première sera écrite pour janvier.</div>`;
  const cur=L.find(x=>x.mois===STRAT_M)||L[0];const B=t=>mlBold(String(t||"")).replace(/\n/g,"<br>");
@@ -3643,7 +3640,7 @@ body.mnb nav.main{display:none!important}body.mnb #mn-open{display:inline-flex!i
 .st-mk{width:100%;height:58px;border-radius:8px;background:#15100b;position:relative;overflow:hidden}.st-mk i{position:absolute;height:5px;border-radius:3px;background:#f4ede0;opacity:.85}
 .st-bar{margin:10px 0 2px}.st-bar .l{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}.st-bar .t{height:10px;border-radius:6px;background:#eee6d8;overflow:hidden}.st-bar .t i{display:block;height:100%;border-radius:6px}
 .st-n{font-size:12px;color:var(--ink2);margin-top:8px;line-height:1.45}
-.stmois{margin:12px 14px 4px;font-size:15px}.stsl{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.stsl::-webkit-scrollbar{display:none}.stsl{gap:10px;padding:0 10px}.stsl>.pj.stw{flex:0 0 100%;box-sizing:border-box;margin:0 0 4px;scroll-snap-align:center;scroll-snap-stop:always;box-shadow:none;border:2px solid #15100b}
+.stmois{margin:12px 14px 4px;font-size:15px}.stsl{display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.stsl::-webkit-scrollbar{display:none}.stsl{gap:10px;padding:0 10px}.stsl>.pj.stw{flex:0 0 100%;box-sizing:border-box;margin:0 0 4px;scroll-snap-align:center;scroll-snap-stop:always;box-shadow:none;border:2px solid #15100b}
 .stbar{height:10px;border-radius:6px;background:rgba(128,110,90,.16);overflow:hidden;margin-top:5px}.stbar i{display:block;height:100%;background:#1f7a45}
 .stjs{display:flex;gap:4px;margin-top:12px}.stj{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:6px 0;display:flex;flex-direction:column;align-items:center;font-family:var(--font);cursor:pointer}.stj small{font-size:10px;font-weight:800;text-transform:uppercase;color:#a8231c}.stj b{font-size:15px}.stj span{display:flex;gap:2px;height:8px;align-items:center}.stj i{width:7px;height:7px;box-sizing:border-box;border:1.5px solid;border-radius:50%}.stj.on{background:#15100b;border-color:#15100b;color:#fff}.stj.on small{color:#ff9a90}.stj.on i{border-color:#fff!important}.stj.on i[style*="transparent"]{background:transparent!important}.stj.on i:not([style*="transparent"]){background:#fff!important}
 .stl{border:1px solid var(--line);border-radius:12px;padding:9px;margin-top:8px}.stl.todo{border:2px solid #b4601a}.stl summary,.stl .sth{display:flex;gap:10px;align-items:center;list-style:none}.stl summary{cursor:pointer}.stl summary::-webkit-details-marker{display:none}
