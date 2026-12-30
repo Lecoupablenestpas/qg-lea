@@ -1843,7 +1843,7 @@ function renderStrategie(){const L=(S.strategie||[]).filter(x=>x.mois).sort((a,b
   const un=p=>{const sl=(p.slides||[]).filter(x=>x&&(x.texte||safeUrl(x.url))),ec=[].concat(p.ecran||[]).filter(Boolean),pl=[].concat(p.plans||[]).filter(Boolean);let h="";
    if((p.scenes||[]).length)h=scenes(p.scenes);
    else{if(p.kind==="script"||p.kind==="reel"){if(p.corps)h+=lab("Le script")+txt(p.corps);if(pl.length)h+=lab("Les scènes")+pl.map((x,n)=>`<div>${n+1}. ${esc(x)}</div>`).join("");if(ec.length)h+=lab("Texte à l'écran")+ec.map(x=>`<div>${esc(x)}</div>`).join("")}
-    if(sl.length)h+=sl.map((x,n)=>{const u=safeUrl(x.url);return `${lab(x.video?"Vidéo":"Image "+(n+1))}${x.texte?txt(x.texte):""}${u?(x.video?`<video src="${esc(u)}" controls playsinline preload="metadata" style="width:140px;border-radius:10px;margin-top:4px"></video>`:`<img src="${esc(u)}" alt="" loading="lazy" style="width:140px;border-radius:10px;margin-top:4px;display:block">`):""}`}).join("");
+    if(sl.length)h+=sl.map((x,n)=>{const u=x.video?safeUrl(x.poster||""):safeUrl(x.url);return `${lab(x.video?"Vidéo":"Image "+(n+1))}${x.texte?txt(x.texte):""}${u?`<img src="${esc(u)}" alt="" loading="lazy" style="width:140px;border-radius:10px;margin-top:4px;display:block">`:""}`}).join("");
     else if(!h&&p.corps)h+=txt(p.corps)}
    if(p.legende)h+=lab("Légende")+txt(p.legende);
    return h?`<div style="margin-top:6px"><b>${esc(p.titre||"")}</b>${h}</div>`:""};
@@ -1855,9 +1855,9 @@ function renderStrategie(){const L=(S.strategie||[]).filter(x=>x.mois).sort((a,b
   let p=(l.ref||[]).map(id=>(S.proposals||[]).find(x=>x.__id===id)).find(Boolean);
   if(!p&&ok)p=(S.proposals||[]).find(x=>(x.statut==="programme"||x.statut==="publie")&&x.kind===kd&&String(x.scheduledFor||x.pubLe||"").slice(0,10)===d&&!vus.has(x.__id));
   if(p)vus.add(p.__id);
-  const sl=((p&&p.slides)||[]).find(x=>x&&safeUrl(x.url)),u=sl?safeUrl(sl.url):"",st="flex:none;width:48px;height:66px;border-radius:9px;object-fit:cover";
-  if(u)return sl.video?`<video src="${esc(u)}#t=0.5" muted playsinline preload="metadata" style="${st}"></video>`:`<img src="${esc(u)}" alt="" loading="lazy" style="${st}">`;
-  return `<span style="${st};box-sizing:border-box;border:2px dashed ${col};display:flex;align-items:center;justify-content:center;font-weight:800;color:${col}">${esc(String(l.type||"·").charAt(0))}</span>`};
+  const sl=((p&&p.slides)||[]).find(x=>x&&safeUrl(x.url)),vid=!!(sl&&(sl.video||/\.(mp4|mov|webm)(\?|$)/i.test(sl.name||sl.url))),u=sl?(vid?safeUrl(sl.poster||""):safeUrl(sl.url)):"",st="flex:none;width:48px;height:66px;border-radius:9px;object-fit:cover";
+  if(u)return `<img src="${esc(u)}" alt="" loading="lazy" style="${st}">`;
+  return `<span style="${st};box-sizing:border-box;border:2px dashed ${col};display:flex;align-items:center;justify-content:center;font-weight:800;color:${col}">${vid?"▶":esc(String(l.type||"·").charAt(0))}</span>`};
  const auj=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"});
  let tN=0,tT=0;
  const sem=(cur.semaines||[]).map((w,wi)=>{
