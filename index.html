@@ -1856,6 +1856,7 @@ function rsbCharts(r){let out="";const ser=(r.serie||{}).ig||{},days=Object.keys
   const svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;font-family:Poppins,sans-serif">${bars}<polyline points="${pts}" fill="none" stroke="#b50f0f" stroke-width="2" stroke-dasharray="4 3"/>${lab}</svg>`;
   const lift=r.lift||{};let cmp="";if(lift.avecReel&&lift.sansReel){const a=lift.avecReel,b=lift.sansReel;cmp=`<div class="note" style="margin:12px 0 4px"><b>Les jours avec un réel, contre les jours sans</b> · médiane par jour</div>`+rsbHBars([{l:"Visites · avec réel",v:+a.visMed,c:"#2f7d4f",t:rsbN(a.visMed)+" ("+a.jours+" j)",b:true},{l:"Visites · sans réel",v:+b.visMed,c:"#b8ad9c",t:rsbN(b.visMed)+" ("+b.jours+" j)"},{l:"Commandes Insta · avec",v:+a.cmdMed,c:"#2f7d4f",t:rsbN(a.cmdMed),b:true},{l:"Commandes Insta · sans",v:+b.cmdMed,c:"#b8ad9c",t:rsbN(b.cmdMed)},{l:"Toutes commandes · avec",v:+a.cmdTotMed,c:"#2f5e94",t:rsbN(a.cmdTotMed),b:true},{l:"Toutes commandes · sans",v:+b.cmdTotMed,c:"#b8ad9c",t:rsbN(b.cmdTotMed)}].filter(x=>!isNaN(x.v)),{lw:150,bh:15})}
   out+=rsbBox("L'ORGANIQUE · EST-CE QUE ÇA FAIT MONTER LES VENTES ?",`<div class="note" style="margin:0 0 4px"><b>Ventes venues de tes réseaux sans pub</b>, semaine par semaine · en rouge : leur part dans toutes les ventes</div>`+svg+cmp)}
+ out+="<!--detail-->";
  // 0b. Ce qui s'est passé ce mois-ci (contexte)
  const ctx=(r.contexte||[]).slice(0,20);if(ctx.length){const IC={promo:["🏷️","#b50f0f"],pub:["📣","#8a8075"],email:["✉️","#7a4fb0"],calendrier:["📅","#c98a0b"],partenariat:["🤝","#0f7c8c"],produit:["📦","#2f5e94"],autre:["•","#8a8075"]};
   out+=rsbBox("CE QUI S'EST PASSÉ CE MOIS-CI",`<div style="display:flex;flex-direction:column;gap:6px">${ctx.map(c=>{const ic=IC[c.type]||IC.autre;const d=String(c.date||"");const dl=d.includes("→")?d.split("→").map(x=>+x.slice(8)).join("→")+"/"+d.slice(5,7):(d?+d.slice(8)+"/"+d.slice(5,7):"");return `<div style="display:grid;grid-template-columns:24px 66px 1fr;gap:6px;align-items:start;font-size:12px"><span style="font-size:15px;line-height:1.2">${ic[0]}</span><b class="num" style="color:${ic[1]}">${esc(dl)}</b><div><div>${esc(c.quoi||"")}</div>${c.effet?`<div style="color:var(--ink2);font-size:11px">${esc(c.effet)}</div>`:""}</div></div>`}).join("")}</div>`,"Promos, pubs, e-mailings, calendrier : ce qui peut expliquer un pic ou un creux sans que le contenu y soit pour quelque chose.")}
@@ -1894,15 +1895,46 @@ function rsbCharts(r){let out="";const ser=(r.serie||{}).ig||{},days=Object.keys
   const hr=((r.audience||{}).tt||{}).heures||[];if(hr.length){const mx=Math.max(...hr.map(h=>+h.pct||0),1);inner+=`<div class="note" style="margin:10px 0 4px"><b>Heures où ta cible est en ligne</b> (TikTok)</div><svg viewBox="0 0 340 70" width="100%" style="display:block;font-family:Poppins,sans-serif">${hr.map((h,i)=>{const bw=340/hr.length-2,bh=52*((+h.pct||0)/mx);return `<rect x="${i*(340/hr.length)+1}" y="${54-bh}" width="${bw}" height="${bh}" rx="2" fill="${+h.pct===mx?"#b50f0f":"#c98a0b"}"/>${i%4===0?`<text x="${i*(340/hr.length)+bw/2+1}" y="67" text-anchor="middle" font-size="8.5" fill="var(--ink2)">${h.h}h</text>`:""}`}).join("")}</svg>`}
   if(inner)out+=rsbBox("QUI TE SUIT",inner)}
  return out}
+const rsbNum=v=>{const m=String(v==null?"":v).replace(/\u202f|\u00a0| /g,"").match(/-?\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(",",".")):null};
+function rsbKpis(r){const k=Object.assign({},r.kpis||{});const ser=(r.serie||{}),ig=ser.ig||{},tt=ser.tt||{};const sum=(o,f)=>Object.keys(o).reduce((t,d)=>t+(+o[d][f]||0),0);
+ const sec=n=>(r.sections||[]).find(x=>new RegExp(n,"i").test(x.nom||""))||{};const tile=(sc,re)=>((sc.tiles||[]).find(t=>re.test(t.label||""))||{});
+ if(k.igAbonnes==null){const t=tile(sec("INSTAGRAM · LE COMPTE"),/abonn/i);k.igAbonnes=rsbNum(t.value)}
+ if(k.igGagnes==null&&Object.keys(ig).length)k.igGagnes=sum(ig,"fol");
+ if(k.ttAbonnes==null){const t=tile(sec("TIKTOK"),/abonn/i);k.ttAbonnes=rsbNum(t.value)}
+ if(k.ttGagnes==null&&Object.keys(tt).length)k.ttGagnes=sum(tt,"fol")||null;
+ if(k.ventesOrg==null){const c=r.canaux||{};k.ventesOrg=Object.keys(c).filter(x=>/organique/i.test(x)).reduce((t,x)=>t+(+((c[x].dernier||{}).ventes)||0),0)||rsbNum(r.ca)}
+ if(k.cmdOrg==null){const c=r.canaux||{};k.cmdOrg=Object.keys(c).filter(x=>/organique/i.test(x)).reduce((t,x)=>t+(+((c[x].dernier||{}).cmd)||0),0)||null}
+ if(k.visitesOrg==null&&Object.keys(ig).length)k.visitesOrg=sum(ig,"sessionsOrg")||null;
+ if(k.vues==null&&Object.keys(ig).length)k.vues=sum(ig,"views")||null;
+ if(k.tauxAchat==null){const t=tile(sec("RAPPORTÉ"),/taux d.achat/i);k.tauxAchat=t.value||null}
+ if(k.partVentes==null){const t=tile(sec("ORGANIQUE"),/part/i);k.partVentes=t.value||null}
+ return k}
+function rsbKpiBlock(r){const k=rsbKpis(r);const T=[];const big=(l,v,s,c)=>v!=null&&v!==""&&T.push({l,v,s,c});
+ big("Abonnés Instagram",k.igAbonnes!=null?rsbN(k.igAbonnes):null,k.igGagnes!=null?`+${rsbN(k.igGagnes)} ce mois`:"","#c2477a");
+ big("Abonnés TikTok",k.ttAbonnes!=null?rsbN(k.ttAbonnes):null,k.ttGagnes?`+${rsbN(k.ttGagnes)} ce mois`:"","#0f7c8c");
+ big("Ventes venues des réseaux, sans pub",k.ventesOrg!=null?rsbN(k.ventesOrg)+" €":null,[k.cmdOrg?rsbN(k.cmdOrg)+" commandes":"",k.partVentes?k.partVentes+" des ventes":""].filter(Boolean).join(" · "),"#2f7d4f");
+ big("Visites venues d'Instagram",k.visitesOrg!=null?rsbN(k.visitesOrg):null,k.tauxAchat?`${k.tauxAchat} achètent`:"","#2f5e94");
+ big("Vues Instagram",k.vues!=null?rsbK(k.vues):null,"sur le mois","#7a4fb0");
+ if(!T.length)return"";
+ return `<div class="fsec"><div class="fh"><b>LES CHIFFRES CLÉS</b><em>\u2726</em></div><div style="padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px">${T.map((t,i)=>`<div style="background:var(--tint);border-radius:12px;padding:10px 12px;border-left:4px solid ${t.c};${i===2?"grid-column:1 / -1":""}"><div style="font-size:10.5px;color:var(--ink2);text-transform:uppercase;letter-spacing:.4px">${esc(t.l)}</div><div class="num" style="font-weight:800;font-size:${i===2?"26px":"22px"};line-height:1.15;margin-top:2px">${esc(t.v)}</div>${t.s?`<div style="font-size:11.5px;color:${t.c};font-weight:700;margin-top:2px">${esc(t.s)}</div>`:""}</div>`).join("")}</div></div>`}
+function rsbActions(r){let A=r.actions||[];const sec=(r.sections||[]).find(x=>/^À FAIRE/i.test(x.nom||""));
+ if(!A.length&&sec){const txt=(sec.texte||[]).join("\n");A=txt.split(/\n(?=\d+\.\s)/).map(x=>x.trim()).filter(x=>/^\d+\./.test(x)).map(x=>{const m=x.match(/^\d+\.\s*\*\*(.+?)\*\*\s*:?\s*([\s\S]*)$/);return m?{titre:m[1],quoi:m[2].trim()}:{titre:x.replace(/^\d+\.\s*/,"").split(/[:.]/)[0],quoi:x.replace(/^\d+\.\s*/,"")}})}
+ const SV=r.suiviActions||[];const suivi=SV.length?`<div style="margin-top:4px"><div style="font-size:11px;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px;margin:6px 0 4px">Les actions du mois dernier</div>${SV.map(x=>`<div style="display:flex;gap:8px;font-size:12px;padding:5px 0;border-top:1px solid var(--line)"><span>${x.fait===true?"✅":x.fait===false?"❌":"➖"}</span><div><b>${mlBold(x.titre||"")}</b>${x.resultat?` · ${mlBold(x.resultat)}`:""}</div></div>`).join("")}</div>`:"";
+ if(!A.length&&!SV.length)return"";const mois=sec?(sec.nom.match(/EN (.+)$/i)||[])[1]:(r.actionsMois||"");
+ return `<div class="fsec"><div class="fh"><b>À FAIRE${mois?" EN "+esc(mois.toUpperCase()):""}</b><em>\u2726</em></div><div style="padding:12px;display:flex;flex-direction:column;gap:8px">${A.map((a,i)=>`<div style="display:grid;grid-template-columns:30px 1fr;gap:8px;background:var(--tint);border-radius:12px;padding:10px 12px"><div style="width:26px;height:26px;border-radius:50%;background:var(--nav);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px">${i+1}</div><div><div style="font-weight:800;font-size:13.5px;line-height:1.3">${mlBold(a.titre||"")}</div>${a.pourquoi?`<div style="font-size:12px;color:var(--ink2);margin-top:3px">Pourquoi : ${mlBold(a.pourquoi)}</div>`:""}${a.quoi?`<div style="font-size:12.5px;margin-top:4px;white-space:pre-line;line-height:1.5">${mlBold(a.quoi)}</div>`:""}${a.objectif?`<div style="font-size:12px;margin-top:4px;color:#2f7d4f;font-weight:700">Objectif : ${esc(a.objectif)}</div>`:""}</div></div>`).join("")}${suivi}</div></div>`}
 function renderRsBilan(){const L=(S.bilans||[]).filter(b=>b.type==="reseaux"&&!b.masque&&b.sections&&b.sections.length).sort((a,b)=>a.periode<b.periode?1:-1);
  let live="";try{live=renderIgAnalyse()}catch(e){live=""}
  const liveBox=live?`<div class="pst" style="margin-top:18px"><div class="pt" style="font-family:var(--font-d);font-size:15px;letter-spacing:1.5px">EN DIRECT · LES DERNIERS RÉELS</div></div>`+live:"";
  if(!L.length)return `<div class="empty" style="margin:16px">Le bilan réseaux du mois (Instagram + TikTok reliés aux visites et aux ventes) arrive le 1er de chaque mois vers 0 h 30.</div>`+liveBox;
  const cur=L.find(b=>b.__id===RSB_ID)||L[0];
  const nav=L.length>1?`<div class="pills" style="margin:4px 0 10px;flex-wrap:wrap">${L.map(b=>`<button class="pill${b===cur?" on":""}" data-rsb="${esc(b.__id)}" style="text-transform:capitalize">${esc(moisLabel(b.periode||""))}</button>`).join("")}</div>`:"";
- let rep=buildReport(cur);const charts=rsbCharts(cur);const i=rep.indexOf('<div class="fsec">');
- if(charts&&i>=0)rep=rep.slice(0,i)+charts+rep.slice(i);else rep+=charts;
- return nav+rep+liveBox}
+ const secs=cur.sections||[];const isOrg=s=>/ORGANIQUE/i.test(s.nom||"");const isTodo=s=>/^À FAIRE/i.test(s.nom||"");
+ const head=buildReport(Object.assign({},cur,{sections:secs.filter(isOrg),conclusion:""}));
+ let rest=buildReport(Object.assign({},cur,{sections:secs.filter(s=>!isOrg(s)&&!isTodo(s)),enbref:"",alertes:[]}));const j=rest.indexOf('<div class="fsec">');rest=j>=0?rest.slice(j):"";
+ const charts=rsbCharts(cur);const k=charts.indexOf("<!--detail-->");const chartsTop=k>=0?charts.slice(0,k):charts,chartsRest=k>=0?charts.slice(k):"";
+ const i=head.indexOf('<div class="fsec">');const top=(i>=0?head.slice(0,i):head)+rsbKpiBlock(cur)+rsbActions(cur)+(i>=0?head.slice(i):"")+chartsTop;
+ const det=`<details class="rsb-det" style="margin-top:14px"><summary style="list-style:none;cursor:pointer;background:var(--nav);color:#fff;border-radius:12px;padding:12px 14px;font-family:var(--font-d);font-size:15px;letter-spacing:1.5px;display:flex;justify-content:space-between;align-items:center">TOUT LE DÉTAIL <span style="font-family:Poppins,sans-serif;font-size:11px;letter-spacing:0;opacity:.8">graphiques, réels, stories, audience, TikTok…</span></summary><div style="margin-top:12px">${chartsRest}${rest}${liveBox}</div></details>`;
+ return nav+top+det}
 function renderStrategie(pl){const L=(S.strategie||[]).filter(x=>x.mois).sort((a,b)=>a.mois<b.mois?1:-1);if(!L.length)return pl?"":`<div class="empty" style="margin:16px">Pas encore de stratégie. La première sera écrite pour janvier.</div>`;
  const cur=pl?(L.find(x=>x.mois===CAL_M)||L.slice().reverse().find(x=>x.mois>CAL_M)||L[0]):(L.find(x=>x.mois===STRAT_M)||L[0]);const B=t=>mlBold(String(t||"")).replace(/\n/g,"<br>");
  const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];const nomMois=m=>{const [y,mm]=m.split("-");return MOIS[+mm-1]+" "+y};
