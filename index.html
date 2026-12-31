@@ -537,6 +537,7 @@ button{font-family:var(--font);cursor:pointer}
     <button class="pill" data-f="reel">Réels <span class="bdg2 num" id="rc-reel"></span></button>
     <button class="pill" data-f="carousel">Posts <span class="bdg2 num" id="rc-carousel"></span></button>
     <button class="pill" data-f="analyse">Analyse</button>
+    <button class="pill" data-f="bilanmois">Bilan du mois</button>
     <button class="pill" data-f="strategie">Stratégie</button>
     <button class="pill" data-f="archives"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/></svg> Bilans</button>
   </div>
@@ -731,7 +732,6 @@ table.months tr:last-child td{border-bottom:none}
 <section class="view" id="v-bilan">
   <div class="pills" data-sub="bilan">
     <button class="pill on" data-f="jour">Bilan du jour</button>
-    <button class="pill" data-f="reseaux">Réseaux du mois</button>
     <button class="pill" data-f="archives"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/></svg> Archives</button>
   </div>
   <h2 class="sect-title">Bilan</h2>
@@ -1758,10 +1758,11 @@ function rsTriGrid(){if(typeof triList!=="function"||!triList().length)return ""
     const n=T.length-autres.length;return (autres.length?`<div class="tri-lb">${autres.length} réel${autres.length>1?"s":""} à trier</div><div class="tri-grid">${autres.map(thumb).join("")}</div>`:"")+`<div class="tri-lb"${autres.length?' style="margin-top:14px"':""}>${n} idée${n>1?"s":""} de ${DN[1]} · <b>choisis-en ${DK==="script"?"un":"une"} par jour</b></div>`+ds.map(d=>{const L=days[d].sort((a,b)=>(a.variante||0)-(b.variante||0));const past=d<todayStr();return `<div class="tri-day${past?" past":""}"><div class="tri-dh"><b>${esc(fmtDay(d))}</b><span class="chip" style="font-size:11px">${chosen(d)?"déjà "+DN[2]+" choisi"+(DK==="script"?"":"e"):`${L.length} idée${L.length>1?"s":""} · garde 1`}</span>${past?`<span class="chip ko" style="font-size:11px">jour passé</span>`:""}</div><div class="tri-grid">${L.map(thumb).join("")}</div></div>`}).join("")+(libre.length?`<div class="tri-lb" style="margin-top:14px">${libre.length} autre${libre.length>1?"s":""} idée${libre.length>1?"s":""} (sans jour)</div><div class="tri-grid">${libre.map(thumb).join("")}</div>`:"")}
    const grids=SUB.reseaux==="reel"?[["🎬 réel","🎬 réels",T.filter(p=>p.kind!=="script")],["🎙 script voix off","🎙 scripts voix off",T.filter(p=>p.kind==="script")]]:[[...(TRI_N[SUB.reseaux]||["proposition","propositions"]),T]];
    return grids.filter(g=>g[2].length).map(([a1,a2,L])=>`<div class="tri-lb">${L.length} ${L.length>1?a2:a1} à trier</div><div class="tri-grid">${L.map(thumb).join("")}</div>`).join("")}
-function renderReseaux(){try{triBtn()}catch(e){}try{const T={story:"#b50f0f",reel:"#7a4fb0",carousel:"#0f7c8c",pin:"#0f7c8c",analyse:"#2f7d4f",strategie:"#b4601a",archives:"#8a8075"};document.getElementById("v-reseaux").style.setProperty("--tab",T[SUB.reseaux]||"#b50f0f");const ct={story:"story",reel:"reel",carousel:"carousel"}[SUB.reseaux];if(ct&&typeof CMD_T!=="undefined"&&!window.__cmdTouched){CMD_T=ct;document.querySelectorAll("#cmd-types button").forEach(b=>b.classList.toggle("on",b.dataset.t===ct))}document.getElementById("cmd-box").style.display=(SUB.reseaux==="archives"||SUB.reseaux==="analyse"||SUB.reseaux==="strategie")?"none":""}catch(e){}const soc=S.proposals.filter(p=>p.kind!=="email");
+function renderReseaux(){try{triBtn()}catch(e){}try{const T={story:"#b50f0f",reel:"#7a4fb0",carousel:"#0f7c8c",pin:"#0f7c8c",analyse:"#2f7d4f",bilanmois:"#1f6b3a",strategie:"#b4601a",archives:"#8a8075"};document.getElementById("v-reseaux").style.setProperty("--tab",T[SUB.reseaux]||"#b50f0f");const ct={story:"story",reel:"reel",carousel:"carousel"}[SUB.reseaux];if(ct&&typeof CMD_T!=="undefined"&&!window.__cmdTouched){CMD_T=ct;document.querySelectorAll("#cmd-types button").forEach(b=>b.classList.toggle("on",b.dataset.t===ct))}document.getElementById("cmd-box").style.display=(SUB.reseaux==="archives"||SUB.reseaux==="analyse"||SUB.reseaux==="strategie"||SUB.reseaux==="bilanmois")?"none":""}catch(e){}const soc=S.proposals.filter(p=>p.kind!=="email");
  if(SUB.reseaux==="archives"){document.querySelector('[data-sub="rsview"]').style.display="none";$("#rs-stats").innerHTML="";const el=$("#rs-list");el.innerHTML=renderIgArchives();
   el.querySelectorAll("[data-igam]").forEach(b=>b.onclick=()=>{IGA_M=b.dataset.igam;IGD_OPEN=false;renderReseaux()});const bk=$("#iga-back");if(bk)bk.onclick=()=>{IGA_M=null;IGD_OPEN=false;renderReseaux()};const dt=$("#igd-tg");if(dt)dt.onclick=()=>{IGD_OPEN=!IGD_OPEN;renderReseaux()};renderCharte();return}
  if(SUB.reseaux==="analyse"){document.querySelector('[data-sub="rsview"]').style.display="none";$("#rs-stats").innerHTML="";$("#rs-list").innerHTML=renderIgAnalyse();try{renderCharte()}catch(e){}return}
+ if(SUB.reseaux==="bilanmois"){document.querySelector('[data-sub="rsview"]').style.display="none";$("#rs-stats").innerHTML="";const el=$("#rs-list");el.innerHTML=renderRsBilan();el.querySelectorAll("[data-rsb]").forEach(b=>b.onclick=()=>{RSB_ID=b.dataset.rsb;renderReseaux()});try{bindArch(el)}catch(e){}try{renderCharte()}catch(e){}return}
  if(SUB.reseaux==="strategie"){document.querySelector('[data-sub="rsview"]').style.display="none";$("#rs-stats").innerHTML="";$("#rs-list").innerHTML=renderStrategie();try{renderCharte()}catch(e){}return}
  {const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);if($("#rs-kpis"))$("#rs-kpis").innerHTML=[["À valider",soc.filter(p=>p.statut==="a_valider"||p.statut==="a_corriger").length],["Validés",soc.filter(p=>p.statut==="valide").length],["Programmés",soc.filter(p=>p.statut==="programme").length],["Publiés 7 j",soc.filter(p=>p.statut==="publie"&&(p.pubLe||p.scheduledFor||"").slice(0,10)>=wk).length]].map(k=>`<div class="pt-kpi"><b class="num">${k[1]}</b><small>${k[0]}</small></div>`).join("")}
  const isProp=p=>p.statut==="a_valider"||p.statut==="a_corriger",isProg=p=>p.statut==="valide"||p.statut==="programme",isPub=p=>p.statut==="publie";
@@ -1826,6 +1827,12 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function renderPlanStrat(){const box=$("#pl-strat");if(!box)return;box.innerHTML=renderStrategie(true);strSlide()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-stnav]");if(!b)return;const el=b.closest(".stsl"),w=b.closest(".stw");el.scrollBy({left:(+b.dataset.stnav)*(w.offsetWidth+10),behavior:"smooth"})});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-stj]");if(!b)return;const c=b.dataset.stj,k=b.dataset.k;STRAT_J[c]=+k;const box=b.closest(".stw");box.querySelectorAll("[data-stj]").forEach(x=>x.classList.toggle("on",x.dataset.k===k));box.querySelectorAll("[data-stp]").forEach(x=>x.hidden=x.dataset.k!==k)});
+let RSB_ID=null;
+function renderRsBilan(){const L=(S.bilans||[]).filter(b=>b.type==="reseaux"&&!b.masque&&b.sections&&b.sections.length).sort((a,b)=>a.periode<b.periode?1:-1);
+ if(!L.length)return `<div class="empty" style="margin:16px">Le bilan réseaux du mois (Instagram + TikTok reliés aux visites et aux ventes) arrive le 1er de chaque mois vers 8 h 30.</div>`;
+ const cur=L.find(b=>b.__id===RSB_ID)||L[0];
+ const nav=L.length>1?`<div class="pills" style="margin:4px 0 10px;flex-wrap:wrap">${L.map(b=>`<button class="pill${b===cur?" on":""}" data-rsb="${esc(b.__id)}" style="text-transform:capitalize">${esc(moisLabel(b.periode||""))}</button>`).join("")}</div>`:"";
+ return nav+buildReport(cur)}
 function renderStrategie(pl){const L=(S.strategie||[]).filter(x=>x.mois).sort((a,b)=>a.mois<b.mois?1:-1);if(!L.length)return pl?"":`<div class="empty" style="margin:16px">Pas encore de stratégie. La première sera écrite pour janvier.</div>`;
  const cur=pl?(L.find(x=>x.mois===CAL_M)||L.slice().reverse().find(x=>x.mois>CAL_M)||L[0]):(L.find(x=>x.mois===STRAT_M)||L[0]);const B=t=>mlBold(String(t||"")).replace(/\n/g,"<br>");
  const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];const nomMois=m=>{const [y,mm]=m.split("-");return MOIS[+mm-1]+" "+y};
@@ -2420,20 +2427,18 @@ function renderArchive(){const el=$("#bl-report");if(!el)return;const bs=[...S.b
  if(blNav.month){const mk=blNav.month;
   const inM=bs.filter(b=>blMonth(b)===mk);
   const mois=inM.filter(b=>b.type==="mois");
-  const rs=inM.filter(b=>b.type==="reseaux");
   const sem=inM.filter(b=>b.type==="semaine").sort((a,b)=>a.periode<b.periode?1:-1);
   const jours=inM.filter(b=>b.type==="jour").sort((a,b)=>a.periode<b.periode?1:-1);
   const item=(b,ico,cl)=>`<div class="fitem c-${cl}" data-open="${esc(b.__id)}"><span class="fi">${ico}</span><div style="flex:1;min-width:0"><b>${esc(b.titre||"")}</b>${b.ca?`<span class="num" style="color:var(--ink2)"> · ${esc(b.ca)}</span>`:""}</div><span style="color:var(--ink2)">${(b.sections&&b.sections.length)?"›":"📨"}</span></div>`;
   el.innerHTML=`<button class="btn sm ghost" data-bk="root">← Archives</button>
    <h3 style="font-family:var(--font-d);font-weight:400;font-size:24px;margin:10px 0 12px;text-transform:capitalize">${IC.folder} ${esc(moisLabel(mk))}</h3>`
    +(mois.length?`<div class="fgroup"><div class="fgh rouge">LE MOIS COMPLET</div>${mois.map(b=>item(b,"📕","rouge")).join("")}</div>`:"")
-   +(rs.length?`<div class="fgroup"><div class="fgh vert">LES RÉSEAUX</div>${rs.map(b=>item(b,"📗","vert")).join("")}</div>`:"")
    +(sem.length?`<div class="fgroup"><div class="fgh bleu">LES SEMAINES</div>${sem.map(b=>item(b,"📘","bleu")).join("")}</div>`:"")
    +(jours.length?`<div class="fgroup"><div class="fgh ocre">JOUR PAR JOUR</div>${jours.map(b=>item(b,"📙","ocre")).join("")}</div>`:"");
   bindArch(el);return}
- if(SUB.bilan!=="archives"){const ty=SUB.bilan==="semaine"?"semaine":SUB.bilan==="mois"?"mois":SUB.bilan==="reseaux"?"reseaux":"jour";const latest=bs.filter(b=>b.type===ty&&b.sections&&b.sections.length).sort((a,b)=>a.periode<b.periode?1:-1)[0];
-  el.innerHTML=latest?buildReport(latest):`<div class="empty" style="margin:10px 0">${ty==="semaine"?"Le bilan de la semaine arrive le lundi vers 00 h 15.":ty==="reseaux"?"Le bilan réseaux du mois (Instagram + TikTok reliés aux ventes) arrive le 1er du mois vers 8 h 30.":ty==="mois"?"Le bilan du mois arrive le 1er vers 00 h 15.":"Le premier bilan du jour arrive cette nuit vers 00 h 10."}</div>`;bindArch(el);return}
- const byM={};bs.forEach(b=>{const k=blMonth(b);if(k.length===7)(byM[k]=byM[k]||[]).push(b)});
+ if(SUB.bilan!=="archives"){const ty=SUB.bilan==="semaine"?"semaine":SUB.bilan==="mois"?"mois":"jour";const latest=bs.filter(b=>b.type===ty&&b.sections&&b.sections.length).sort((a,b)=>a.periode<b.periode?1:-1)[0];
+  el.innerHTML=latest?buildReport(latest):`<div class="empty" style="margin:10px 0">${ty==="semaine"?"Le bilan de la semaine arrive le lundi vers 00 h 15.":ty==="mois"?"Le bilan du mois arrive le 1er vers 00 h 15.":"Le premier bilan du jour arrive cette nuit vers 00 h 10."}</div>`;bindArch(el);return}
+ const byM={};bs.filter(b=>b.type!=="reseaux").forEach(b=>{const k=blMonth(b);if(k.length===7)(byM[k]=byM[k]||[]).push(b)});
  const keys=Object.keys(byM).sort().reverse();const cur=todayStr().slice(0,7);
  el.innerHTML=`<div class="folder annee" data-year="1" style="margin-top:14px"><div class="fname">${IC.folder} Année ${esc(todayStr().slice(0,4))}</div><div class="fcount">L'argent complet — TTC, HT et net, mois par mois</div></div>`
  +(keys.length?`<div class="folders">${keys.map(k=>{const n=byM[k].length;const isCur=k===cur;
@@ -3232,7 +3237,7 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
  db.collection("mailsUrgents").onSnapshot(s=>{S.mails=docsOf(s);renderMails();try{renderAuto()}catch(_){}});
  db.collection("bibliotheque").onSnapshot(s=>{S.biblio=docsOf(s);renderBiblio()});
  db.doc("tastes/charter").onSnapshot(doc=>{const v=(typeof doc.data==="function")?doc.data():doc;S.charte=(v&&v.regles)||[];renderReseaux()});
- db.collection("bilans").onSnapshot(s=>{S.bilans=docsOf(s);renderBilan();renderToday();renderClub()});
+ db.collection("bilans").onSnapshot(s=>{S.bilans=docsOf(s);renderBilan();renderToday();renderClub();try{if(SUB.reseaux==="bilanmois")renderReseaux()}catch(_){}});
 }catch(e){renderAll()}})();
 
 
@@ -3572,7 +3577,7 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="tri-ov"){triCl
 </script>
 <style>
 #v-reseaux{--tab:#b50f0f}
-#v-reseaux .pills .pill[data-f="story"]{--c:#b50f0f}#v-reseaux .pills .pill[data-f="reel"]{--c:#7a4fb0}#v-reseaux .pills .pill[data-f="carousel"]{--c:#0f7c8c}#v-reseaux .pills .pill[data-f="analyse"]{--c:#2f7d4f}#v-reseaux .pills .pill[data-f="strategie"]{--c:#b4601a}#v-reseaux .pills .pill[data-f="archives"]{--c:#8a8075}
+#v-reseaux .pills .pill[data-f="story"]{--c:#b50f0f}#v-reseaux .pills .pill[data-f="reel"]{--c:#7a4fb0}#v-reseaux .pills .pill[data-f="carousel"]{--c:#0f7c8c}#v-reseaux .pills .pill[data-f="analyse"]{--c:#2f7d4f}#v-reseaux .pills .pill[data-f="bilanmois"]{--c:#1f6b3a}#v-reseaux .pills .pill[data-f="strategie"]{--c:#b4601a}#v-reseaux .pills .pill[data-f="archives"]{--c:#8a8075}
 #v-reseaux .pills .pill{color:var(--c)!important}
 #v-reseaux .pills .pill.on{background:var(--c)!important;color:#fff!important}
 #v-reseaux .pills .pill .bdg2{background:var(--c)!important;color:#fff}
