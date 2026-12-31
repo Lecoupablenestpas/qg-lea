@@ -2609,20 +2609,23 @@ function yearHTML(){const bs=S.bilans;const year=todayStr().slice(0,4);
  const cur=todayStr().slice(0,7);
  if(cur.slice(0,4)===year){const ms=S.metrics.filter(m=>(m.date||"").slice(0,7)===cur);
   if(ms.length){const t=ms.reduce((s,m)=>s+(+m.sales||0),0);
-   const latest=bs.filter(b=>b.type==="jour"&&b.objectif&&b.objectif.value).sort((a,b)=>a.periode<b.periode?1:-1)[0];
+   const latest=bs.filter(b=>b.type==="jour"&&b.objectif&&b.objectif.value&&String(b.periode||"").slice(0,7)===cur).sort((a,b)=>a.periode<b.periode?1:-1)[0];
    const pn=latest?parseEuro(latest.objectif.value):null;
    const ht=t*0.83363;
    rows[cur]={nom:moisLabel(cur).split(" ")[0],ttc:eur(t),ht:eur(ht)+"*",net:"—",poche:pn!=null?eur(pn):"—",cur:true,ttcN:t,htN:ht,netN:null,pocheN:pn}}}
  Object.keys(rows).forEach(k=>{const imp=pubImpact(k);const ht=pubOfMonth(k).reduce((t,p)=>t+pubHT(p),0);const r=rows[k];if(imp>0&&r.pocheN!=null){r.pocheN=r.pocheN-imp;r.poche=eur(r.pocheN)+" 📣"}if(ht>0&&r.netN!=null){r.netN=r.netN-ht;r.net=eur(r.netN)+" 📣"}});
+ if(!rows[cur])rows[cur]={nom:moisLabel(cur).split(" ")[0],ttc:"—",ht:"—",net:"—",poche:"—",cur:true,ttcN:null,htN:null,netN:null,pocheN:null};
  const keys=Object.keys(rows).sort();
- let tT=0,tH=0,tN=0,tP=0,hasH=false,hasP=false;
- keys.forEach(k=>{const r=rows[k];if(r.ttcN)tT+=r.ttcN;if(r.htN){tH+=r.htN;hasH=true}if(r.netN)tN+=r.netN;if(r.pocheN){tP+=r.pocheN;hasP=true}});
- const ys=[...new Set(keys.map(k=>k.slice(0,4)))];const titre=ys.length>1?"Années "+ys[0]+" – "+ys[ys.length-1]:"Année "+(ys[0]||year);
- return `<h3 style="font-family:var(--font-d);font-weight:400;font-size:24px;margin:10px 0 12px">${IC.folder} ${esc(titre)}</h3>
- <div class="fgroup"><div class="fgh">L'ARGENT · MOIS PAR MOIS</div><div class="mwrap" style="padding:4px 14px 10px"><table class="months yr"><thead><tr><th>Mois</th><th>TTC</th><th>HT</th><th>Net av. IS</th><th style="color:var(--ok)">Poche</th></tr></thead><tbody>`
- +keys.map(k=>{const r=rows[k];const ab=MOIS_AB[(r.nom||"").toLowerCase()]||r.nom;return `<tr${r.cur?' style="color:var(--ok);font-weight:600"':''}><td>${esc(ab)}${r.cur?" 🟢":""}</td><td class="num">${esc(r.ttc)}</td><td class="num">${esc(r.ht)}</td><td class="num">${esc(r.net)}</td><td class="num" style="color:var(--ok);font-weight:600">${esc(r.poche)}</td></tr>`}).join("")
- +`<tr style="font-weight:700;border-top:2px solid var(--ink)"><td style="font-family:var(--font-d);letter-spacing:1px;font-weight:400">TOTAL</td><td class="num">${eur(tT)}</td><td class="num">${hasH?eur(tH)+"*":"\u2014"}</td><td class="num">${eur(tN)}</td><td class="num" style="color:var(--ok)">${hasP?eur(tP):"\u2014"}</td></tr>`
- +`</tbody></table></div></div>`}
+ const ys=[...new Set(keys.map(k=>k.slice(0,4)))];
+ const tbl=y=>{const ks=keys.filter(k=>k.slice(0,4)===y);
+  let tT=0,tH=0,tN=0,tP=0,hasH=false,hasP=false;
+  ks.forEach(k=>{const r=rows[k];if(r.ttcN)tT+=r.ttcN;if(r.htN){tH+=r.htN;hasH=true}if(r.netN)tN+=r.netN;if(r.pocheN){tP+=r.pocheN;hasP=true}});
+  return `<div class="fgroup"><div class="fgh">L'ARGENT \u00b7 ${esc(y)} \u00b7 MOIS PAR MOIS</div><div class="mwrap" style="padding:4px 14px 10px"><table class="months yr"><thead><tr><th>Mois</th><th>TTC</th><th>HT</th><th>Net av. IS</th><th style="color:var(--ok)">Poche</th></tr></thead><tbody>`
+  +ks.map(k=>{const r=rows[k];const ab=MOIS_AB[(r.nom||"").toLowerCase()]||r.nom;return `<tr${r.cur?' style="color:var(--ok);font-weight:600"':''}><td>${esc(ab)}${r.cur?" 🟢":""}</td><td class="num">${esc(r.ttc)}</td><td class="num">${esc(r.ht)}</td><td class="num">${esc(r.net)}</td><td class="num" style="color:var(--ok);font-weight:600">${esc(r.poche)}</td></tr>`}).join("")
+  +`<tr style="font-weight:700;border-top:2px solid var(--ink)"><td style="font-family:var(--font-d);letter-spacing:1px;font-weight:400">TOTAL ${esc(y)}</td><td class="num">${eur(tT)}</td><td class="num">${hasH?eur(tH)+"*":"\u2014"}</td><td class="num">${eur(tN)}</td><td class="num" style="color:var(--ok)">${hasP?eur(tP):"\u2014"}</td></tr>`
+  +`</tbody></table></div></div>`};
+ const hd=t=>`<h3 style="font-family:var(--font-d);font-weight:400;font-size:24px;margin:10px 0 12px">${IC.folder} ${esc(t)}</h3>`;
+ return ys.map(y=>y<year?`<details style="margin:10px 0 14px"><summary style="cursor:pointer;font-family:var(--font-d);font-size:24px;list-style:none">${IC.folder} ${esc(y)} <span style="font-size:13px;color:var(--ink2)">\u00b7 touche pour ouvrir</span></summary>${tbl(y)}</details>`:hd(y)+tbl(y)).join("")}
 function jaugeHTML(o){const net=parseEuro(o.value)||0;const out=o.sortie?(parseEuro(o.sortie)||0):0;
  const gp=(net+out)>0?Math.round(net/(net+out)*100):100;
  return `<div class="panel" style="margin:10px 0 12px;border:1.5px solid rgba(31,122,69,.35);background:rgba(31,122,69,.07)">
