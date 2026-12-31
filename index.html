@@ -2477,7 +2477,7 @@ function buildReport(r0){
  if(r.enbref)out+=`<div class="pnote jaune" style="transform:rotate(-0.5deg);margin:18px 0 14px;font-size:13px"><span class="tape"></span><div class="pn" style="font-size:15px;letter-spacing:1.5px">EN BREF</div><div style="white-space:pre-line;line-height:1.6">${mlBold(r.enbref)}</div></div>`;
  const noPt=n=>String(n||"").replace(/\s*\((?:cf\.?\s*)?points?\s[^)]*\)/gi,"").replace(/\s{2,}/g," ").trim();
  const sections=(r.sections||[]).map(s=>({nom:s.nom,rows:(s.tiles||[]).map(t=>t&&t.note?Object.assign({},t,{note:noPt(t.note)}):t),texte:s.texte}));
- if(r.objectif){const p=r.periode||"";const imp=r.type==="jour"&&p?pubHTin(p.slice(0,7),p)*POCHE_K:0;const base=parseEuro(r.objectif.value)||0;out+=jaugeHTML(imp>0?Object.assign({},r.objectif,{value:"≈ "+eur(base-imp),label:(r.objectif.label||"Dans ta poche")+" · pub déduite",pct:Math.round((base-imp)/30)}):r.objectif);if(imp>0)out+=`<div class="note" style="margin:-6px 0 12px">Avant pub : ${esc(r.objectif.value)} · pub du mois jusqu'à ce jour : − ${eur(imp)} dans ta poche.</div>`}
+ if(r.objectif){const p=r.periode||"";const imp=r.type==="jour"&&p?pubHTin(p.slice(0,7),p)*POCHE_K:(r.type==="mois"?(()=>{const g=pubRange(r);return g?pubHTin(g[0],g[1])*POCHE_K:0})():0);const base=parseEuro(r.objectif.value)||0;out+=jaugeHTML(imp>0?Object.assign({},r.objectif,{value:"≈ "+eur(base-imp),label:(r.objectif.label||"Dans ta poche")+" · pub déduite",pct:Math.round((base-imp)/30)}):r.objectif);if(imp>0)out+=`<div class="note" style="margin:-6px 0 12px">Avant pub : ${esc(r.objectif.value)} · ${r.type==="mois"?"pub du mois":"pub du mois jusqu'à ce jour"} : − ${eur(imp)} dans ta poche.</div>`}
  (r.alertes||[]).forEach(a=>{out+=`<div class="albox ${a.ton==="rouge"?"rouge":"orange"}">${esc(a.texte||"")}</div>`});
  const moneyGreen=l=>/dans ta poche|net apr\u00e8s imp\u00f4t/i.test(l||"");
  sections.forEach(s=>{if(!s.rows.length&&!(s.texte&&s.texte.length))return;
@@ -2596,8 +2596,9 @@ function yearHTML(){const bs=S.bilans;const year=todayStr().slice(0,4);
  const moisDocs=bs.filter(b=>b.type==="mois");
  const histDoc=moisDocs.filter(b=>b.historique&&b.historique.length).sort((a,b)=>a.periode<b.periode?1:-1)[0];
  const rows={};
+ const hY=histDoc?+String(histDoc.periode||"").slice(0,4):+year,hM=histDoc?+String(histDoc.periode||"").slice(5,7):12;
  ((histDoc&&histDoc.historique)||[]).forEach(hh=>{const n=MOIS_NUM[(hh.mois||"").toLowerCase()];if(!n)return;
-  rows[year+"-"+String(n).padStart(2,"0")]={nom:hh.mois,ttc:eur(hh.ttc),ht:hh.ht!=null?eur(hh.ht)+(hh.htEst?"*":""):"—",net:eur(hh.benef),poche:hh.poche!=null?eur(hh.poche):"—",ttcN:+hh.ttc||0,htN:hh.ht!=null?+hh.ht:null,netN:+hh.benef||0,pocheN:hh.poche!=null?+hh.poche:null}});
+  rows[(n<=hM?hY:hY-1)+"-"+String(n).padStart(2,"0")]={nom:hh.mois,ttc:eur(hh.ttc),ht:hh.ht!=null?eur(hh.ht)+(hh.htEst?"*":""):"—",net:eur(hh.benef),poche:hh.poche!=null?eur(hh.poche):"—",ttcN:+hh.ttc||0,htN:hh.ht!=null?+hh.ht:null,netN:+hh.benef||0,pocheN:hh.poche!=null?+hh.poche:null}});
  moisDocs.forEach(d=>{const k=d.periode;if(!k||!d.sections)return;
   const r=rows[k]||(rows[k]={nom:moisLabel(k).split(" ")[0],ttc:"—",ht:"—",net:"—",poche:"—",ttcN:null,htN:null,netN:null,pocheN:null});
   const ttc=tileVal(d,/ventes ttc/),ht=tileVal(d,/ventes ht/),ben=tileVal(d,/b\u00e9n\u00e9fice/),po=tileVal(d,/dans ta poche/);
@@ -2616,7 +2617,8 @@ function yearHTML(){const bs=S.bilans;const year=todayStr().slice(0,4);
  const keys=Object.keys(rows).sort();
  let tT=0,tH=0,tN=0,tP=0,hasH=false,hasP=false;
  keys.forEach(k=>{const r=rows[k];if(r.ttcN)tT+=r.ttcN;if(r.htN){tH+=r.htN;hasH=true}if(r.netN)tN+=r.netN;if(r.pocheN){tP+=r.pocheN;hasP=true}});
- return `<h3 style="font-family:var(--font-d);font-weight:400;font-size:24px;margin:10px 0 12px">${IC.folder} Année ${esc(year)}</h3>
+ const ys=[...new Set(keys.map(k=>k.slice(0,4)))];const titre=ys.length>1?"Années "+ys[0]+" – "+ys[ys.length-1]:"Année "+(ys[0]||year);
+ return `<h3 style="font-family:var(--font-d);font-weight:400;font-size:24px;margin:10px 0 12px">${IC.folder} ${esc(titre)}</h3>
  <div class="fgroup"><div class="fgh">L'ARGENT · MOIS PAR MOIS</div><div class="mwrap" style="padding:4px 14px 10px"><table class="months yr"><thead><tr><th>Mois</th><th>TTC</th><th>HT</th><th>Net av. IS</th><th style="color:var(--ok)">Poche</th></tr></thead><tbody>`
  +keys.map(k=>{const r=rows[k];const ab=MOIS_AB[(r.nom||"").toLowerCase()]||r.nom;return `<tr${r.cur?' style="color:var(--ok);font-weight:600"':''}><td>${esc(ab)}${r.cur?" 🟢":""}</td><td class="num">${esc(r.ttc)}</td><td class="num">${esc(r.ht)}</td><td class="num">${esc(r.net)}</td><td class="num" style="color:var(--ok);font-weight:600">${esc(r.poche)}</td></tr>`}).join("")
  +`<tr style="font-weight:700;border-top:2px solid var(--ink)"><td style="font-family:var(--font-d);letter-spacing:1px;font-weight:400">TOTAL</td><td class="num">${eur(tT)}</td><td class="num">${hasH?eur(tH)+"*":"\u2014"}</td><td class="num">${eur(tN)}</td><td class="num" style="color:var(--ok)">${hasP?eur(tP):"\u2014"}</td></tr>`
