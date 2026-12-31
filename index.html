@@ -731,6 +731,7 @@ table.months tr:last-child td{border-bottom:none}
 <section class="view" id="v-bilan">
   <div class="pills" data-sub="bilan">
     <button class="pill on" data-f="jour">Bilan du jour</button>
+    <button class="pill" data-f="reseaux">Réseaux du mois</button>
     <button class="pill" data-f="archives"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/></svg> Archives</button>
   </div>
   <h2 class="sect-title">Bilan</h2>
@@ -880,8 +881,8 @@ table.months tr:last-child td{border-bottom:none}
 .folder.annee{background:var(--ok);border-color:var(--ok);cursor:pointer}
 .folder.annee::before{background:var(--ok);border-color:var(--ok)}
 .folder.annee .fname{color:#fff}.folder.annee .fcount{color:rgba(255,255,255,.85)}
-.fgh.rouge{background:#9e1c15}.fgh.bleu{background:#2f5e94}.fgh.ocre{background:#9a5a10}
-.fitem.c-rouge{box-shadow:inset 4px 0 0 #b50f0f}.fitem.c-bleu{box-shadow:inset 4px 0 0 #3c70b0}.fitem.c-ocre{box-shadow:inset 4px 0 0 #c98a0b}
+.fgh.rouge{background:#9e1c15}.fgh.bleu{background:#2f5e94}.fgh.ocre{background:#9a5a10}.fgh.vert{background:#1f6b3a}
+.fitem.c-rouge{box-shadow:inset 4px 0 0 #b50f0f}.fitem.c-bleu{box-shadow:inset 4px 0 0 #3c70b0}.fitem.c-ocre{box-shadow:inset 4px 0 0 #c98a0b}.fitem.c-vert{box-shadow:inset 4px 0 0 #2e8b57}
 .folders{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
 .folder{position:relative;background:var(--tint);border:1.5px solid var(--line);border-radius:0 14px 14px 14px;padding:22px 14px 12px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-top:11px}
 .folder::before{content:"";position:absolute;top:-12px;left:-1.5px;width:46%;height:12px;background:var(--tint);border:1.5px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0}
@@ -2419,17 +2420,19 @@ function renderArchive(){const el=$("#bl-report");if(!el)return;const bs=[...S.b
  if(blNav.month){const mk=blNav.month;
   const inM=bs.filter(b=>blMonth(b)===mk);
   const mois=inM.filter(b=>b.type==="mois");
+  const rs=inM.filter(b=>b.type==="reseaux");
   const sem=inM.filter(b=>b.type==="semaine").sort((a,b)=>a.periode<b.periode?1:-1);
   const jours=inM.filter(b=>b.type==="jour").sort((a,b)=>a.periode<b.periode?1:-1);
   const item=(b,ico,cl)=>`<div class="fitem c-${cl}" data-open="${esc(b.__id)}"><span class="fi">${ico}</span><div style="flex:1;min-width:0"><b>${esc(b.titre||"")}</b>${b.ca?`<span class="num" style="color:var(--ink2)"> · ${esc(b.ca)}</span>`:""}</div><span style="color:var(--ink2)">${(b.sections&&b.sections.length)?"›":"📨"}</span></div>`;
   el.innerHTML=`<button class="btn sm ghost" data-bk="root">← Archives</button>
    <h3 style="font-family:var(--font-d);font-weight:400;font-size:24px;margin:10px 0 12px;text-transform:capitalize">${IC.folder} ${esc(moisLabel(mk))}</h3>`
    +(mois.length?`<div class="fgroup"><div class="fgh rouge">LE MOIS COMPLET</div>${mois.map(b=>item(b,"📕","rouge")).join("")}</div>`:"")
+   +(rs.length?`<div class="fgroup"><div class="fgh vert">LES RÉSEAUX</div>${rs.map(b=>item(b,"📗","vert")).join("")}</div>`:"")
    +(sem.length?`<div class="fgroup"><div class="fgh bleu">LES SEMAINES</div>${sem.map(b=>item(b,"📘","bleu")).join("")}</div>`:"")
    +(jours.length?`<div class="fgroup"><div class="fgh ocre">JOUR PAR JOUR</div>${jours.map(b=>item(b,"📙","ocre")).join("")}</div>`:"");
   bindArch(el);return}
- if(SUB.bilan!=="archives"){const ty=SUB.bilan==="semaine"?"semaine":SUB.bilan==="mois"?"mois":"jour";const latest=bs.filter(b=>b.type===ty&&b.sections&&b.sections.length).sort((a,b)=>a.periode<b.periode?1:-1)[0];
-  el.innerHTML=latest?buildReport(latest):`<div class="empty" style="margin:10px 0">${ty==="semaine"?"Le bilan de la semaine arrive le lundi vers 00 h 15.":ty==="mois"?"Le bilan du mois arrive le 1er vers 00 h 15.":"Le premier bilan du jour arrive cette nuit vers 00 h 10."}</div>`;bindArch(el);return}
+ if(SUB.bilan!=="archives"){const ty=SUB.bilan==="semaine"?"semaine":SUB.bilan==="mois"?"mois":SUB.bilan==="reseaux"?"reseaux":"jour";const latest=bs.filter(b=>b.type===ty&&b.sections&&b.sections.length).sort((a,b)=>a.periode<b.periode?1:-1)[0];
+  el.innerHTML=latest?buildReport(latest):`<div class="empty" style="margin:10px 0">${ty==="semaine"?"Le bilan de la semaine arrive le lundi vers 00 h 15.":ty==="reseaux"?"Le bilan réseaux du mois (Instagram + TikTok reliés aux ventes) arrive le 1er du mois vers 8 h 30.":ty==="mois"?"Le bilan du mois arrive le 1er vers 00 h 15.":"Le premier bilan du jour arrive cette nuit vers 00 h 10."}</div>`;bindArch(el);return}
  const byM={};bs.forEach(b=>{const k=blMonth(b);if(k.length===7)(byM[k]=byM[k]||[]).push(b)});
  const keys=Object.keys(byM).sort().reverse();const cur=todayStr().slice(0,7);
  el.innerHTML=`<div class="folder annee" data-year="1" style="margin-top:14px"><div class="fname">${IC.folder} Année ${esc(todayStr().slice(0,4))}</div><div class="fcount">L'argent complet — TTC, HT et net, mois par mois</div></div>`
@@ -3237,7 +3240,7 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
 function gsItems(){const I=[];const K={story:"Story",reel:"Réel",email:"E-mail",script:"Script voix off",carousel:"Post",post:"Post",pin:"Pinterest"};
  (S.partners||[]).forEach(p=>I.push({g:"Partenaires",t:ptName(p),d:[p.nom,p.statut].filter(Boolean).join(" · "),txt:JSON.stringify(p),go:()=>{location.hash="#partenariats";setTimeout(()=>ptOpen(p.__id),80)}}));
  (S.proposals||[]).filter(p=>p.statut!=="pause"&&p.statut!=="refuse").forEach(p=>I.push({g:K[p.kind]||"Proposition",t:p.titre||"",d:[p.hook,(SLABEL[p.statut]||[p.statut])[0]].filter(Boolean).join(" · "),txt:[p.titre,p.hook,p.corps].join(" "),go:()=>{location.hash=p.kind==="email"?"#emailing":"#reseaux"}}));
- (S.bilans||[]).forEach(b=>I.push({g:"Bilans",t:b.titre||b.periode||"",d:[b.type==="jour"?"Bilan du jour":b.type==="semaine"?"Bilan de la semaine":"Bilan du mois",b.ca?("ventes "+b.ca):""].filter(Boolean).join(" · "),txt:[b.titre,b.periode,b.enbref,b.conclusion].join(" "),go:()=>{location.hash="#bilan"}}));
+ (S.bilans||[]).forEach(b=>I.push({g:"Bilans",t:b.titre||b.periode||"",d:[b.type==="jour"?"Bilan du jour":b.type==="semaine"?"Bilan de la semaine":b.type==="reseaux"?"Bilan réseaux du mois":"Bilan du mois",b.ca?("ventes "+b.ca):""].filter(Boolean).join(" · "),txt:[b.titre,b.periode,b.enbref,b.conclusion].join(" "),go:()=>{location.hash="#bilan"}}));
  const c=S.clubFins;if(c&&c.fins)c.fins.forEach(f=>I.push({g:"Abonnés Club (fin de formule)",t:f.prenom||"",d:[f.email,f.commande,f.repris?"a repris":"n'a pas repris"].filter(Boolean).join(" · "),txt:[f.prenom,f.email,f.commande].join(" "),go:()=>{location.hash="#bilan"}}));
  return I}
 let GS=[];
