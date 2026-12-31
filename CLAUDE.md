@@ -64,7 +64,7 @@ Ce dépôt est **public**. N'y mets jamais de clé, de mot de passe, de donnée 
 | Traiter les mails (skill) | trig_01MRXkhnQja5vzaicn7pcABs | — | — |
 | Publication Instagram + TikTok du soir | trig_01XsYxTJ6ptPZERP2QsmA7et | 17h40 | Fable |
 | Stratégie du mois | trig_01BXC4TmKJrTKLFoj9x9T7Gy | le 28, 6h17 | Fable |
-| Bilan réseaux du mois | trig_01HpxLyGgH9qdsZn6TeVpZDu | le 1er, 8h23 | Fable |
+| Bilan réseaux du mois | trig_01HpxLyGgH9qdsZn6TeVpZDu | le 1er, 0h01 | Fable |
 | Fournée de la semaine (stories par jour, 4 e-mails, 10 scripts) | trig_016HLeJA3k6yHnaEnuNRsGAF | dimanche 8h47 | Opus |
 
 Notes :

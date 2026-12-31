@@ -1893,7 +1893,7 @@ function rsbCharts(r){let out="";const ser=(r.serie||{}).ig||{},days=Object.keys
 function renderRsBilan(){const L=(S.bilans||[]).filter(b=>b.type==="reseaux"&&!b.masque&&b.sections&&b.sections.length).sort((a,b)=>a.periode<b.periode?1:-1);
  let live="";try{live=renderIgAnalyse()}catch(e){live=""}
  const liveBox=live?`<div class="pst" style="margin-top:18px"><div class="pt" style="font-family:var(--font-d);font-size:15px;letter-spacing:1.5px">EN DIRECT · LES DERNIERS RÉELS</div></div>`+live:"";
- if(!L.length)return `<div class="empty" style="margin:16px">Le bilan réseaux du mois (Instagram + TikTok reliés aux visites et aux ventes) arrive le 1er de chaque mois vers 8 h 30.</div>`+liveBox;
+ if(!L.length)return `<div class="empty" style="margin:16px">Le bilan réseaux du mois (Instagram + TikTok reliés aux visites et aux ventes) arrive le 1er de chaque mois vers 0 h 30.</div>`+liveBox;
  const cur=L.find(b=>b.__id===RSB_ID)||L[0];
  const nav=L.length>1?`<div class="pills" style="margin:4px 0 10px;flex-wrap:wrap">${L.map(b=>`<button class="pill${b===cur?" on":""}" data-rsb="${esc(b.__id)}" style="text-transform:capitalize">${esc(moisLabel(b.periode||""))}</button>`).join("")}</div>`:"";
  let rep=buildReport(cur);const charts=rsbCharts(cur);const i=rep.indexOf('<div class="fsec">');
