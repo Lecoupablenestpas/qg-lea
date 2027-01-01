@@ -2553,6 +2553,26 @@ let blNav={month:null,id:null};
 const MOIS_FR=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 function moisLabel(k){const p=k.split("-");return (MOIS_FR[+p[1]-1]||"")+" "+p[0]}
 function blMonth(b){const p=String(b.periode||"");if(b.type==="semaine"&&/^\d{4}-\d{2}-\d{2}$/.test(p))return addDays(p,6).slice(0,7);return p.slice(0,7)}
+function anneeChart(c){const W=340,Hh=205,B=172,MH=135,mx=Math.max(...c.map(x=>x.ttc)),k=v=>(v/1000).toFixed(1).replace(".",",")+"k";let o=`<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:auto;display:block" role="img" aria-label="Ventes et poche mois par mois">`;
+ c.forEach((x,i)=>{const x0=12+i*46,h1=Math.max(1,x.ttc/mx*MH),h2=Math.max(1,(x.apres!=null?x.apres:x.poche)/mx*MH);
+  o+=`<rect x="${x0}" y="${B-h1}" width="18" height="${h1}" rx="2" fill="#c9bfae"/><rect x="${x0+20}" y="${B-h2}" width="18" height="${h2}" rx="2" fill="#2e8b57"/>`
+   +`<text x="${x0+9}" y="${B-h1-3}" font-size="8" text-anchor="middle" fill="#6b6354">${k(x.ttc)}</text><text x="${x0+29}" y="${B-h2-3}" font-size="8" text-anchor="middle" fill="#1f6b41" font-weight="700">${k(x.apres!=null?x.apres:x.poche)}</text>`
+   +`<text x="${x0+19}" y="${B+14}" font-size="9.5" text-anchor="middle" fill="#2b2416">${esc(x.m)}</text>`});
+ return o+`<line x1="6" x2="${W-6}" y1="${B}" y2="${B}" stroke="#d9d0bf"/></svg><div style="display:flex;gap:14px;font-size:11px;color:var(--ink2);padding:4px 14px 10px"><span><i style="display:inline-block;width:10px;height:10px;background:#c9bfae;border-radius:2px;margin-right:4px"></i>Ventes TTC</span><span><i style="display:inline-block;width:10px;height:10px;background:#2e8b57;border-radius:2px;margin-right:4px"></i>Dans ta poche (après pub Meta)</span></div>`}
+function anneeHTML(d){const P=t=>`<p style="margin:0;padding:10px 14px;font-size:13px;line-height:1.5;border-bottom:1px solid var(--line)">${mlBold(t).replace(/\n/g,"<br>")}</p>`;
+ const F=(t,inner)=>`<div class="fsec"><div class="fh"><b>${esc(t)}</b></div>${inner}</div>`;
+ const tbl=t=>`<div style="overflow-x:auto;border-bottom:1px solid var(--line)"><table class="months"><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${t.rows.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' style="font-weight:700"':""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+ const tiles=a=>`<div class="fgrid">${a.map(t=>`<div class="gcell"><div class="gl">${esc(t.label)}</div><div class="gv">${esc(t.value)}</div><div class="gp">${esc(t.note||"")}</div></div>`).join("")}</div>`;
+ const col={ok:"#2e8b57",mid:"#e0a030",ko:"#c0392b"};
+ let o=`<div class="rep-h"><div class="rt">${esc(d.titre||"Bilan annuel")}</div><div class="rc">${esc(d.compare||"")}</div></div>`;
+ if(d.enbref)o+=`<div class="pnote jaune" style="margin:14px 0"><div class="tape"></div><b style="font-family:var(--font-d);letter-spacing:1.5px;font-weight:400">EN BREF</b><div style="margin-top:6px">${mlBold(d.enbref).replace(/\n/g,"<br>")}</div></div>`;
+ if((d.kpis||[]).length)o+=F("LES CHIFFRES CLÉS",tiles(d.kpis));
+ if((d.courbe||[]).length)o+=F("MOIS PAR MOIS · VENTES ET POCHE",anneeChart(d.courbe));
+ if((d.mois||[]).length)o+=F("CE QUI S'EST PASSÉ, MOIS PAR MOIS",d.mois.map(m=>`<div style="padding:12px 14px;border-bottom:1px solid var(--line);border-left:5px solid ${col[m.ton]||"#999"}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><b style="font-family:var(--font-d);font-weight:400;font-size:18px">${esc(m.nom)}</b><span style="font-size:11.5px;font-weight:700">${esc(m.badge||"")}</span></div><div class="num" style="font-size:13px;margin-top:2px"><b>${esc(m.ttc||"")}</b> ventes · <b style="color:#1f6b41">${esc(m.poche||"")}</b> dans ta poche</div><div style="font-size:11.5px;color:var(--ink2);margin:3px 0 6px">${esc(m.stats||"")}</div><div style="font-size:13px;line-height:1.5">${mlBold(m.txt).replace(/\n/g,"<br>")}</div>${m.act?`<div style="margin-top:6px;font-size:12.5px;font-weight:700;color:#7a1f1f">→ ${esc(m.act)}</div>`:""}</div>`).join(""));
+ (d.sections||[]).forEach(s=>{o+=F(s.nom,(s.tiles?tiles(s.tiles):"")+(s.table?tbl(s.table):"")+(s.texte||[]).map(P).join(""))});
+ if((d.plan||[]).length)o+=F("PLAN 2027 · PAR ORDRE DE GAIN",`<div class="pgrid" style="padding:12px 14px">${d.plan.map((p,i)=>`<div class="pnote ${["rose","vert","bleu","jaune","rose","vert"][i%6]}"><div class="tape"></div><div><b>${esc(p.t)}</b><br>${esc(p.d)}</div></div>`).join("")}</div>`);
+ if(d.conclusion)o+=`<div class="concl" style="margin:12px 0;font-size:12px;color:var(--ink2)">${esc(d.conclusion)}</div>`;
+ return o}
 function renderArchive(){const el=$("#bl-report");if(!el)return;const bs=[...S.bilans].filter(b=>!b.masque);
  if(SUB.bilan!=="archives"){blNav.id=null;blNav.month=null;blNav.year=false}
  const byM0={};bs.filter(b=>b.type!=="reseaux").forEach(b=>{const k=blMonth(b);if(k.length===7)(byM0[k]=byM0[k]||[]).push(b)});
@@ -2560,6 +2580,7 @@ function renderArchive(){const el=$("#bl-report");if(!el)return;const bs=[...S.b
  const mfold=k=>{const n=(byM0[k]||[]).length;const isCur=k===curM;return `<div class="folder${isCur?" cur":""}" data-month="${esc(k)}"><div class="fname">${esc(moisLabel(k))}</div><div class="fcount">${n} bilan${n>1?"s":""}${isCur?' · <span style="color:var(--ok);font-weight:700">en cours</span>':""}</div></div>`};
  if(blNav.year){const y=String(blNav.year);const ks=Object.keys(byM0).filter(k=>k.slice(0,4)===y).sort().reverse();
   el.innerHTML=`<button class="btn sm ghost" data-bk="root">← Archives</button><h3 style="font-family:var(--font-d);font-weight:400;font-size:24px;margin:10px 0 12px">${IC.folder} Année ${esc(y)}</h3>`
+   +(()=>{const an=bs.find(x=>x.type==="annee"&&String(x.periode)===y);return an?anneeHTML(an)+`<div style="height:14px"></div>`:""})()
    +(ks.length?`<div class="folders">${ks.map(mfold).join("")}</div>`:"")
    +`<div style="height:14px"></div>`+yearHTML(y);bindArch(el);return}
  if(blNav.id){const d=bs.find(b=>b.__id===blNav.id);
@@ -3393,7 +3414,7 @@ $("#btn-refresh").onclick=async()=>{const btn=$("#btn-refresh");
 function gsItems(){const I=[];const K={story:"Story",reel:"Réel",email:"E-mail",script:"Script voix off",carousel:"Post",post:"Post",pin:"Pinterest"};
  (S.partners||[]).forEach(p=>I.push({g:"Partenaires",t:ptName(p),d:[p.nom,p.statut].filter(Boolean).join(" · "),txt:JSON.stringify(p),go:()=>{location.hash="#partenariats";setTimeout(()=>ptOpen(p.__id),80)}}));
  (S.proposals||[]).filter(p=>p.statut!=="pause"&&p.statut!=="refuse").forEach(p=>I.push({g:K[p.kind]||"Proposition",t:p.titre||"",d:[p.hook,(SLABEL[p.statut]||[p.statut])[0]].filter(Boolean).join(" · "),txt:[p.titre,p.hook,p.corps].join(" "),go:()=>{location.hash=p.kind==="email"?"#emailing":"#reseaux"}}));
- (S.bilans||[]).forEach(b=>I.push({g:"Bilans",t:b.titre||b.periode||"",d:[b.type==="jour"?"Bilan du jour":b.type==="semaine"?"Bilan de la semaine":b.type==="reseaux"?"Bilan réseaux du mois":"Bilan du mois",b.ca?("ventes "+b.ca):""].filter(Boolean).join(" · "),txt:[b.titre,b.periode,b.enbref,b.conclusion].join(" "),go:()=>{location.hash="#bilan"}}));
+ (S.bilans||[]).forEach(b=>I.push({g:"Bilans",t:b.titre||b.periode||"",d:[b.type==="jour"?"Bilan du jour":b.type==="semaine"?"Bilan de la semaine":b.type==="reseaux"?"Bilan réseaux du mois":b.type==="annee"?"Bilan annuel":"Bilan du mois",b.ca?("ventes "+b.ca):""].filter(Boolean).join(" · "),txt:[b.titre,b.periode,b.enbref,b.conclusion].join(" "),go:()=>{location.hash="#bilan"}}));
  const c=S.clubFins;if(c&&c.fins)c.fins.forEach(f=>I.push({g:"Abonnés Club (fin de formule)",t:f.prenom||"",d:[f.email,f.commande,f.repris?"a repris":"n'a pas repris"].filter(Boolean).join(" · "),txt:[f.prenom,f.email,f.commande].join(" "),go:()=>{location.hash="#bilan"}}));
  return I}
 let GS=[];
