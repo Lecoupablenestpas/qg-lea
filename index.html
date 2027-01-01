@@ -2555,7 +2555,13 @@ function moisLabel(k){const p=k.split("-");return (MOIS_FR[+p[1]-1]||"")+" "+p[0
 function blMonth(b){const p=String(b.periode||"");if(b.type==="semaine"&&/^\d{4}-\d{2}-\d{2}$/.test(p))return addDays(p,6).slice(0,7);return p.slice(0,7)}
 function renderArchive(){const el=$("#bl-report");if(!el)return;const bs=[...S.bilans].filter(b=>!b.masque);
  if(SUB.bilan!=="archives"){blNav.id=null;blNav.month=null;blNav.year=false}
- if(blNav.year){el.innerHTML=`<button class="btn sm ghost" data-bk="root">← Archives</button>`+yearHTML();bindArch(el);return}
+ const byM0={};bs.filter(b=>b.type!=="reseaux").forEach(b=>{const k=blMonth(b);if(k.length===7)(byM0[k]=byM0[k]||[]).push(b)});
+ const curM=todayStr().slice(0,7);
+ const mfold=k=>{const n=(byM0[k]||[]).length;const isCur=k===curM;return `<div class="folder${isCur?" cur":""}" data-month="${esc(k)}"><div class="fname">${esc(moisLabel(k))}</div><div class="fcount">${n} bilan${n>1?"s":""}${isCur?' · <span style="color:var(--ok);font-weight:700">en cours</span>':""}</div></div>`};
+ if(blNav.year){const y=String(blNav.year);const ks=Object.keys(byM0).filter(k=>k.slice(0,4)===y).sort().reverse();
+  el.innerHTML=`<button class="btn sm ghost" data-bk="root">← Archives</button><h3 style="font-family:var(--font-d);font-weight:400;font-size:24px;margin:10px 0 12px">${IC.folder} Année ${esc(y)}</h3>`
+   +(ks.length?`<div class="folders">${ks.map(mfold).join("")}</div>`:"")
+   +`<div style="height:14px"></div>`+yearHTML(y);bindArch(el);return}
  if(blNav.id){const d=bs.find(b=>b.__id===blNav.id);
   const inner=!d?`<div class="empty">Bilan introuvable.</div>`
    :(d.sections&&d.sections.length?buildReport(d)
@@ -2575,24 +2581,23 @@ function renderArchive(){const el=$("#bl-report");if(!el)return;const bs=[...S.b
   bindArch(el);return}
  if(SUB.bilan!=="archives"){const ty=SUB.bilan==="semaine"?"semaine":SUB.bilan==="mois"?"mois":"jour";const latest=bs.filter(b=>b.type===ty&&b.sections&&b.sections.length).sort((a,b)=>a.periode<b.periode?1:-1)[0];
   el.innerHTML=latest?buildReport(latest):`<div class="empty" style="margin:10px 0">${ty==="semaine"?"Le bilan de la semaine arrive le lundi vers 00 h 15.":ty==="mois"?"Le bilan du mois arrive le 1er vers 00 h 15.":"Le premier bilan du jour arrive cette nuit vers 00 h 10."}</div>`;bindArch(el);return}
- const byM={};bs.filter(b=>b.type!=="reseaux").forEach(b=>{const k=blMonth(b);if(k.length===7)(byM[k]=byM[k]||[]).push(b)});
- const keys=Object.keys(byM).sort().reverse();const cur=todayStr().slice(0,7);
- el.innerHTML=`<div class="folder annee" data-year="1" style="margin-top:14px"><div class="fname">${IC.folder} Année ${esc(todayStr().slice(0,4))}</div><div class="fcount">L'argent complet — TTC, HT et net, mois par mois</div></div>`
- +(keys.length?`<div class="folders">${keys.map(k=>{const n=byM[k].length;const isCur=k===cur;
-  return `<div class="folder${isCur?" cur":""}" data-month="${esc(k)}"><div class="fname">${esc(moisLabel(k))}</div><div class="fcount">${n} bilan${n>1?"s":""}${isCur?' · <span style="color:var(--ok);font-weight:700">en cours</span>':""}</div></div>`}).join("")}</div>`
- :`<div class="empty" style="margin-top:12px">Les dossiers se remplissent au prochain passage de Claude.</div>`);
+ const yrs=[...new Set([...Object.keys(byM0).map(k=>k.slice(0,4)),curM.slice(0,4)])].sort();
+ const nowY=curM.slice(0,4);
+ el.innerHTML=yrs.map(y=>{const ks=Object.keys(byM0).filter(k=>k.slice(0,4)===y);if(y===nowY&&!ks.includes(curM))ks.push(curM);ks.sort().reverse();
+  const head=`<div class="folder annee" data-year="${esc(y)}" style="margin-top:14px"><div class="fname">${IC.folder} Année ${esc(y)}</div><div class="fcount">${y<nowY?`${ks.length} mois + le bilan de l'année · touche pour ouvrir`:"Le bilan de l'année (touche) et les mois ci-dessous"}</div></div>`;
+  return y<nowY?head:head+`<div class="folders">${ks.map(mfold).join("")}</div>`}).join("");
  bindArch(el)}
 function bindArch(el){try{loadCfFrames(el)}catch(e){};
  el.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{blNav.id=b.dataset.open;const d=S.bilans.find(x=>x.__id===b.dataset.open);if(d)blNav.month=blMonth(d);renderBilan()});
  el.querySelectorAll("[data-month]").forEach(b=>b.onclick=()=>{blNav.month=b.dataset.month;blNav.id=null;renderBilan()});
- el.querySelectorAll("[data-year]").forEach(b=>b.onclick=()=>{blNav.year=true;renderBilan()});
+ el.querySelectorAll("[data-year]").forEach(b=>b.onclick=()=>{blNav.year=b.dataset.year;blNav.id=null;blNav.month=null;renderBilan()});
  el.querySelectorAll("[data-bk]").forEach(b=>b.onclick=()=>{if(b.dataset.bk==="month"&&blNav.month&&blNav.id){blNav.id=null}else{blNav.id=null;blNav.month=null;blNav.year=false}renderBilan()})}
 const MOIS_AB={"janvier":"Janv.","février":"Févr.","mars":"Mars","avril":"Avr.","mai":"Mai","juin":"Juin","juillet":"Juil.","août":"Août","septembre":"Sept.","octobre":"Oct.","novembre":"Nov.","décembre":"Déc."};
 const MOIS_NUM={"janvier":1,"février":2,"mars":3,"avril":4,"mai":5,"juin":6,"juillet":7,"août":8,"septembre":9,"octobre":10,"novembre":11,"décembre":12};
 function tileVal(doc,re){if(!doc||!doc.sections)return null;for(const s of doc.sections)for(const t of (s.tiles||[]))if(re.test((t.label||"").toLowerCase()))return t.value;return null}
 function parseEuro(s){const mm=/[-\d\s\u00a0.,]+/.exec(String(s||"").replace(/\u2248/,""));if(!mm)return null;
  const n=parseFloat(mm[0].replace(/[\s\u00a0]/g,"").replace(",","."));return isNaN(n)?null:n}
-function yearHTML(){const bs=S.bilans;const year=todayStr().slice(0,4);
+function yearHTML(only){const bs=S.bilans;const year=todayStr().slice(0,4);
  const moisDocs=bs.filter(b=>b.type==="mois");
  const histDoc=moisDocs.filter(b=>b.historique&&b.historique.length).sort((a,b)=>a.periode<b.periode?1:-1)[0];
  const rows={};
@@ -2625,6 +2630,7 @@ function yearHTML(){const bs=S.bilans;const year=todayStr().slice(0,4);
   +`<tr style="font-weight:700;border-top:2px solid var(--ink)"><td style="font-family:var(--font-d);letter-spacing:1px;font-weight:400">TOTAL ${esc(y)}</td><td class="num">${eur(tT)}</td><td class="num">${hasH?eur(tH)+"*":"\u2014"}</td><td class="num">${eur(tN)}</td><td class="num" style="color:var(--ok)">${hasP?eur(tP):"\u2014"}</td></tr>`
   +`</tbody></table></div></div>`};
  const hd=t=>`<h3 style="font-family:var(--font-d);font-weight:400;font-size:24px;margin:10px 0 12px">${IC.folder} ${esc(t)}</h3>`;
+ if(only)return keys.some(k=>k.slice(0,4)===only)?tbl(only):"";
  return ys.map(y=>y<year?`<details style="margin:10px 0 14px"><summary style="cursor:pointer;font-family:var(--font-d);font-size:24px;list-style:none">${IC.folder} ${esc(y)} <span style="font-size:13px;color:var(--ink2)">\u00b7 touche pour ouvrir</span></summary>${tbl(y)}</details>`:hd(y)+tbl(y)).join("")}
 function jaugeHTML(o){const net=parseEuro(o.value)||0;const out=o.sortie?(parseEuro(o.sortie)||0):0;
  const gp=(net+out)>0?Math.round(net/(net+out)*100):100;
