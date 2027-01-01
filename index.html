@@ -2574,7 +2574,7 @@ function anneeHTML(d){const P=t=>`<p style="margin:0;padding:10px 14px;font-size
  if((d.plan||[]).length)o+=F("PLAN 2027 · PAR ORDRE DE GAIN",`<div class="pgrid" style="padding:12px 14px">${d.plan.map((p,i)=>`<div class="pnote ${["rose","vert","bleu","jaune","rose","vert"][i%6]}"><div class="tape"></div><div><b>${esc(p.t)}</b><br>${esc(p.d)}</div></div>`).join("")}</div>`);
  if(d.conclusion)o+=`<div class="concl" style="margin:12px 0;font-size:12px;color:var(--ink2)">${esc(d.conclusion)}</div>`;
  return o}
-function renderArchive(){const el=$("#bl-report");if(!el)return;const bs=[...S.bilans].filter(b=>!b.masque);
+function renderArchive(){const real=$("#bl-report");if(!real)return;const el=document.createElement("div");el.__real=real;const bs=[...S.bilans].filter(b=>!b.masque);
  if(SUB.bilan!=="archives"){blNav.id=null;blNav.month=null;blNav.year=false;blNav.annual=false}
  const byM0={};bs.filter(b=>b.type!=="reseaux").forEach(b=>{const k=blMonth(b);if(k.length===7)(byM0[k]=byM0[k]||[]).push(b)});
  const curM=todayStr().slice(0,7);
@@ -2609,7 +2609,7 @@ function renderArchive(){const el=$("#bl-report");if(!el)return;const bs=[...S.b
   const head=`<div class="folder annee" data-year="${esc(y)}" style="margin-top:14px"><div class="fname">${IC.folder} Année ${esc(y)}</div><div class="fcount">${y<nowY?`${ks.length} mois + le bilan de l'année · touche pour ouvrir`:"Le bilan de l'année (touche) et les mois ci-dessous"}</div></div>`;
   return y<nowY?head:head+`<div class="folders">${ks.map(mfold).join("")}</div>`}).join("");
  bindArch(el)}
-function bindArch(el){try{loadCfFrames(el)}catch(e){};
+function bindArch(el){if(el.__real){const real=el.__real,h=el.innerHTML;if(real.__h===h&&real.firstChild)return;real.innerHTML=h;real.__h=h;el=real}try{loadCfFrames(el)}catch(e){};
  el.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{blNav.id=b.dataset.open;const d=S.bilans.find(x=>x.__id===b.dataset.open);if(d)blNav.month=blMonth(d);renderBilan()});
  el.querySelectorAll("[data-month]").forEach(b=>b.onclick=()=>{blNav.month=b.dataset.month;blNav.id=null;renderBilan()});
  el.querySelectorAll("[data-year]").forEach(b=>b.onclick=()=>{blNav.year=b.dataset.year;blNav.id=null;blNav.month=null;blNav.annual=false;renderBilan()});
